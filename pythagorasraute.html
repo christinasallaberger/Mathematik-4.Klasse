@@ -169,6 +169,11 @@ ol.howto{margin:.3rem 0 .6rem 1.2rem;padding:0;line-height:1.5}
 .clb.sel{border-color:var(--ink);background:var(--marker)}.clb.good{border-color:var(--green);background:var(--green-soft)}
 .way.twocol{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}.wmain{flex:1 1 170px;min-width:0}.wside{flex:1 1 150px;min-width:0;border-left:2px dashed var(--line);padding-left:12px;font-size:22px}
 .wtitle{font-size:14px;font-weight:700;color:var(--muted);margin-bottom:4px}.wnote{color:#0e7490}
+.qopt.qtrue{background:#e3f4e6;border:3px solid #1b7a34;color:#14532d;opacity:1}
+.qopt.qfalse{background:#fdecec;border:3px solid #c62828;color:#7f1d1d;opacity:1}
+.qopt.qtrue,.qopt.qfalse{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
+.qmark{font:700 14px "Atkinson Hyperlegible",sans-serif;letter-spacing:.02em}.qtrue .qmark{color:#1b7a34}.qfalse .qmark{color:#c62828}
+.qmine{font:700 14px "Atkinson Hyperlegible",sans-serif;color:var(--ink);background:#fff3b0;border-radius:6px;padding:1px 6px;margin-top:2px}
 .navlab{width:100%;font-weight:700;color:var(--ink);font-size:15px}.navb:disabled{opacity:.3;cursor:default}
 .dotb.started{background:var(--tri)}.dotb.ok{background:var(--green-soft);border-color:var(--green);color:var(--green)}.dotb.cur{box-shadow:0 0 0 3px var(--marker)}
 .quiz{max-width:680px}
@@ -874,10 +879,13 @@ function quizDraw(){const it=QZ.items[QZ.cur],done=QZ.items.filter(x=>x.c>=2).le
   $('#qchk').onclick=()=>{if(QZ.answered)return;if(!NAME.locked){$('#qfb').className='fb bad';$('#qfb').textContent='Gib oben zuerst deinen Namen ein.';return;}
     if(!QZ.sel.size){$('#qfb').className='fb bad';$('#qfb').textContent='Tippe zuerst an, was stimmt.';return;}
     QZ.answered=true;let ok=true;$('#quiz').querySelectorAll('.qopt').forEach(b=>{const j=+b.dataset.j,o=QZ.opts[j],s=QZ.sel.has(j);b.disabled=true;
-      if(o.t&&s)b.classList.add('good');else if(!o.t&&s){b.classList.add('wrongb');ok=false;}else if(o.t&&!s){b.classList.add('missed');ok=false;}});
+      /* Auflösung: alles, was stimmt, grün – alles, was nicht stimmt, rot; die eigene Wahl bekommt einen Finger */
+      b.classList.remove('sel');b.classList.add(o.t?'qtrue':'qfalse');
+      b.innerHTML='<span class="qmark">'+(o.t?'✓ stimmt':'✗ stimmt nicht')+'</span><span class="qtxt">'+(o.f||o.s)+'</span>'+(s?'<span class="qmine">👆 deine Wahl</span>':'');
+      if((o.t&&!s)||(!o.t&&s))ok=false;});
     $('#qchk').disabled=true;
-    if(ok){it.c++;$('#qfb').className='fb ok';$('#qfb').innerHTML='✓ Alles richtig!'+(it.c<2?' Diese Frage kommt noch einmal.':' Geschafft!');}
-    else{QZ.errors++;$('#qfb').className='fb bad';$('#qfb').innerHTML='Noch nicht ganz: <b>Grün</b> umrandet ist, was stimmt. Rot hast du falsch angetippt, gestrichelt hast du vergessen. Die Frage kommt wieder.';}
+    if(ok){it.c++;$('#qfb').className='fb ok';$('#qfb').innerHTML='✓ Alles richtig! <b style="color:#1b7a34">Grün</b> stimmt, <b style="color:#c62828">rot</b> stimmt nicht.'+(it.c<2?' Diese Frage kommt noch einmal.':' Geschafft!');}
+    else{QZ.errors++;$('#qfb').className='fb bad';$('#qfb').innerHTML='Noch nicht ganz. <b style="color:#1b7a34">Grün</b> ist alles, was stimmt, <b style="color:#c62828">rot</b> alles, was nicht stimmt. 👆 zeigt, was du angetippt hast. Die Frage kommt wieder.';}
     $('#qfb').insertAdjacentHTML('beforeend','<div><button class="next" id="qnext">Weiter</button></div>');$('#qnext').onclick=quizNext;$('#qnext').focus({preventScroll:true});};}
 function quizDone(){$('#quiz').innerHTML='<div class="done"><p><b>Alle Eigenschaften geschafft!</b> '+(QZ.errors?'Du hattest '+QZ.errors+' '+(QZ.errors===1?'Fehler':'Fehler')+' auf dem Weg.':'Ohne einen einzigen Fehler – super!')+'<br>Weiter geht es mit dem Reiter „Aufgaben“.</p><button class="next" id="qagain">Nochmal üben</button></div>';$('#qagain').onclick=quizInit;}
 /* ---------- Reiter, Niveau, Name ---------- */
