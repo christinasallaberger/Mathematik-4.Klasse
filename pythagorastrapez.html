@@ -157,6 +157,18 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--pen);outline-of
 #demoFinger{position:fixed;z-index:999;font-size:34px;pointer-events:none;transition:left .6s ease,top .6s ease,transform .2s;display:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
 #demoFinger.tap{transform:scale(.8)}
 ol.howto{margin:.3rem 0 .6rem 1.2rem;padding:0;line-height:1.5}
+.shapes{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:.4rem 0}
+.shp{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px;cursor:pointer;font:inherit;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px}
+.shp svg{width:100%;max-width:130px;height:auto}.shp svg polygon,.shp svg polyline,.shp svg line{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linejoin:round}
+.shp svg .dd{stroke-dasharray:4 3}
+.shp.good{border-color:var(--green);background:var(--green-soft)}.shp.wrongb{border-color:#c62828;opacity:.6}
+.shpname{font-size:14px;font-weight:700;min-height:1.1em}
+.shapeq{text-align:center;font-size:20px;font-weight:700;padding:40px 10px;color:var(--muted)}.shapeq span{font-size:15px;font-weight:400}
+.clrow{display:flex;align-items:center;gap:10px;margin:8px 0;flex-wrap:wrap}.clname{font:22px "Patrick Hand",cursive;min-width:52px}
+.clopts{display:flex;gap:6px;flex-wrap:wrap}.clb{font:inherit;font-size:16px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.clb.sel{border-color:var(--ink);background:var(--marker)}.clb.good{border-color:var(--green);background:var(--green-soft)}
+.way.twocol{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start}.wmain{flex:1 1 170px;min-width:0}.wside{flex:1 1 150px;min-width:0;border-left:2px dashed var(--line);padding-left:12px;font-size:22px}
+.wtitle{font-size:14px;font-weight:700;color:var(--muted);margin-bottom:4px}.wnote{color:#0e7490}
 .navlab{width:100%;font-weight:700;color:var(--ink);font-size:15px}.navb:disabled{opacity:.3;cursor:default}
 .dotb.started{background:var(--tri)}.dotb.ok{background:var(--green-soft);border-color:var(--green);color:var(--green)}.dotb.cur{box-shadow:0 0 0 3px var(--marker)}
 .quiz{max-width:680px}
@@ -258,12 +270,12 @@ function checkFields(s,list){const fs=s.fs||{};s.fs=fs;let first=null;
 
 /* ================= Pythagoras-Werkzeug: markieren – Stück berechnen – Formel – Wurzel – rechnen ================= */
 /* Namen wie im Buch: e/2, h_a, d1, dR, a − x … */
-function nmH(n){if(/\/2$/.test(n))return FR(nmH(n.slice(0,-2)),'2');if(n==='dR')return 'd<sub>R</sub>';if(/^d[123]$/.test(n))return 'd<sub>'+n[1]+'</sub>';
+function nmH(n){if(/\/2$/.test(n))return FR(nmH(n.slice(0,-2)),'2');if(n==='dR')return 'd<sub>r</sub>';if(/^d[123]$/.test(n))return 'd<sub>'+n[1]+'</sub>';
   if(/^h_[ab]$/.test(n))return 'h<sub>'+n[2]+'</sub>';return '<i>'+n+'</i>';}
 function nmS(n){const sub=(b,s)=>b+'<tspan baseline-shift="sub" font-size="72%">'+s+'</tspan>';if(/\/2$/.test(n))return nmS(n.slice(0,-2))+'/2';
-  if(n==='dR')return sub('d','R');if(/^d[123]$/.test(n))return sub('d',n[1]);if(/^h_[ab]$/.test(n))return sub('h',n[2]);return n;}
+  if(n==='dR')return sub('d','r');if(/^d[123]$/.test(n))return sub('d',n[1]);if(/^h_[ab]$/.test(n))return sub('h',n[2]);return n;}
 const sqH=n=>(/[\/ ]/.test(n)?'('+nmH(n)+')':nmH(n))+'<sup>2</sup>';
-const nmT=n=>n.replace('dR','d_R');
+const nmT=n=>n.replace('dR','d_r');
 /* Punkte eines Körpers schräg darstellen (x nach rechts, y nach hinten, z nach oben) */
 const pr=(x,y,z)=>[x+0.6*y*Math.cos(0.7),z+0.6*y*Math.sin(0.7)];
 /* rechtwinkelige Dreiecke: Pythagoräische Tripel */
@@ -347,7 +359,7 @@ function renderPy(t,s){const dn=done_(s),si=dn?t.st.length:(s.v.si||0),stg=t.st[
 function wrong(s,txt){s.msg={kind:'bad',text:txt,offer:(s.tries=(s.tries||0)+1)>=2};s.errs=(s.errs||0)+1;}
 function next(s,txt){s.v.si=(s.v.si||0)+1;s.v.sl=[];s.v.sx=[];s.v.slBad=null;s.msg={kind:'ok',text:'✓ '+txt};}
 function actPy(t,s,a){const stg=t.st[s.v.si||0],{H,K1,K2}=t.names;s.v.sl=s.v.sl||[];s.v.sx=s.v.sx||[];
-  if(stg==='id'&&a[0]==='t'){const n=t.ident[+a.slice(1)];if(n===H)next(s,'Richtig – das ist '+nmH(H)+'.');else wrong(s,'Schau, welche Fläche das Dreieck schneidet: Boden (d₁), vorne (d₂), Seite (d₃) – oder quer durch den Körper (d<sub>R</sub>)?');return null;}
+  if(stg==='id'&&a[0]==='t'){const n=t.ident[+a.slice(1)];if(n===H)next(s,'Richtig – das ist '+nmH(H)+'.');else wrong(s,'Schau, welche Fläche das Dreieck schneidet: Boden (d₁), vorne (d₂), Seite (d₃) – oder quer durch den Körper (d<sub>r</sub>)?');return null;}
   if(stg==='mark'){if(a==='pH'||a==='pK'){s.v.pen=a[1];return null;}s.v.mk=s.v.mk||{};
     if(a[0]==='m'&&a!=='mchk'){const sd=a.slice(1),pen=s.v.pen||'H';s.v.mk[sd]=s.v.mk[sd]===pen?'':pen;s.msg=null;return null;}
     if(a==='mchk'){const m=s.v.mk;if(!m.H&&!m.K1&&!m.K2){s.msg={kind:'bad',text:'Markiere zuerst die drei Seiten des gelben Dreiecks.'};return null;}
@@ -482,14 +494,17 @@ const parseNum=s=>num(s);
 let LASTGIVEN=[];const _givenTxt=givenTxt;givenTxt=function(t,list){LASTGIVEN=list.slice();return _givenTxt(t,list);};
 function canon(s){return String(s||'').replace(/\s+/g,'').replace(/[()]/g,'').replace(/[−–—]/g,'-').replace(/:/g,'/').replace(/ₐ/g,'a').replace(/₁/g,'1').replace(/₂/g,'2').replace(/₃/g,'3').replace(/_/g,'').toLowerCase();}
 const same=(a,b)=>canon(a)===canon(b);
-const nmP=n=>n.replace('dR','d_R');
+const nmP=n=>n.replace('dR','d_r');
 const nmW=n=>nmH(n);
 const sqW=n=>(/[\/ ]/.test(n)?'('+nmW(n)+')':nmW(n))+'²';
 /* ---------- Runden: je Reiter und Niveau eine eigene Runde mit ROUND Aufgaben ---------- */
 const rkey=()=>TAB+'_'+LEVEL;
 function makeTask(gen,i,k){LASTGIVEN=[];const t=gen(i,LEVEL);t.given=LASTGIVEN.slice();t.level=LEVEL;t.tab=TAB;
-  t.figName=t.q.replace(/^<b>(.*?):<\/b>.*/,'$1');if(TAB==='txt'&&!t.sach)textify(t);
-  t.mode4=(i+k)%2===0?'type':'pick';t.errors=0;t.shown=0;t.errSteps=new Set();t.stepNo=0;t.started=false;t.solved=false;
+  t.figName=/^<b>[^<:]*:<\/b>/.test(t.q)?t.q.replace(/^<b>(.*?):<\/b>.*/,'$1'):'Quader';if(TAB==='txt'&&!t.sach)textify(t);if(TAB==='txt')t.pickShape=true;
+  t.mode4=(i+k)%2===0?'type':'pick';
+  /* Quader/Würfel: d₁ wird in einer Nebenrechnung mit eigenem Dreieck berechnen (Standard) */
+  if(LEVEL!=='ahs'&&t.sq&&t.sq.d1!==undefined&&t.fig.P.B){t.side={tri:['B','A','C'],names:{H:'d1',K1:'a',K2:t.fig.full&&t.fig.full.b?'b':'a'},unk:'d1'};t.pre=[];}
+  if(LEVEL!=='ahs'&&t.sideDef)t.side=t.sideDef;t.errors=0;t.shown=0;t.errSteps=new Set();t.stepNo=0;t.started=false;t.solved=false;
   t.stepsEl=document.createElement('div');t.stepsEl.className='steps';t.wayEl=document.createElement('div');t.wayEl.className='way';return t;}
 function newRound(){const k=Math.random()<.5?0:1,plan=shuffle((TAB==='txt'?TPLAN:PLAN).slice()).slice(0,ROUND);
   return {tasks:plan.map((g,i)=>makeTask(g,i,k)),cur:0};}
@@ -498,17 +513,18 @@ const round=()=>ROUNDS[rkey()]||(ROUNDS[rkey()]=newRound());
 function textify(t){const tg=t.post?t.post[0]:t.unk,list=TEXTS.filter(c=>c.t.includes(tg));t.sketch=true;
   if(!list.length){const w=n=>TEXTW[n]?TEXTW[n]+' ':'';t.q='<b>'+t.figName+':</b> Bekannt: '+t.given.map(n=>w(n)+nmW(n)+' = '+fmt(t.vals[n])+' '+t.u).join(', ')+'. Berechne '+w(tg)+nmW(tg)+'!';return;}
   const C=pick(list);t.u=C.u||t.u;const w=n=>TEXTW[n]?TEXTW[n]+' ':'';const res=()=>{const v=resVal(t);return t.post?t.post[2](v):v;};
-  const P=C.p(t,res,fmt);t.purpose=P.fields?P:null;if(P.sach)t.sach=P.sach;
+  const P=C.p(t,res,fmt);t.ctx=C;t.purpose=P.fields?P:null;if(P.sach)t.sach=P.sach;
   const D=C.d||{};t.q='<b>'+t.figName+':</b> '+C.i+' '+t.given.map(n=>D[n]?D[n](fmt(t.vals[n])):w(n)+nmW(n)+' = '+fmt(t.vals[n])+' '+t.u+'.').join(' ')+' '+P.q;}
 /* ---------- Anzeige einer Aufgabe ---------- */
 function show(i){const r=round();r.cur=i;task=r.tasks[i];
-  $('#taskText').innerHTML='<span class="tag">Aufgabe '+(i+1)+' von '+ROUND+' · '+task.figName+(TAB==='txt'?' · Textaufgabe':'')+' · '+(LEVEL==='ahs'?'Standard AHS':'Standard')+'</span><br>'+task.q.replace(/^<b>.*?:<\/b>\s*/,'');
+  $('#taskText').innerHTML='<span class="tag">Aufgabe '+(i+1)+' von '+ROUND+' · '+(TAB==='txt'?'Textaufgabe':task.figName)+' · '+(LEVEL==='ahs'?'Standard AHS':'Standard')+'</span><br>'+task.q.replace(/^<b>.*?:<\/b>\s*/,'');
   $('#steps').replaceChildren(task.stepsEl);$('#way').replaceWith(task.wayEl);task.wayEl.id='way';
   draw();navDraw();updateScore();
   if(!NAME.locked){task.stepsEl.innerHTML='<div class="step"><p>Gib oben zuerst deinen Namen ein und tippe auf „Los geht\'s“. Der Name kann danach nicht mehr geändert werden.</p></div>';task.waiting=true;}
   else if(!task.started)startSteps();
   if(task.solved)showDone();else $('#done').hidden=true;}
-function startSteps(){if(task.waiting){task.stepsEl.innerHTML='';task.waiting=false;}task.started=true;task.t0=Date.now();if(task.sketch)stepSketch();else if(task.ident)stepIdent();else stepIdentify();}
+function startSteps(){if(task.waiting){task.stepsEl.innerHTML='';task.waiting=false;}task.started=true;task.t0=Date.now();if(task.pickShape&&!task.shapeDone)stepShape();else afterShape();}
+function afterShape(){if(task.sketch)stepSketch();else if(task.ident)stepIdent();else stepIdentify();}
 function navDraw(){const r=round();$('#nav').innerHTML='<span class="navlab">Beispiele durchklicken:</span><button class="navb" id="navPrev" aria-label="vorige Aufgabe"'+(r.cur===0?' disabled':'')+'>◀</button>'+
   r.tasks.map((t,j)=>'<button class="dotb'+(t.solved?' ok':t.started&&t.stepNo>1?' started':'')+(j===r.cur?' cur':'')+'" data-j="'+j+'" aria-label="Aufgabe '+(j+1)+'">'+(j+1)+'</button>').join('')+
   '<button class="navb" id="navNext" aria-label="nächste Aufgabe"'+(r.cur===ROUND-1?' disabled':'')+'>▶</button>';
@@ -523,6 +539,7 @@ function draw(){const t=task,F=t.fig,P=F.P,W=380,H=300,m=46;const ks=Object.keys
   const tri={K1:[R,U],K2:[R,V],H:[U,V]};const isTri=(p,q)=>Object.values(tri).some(([x,y])=>(x===p&&y===q)||(x===q&&y===p));
   const segs={};F.edges.forEach(([p,q,d],i)=>{if(!isTri(p,q))segs['e'+i]=[p,q,d];});Object.keys(tri).forEach(s=>segs[s]=tri[s].concat([0]));
   const unkSide=Object.keys(tri).find(s=>t.names[s]===t.unk);
+  if(t.pickShape&&!t.shapeDone){$('#fig').innerHTML='<div class="shapeq">❓<br>Welche Figur passt zum Text?<br><span>Wähle sie unten aus – dann erscheint hier deine Skizze.</span></div>';return;}
   const sk=t.sketch&&!t.sketchDone;
   if(sk){let h='<svg viewBox="0 0 '+W+' '+Math.ceil(hh)+'" role="img" aria-label="'+t.figName+'">';const S=sketchSegs(t);
     S.forEach(([p,q,dsh],j)=>{const pl=(t.skPlaced||{})[j];h+='<line x1="'+Q[p][0]+'" y1="'+Q[p][1]+'" x2="'+Q[q][0]+'" y2="'+Q[q][1]+'" class="side2'+(dsh?' dash':'')+(id.flash==='z'+j?' flash':'')+'"'+(pl!==undefined?' style="stroke:'+skCol(t,pl)+';stroke-width:4.5"':'')+'/>';});
@@ -568,9 +585,11 @@ function draw(){const t=task,F=t.fig,P=F.P,W=380,H=300,m=46;const ks=Object.keys
   if(t.selecting)bindHit(t,k=>t.onSeg&&t.onSeg(k));}
 /* Tippen: die Strecke, die dem Finger am nächsten ist (auch wo sich Strecken kreuzen) */
 function bindHit(t,fn){const svg=document.querySelector('#fig svg'),r=svg&&svg.querySelector('.hitall');if(!r)return;
-  svg.style.cursor='pointer';let last=0;
-  /* iPad/iPhone: sowohl „pointerup“ als auch „click“ auswerten, doppelte Auslösung verhindern */
-  const handler=ev=>{const now=Date.now();if(now-last<450)return;last=now;hitAt(ev);};
+  svg.style.cursor='pointer';
+  /* iPad/iPhone: „pointerup“ und „click“ auswerten, aber nur einmal pro Fingertipp –
+     die Sperre gilt global, weil die Zeichnung nach dem ersten Treffer neu aufgebaut wird
+     und der „click“ sonst auf der neuen Zeichnung ein zweites Mal ankäme */
+  const handler=ev=>{const now=Date.now();if(now-(window.__lastHit||0)<600)return;window.__lastHit=now;hitAt(ev);};
   svg.addEventListener('pointerup',handler);svg.addEventListener('click',handler);
   const hitAt=ev=>{const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const m=svg.getScreenCTM();if(!m)return;const P=pt.matrixTransform(m.inverse());
     let best=null,bd=1e9;(t._hits||[]).forEach(s=>{const dx=s.q[0]-s.p[0],dy=s.q[1]-s.p[1],L=dx*dx+dy*dy||1;let u=((P.x-s.p[0])*dx+(P.y-s.p[1])*dy)/L;u=Math.max(0,Math.min(1,u));
@@ -609,17 +628,17 @@ function wrong(d,msg,solve){task.errors++;d.tries=(d.tries||0)+1;task.errSteps.a
   if(d.tries>=2){const b=document.createElement('button');b.className='link';b.textContent='Lösung zeigen';b.onclick=()=>{task.shown++;solve();};fb.appendChild(b);}}
 function note(d,msg){const fb=d.querySelector('.fb');fb.className='fb bad';fb.textContent=msg;}
 function right(d,msg){d.classList.add('solved');const fb=d.querySelector('.fb');fb.className='fb ok';fb.innerHTML='✓ '+msg;d.querySelectorAll('input,button,select').forEach(e=>e.disabled=true);}
-function addWay(html,cls){const el=document.createElement('div');el.className='wline'+(cls?' '+cls:'');el.innerHTML=html;task.wayEl.appendChild(el);}
+function addWay(html,cls){const el=document.createElement('div');el.className='wline'+(cls?' '+cls:'');el.innerHTML=html;(task.wayTarget||task.wayEl).appendChild(el);}
 function bindCheck(d,fn){d.querySelector('.check').onclick=fn;d.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')fn()}));}
 const nextNo=()=>task.stepNo=(task.stepNo||0)+1;
 /* ---------- 1 Hypotenuse und Katheten erkennen ---------- */
 function flash(key){task.id.flash=key;draw();const t=task;setTimeout(()=>{if(t===task&&t.id.flash===key){t.id.flash=null;draw();}},700);}
 function stepIdentify(){task.id={phase:'hyp',legs:new Set(),flash:null,hyp:false};task.selecting=true;const {H,K1,K2}=task.names;
-  const d=addStep(nextNo(),'Hypotenuse und Katheten erkennen','<p class="idq">Tippe in der Zeichnung auf die <b>Hypotenuse</b> des eingefärbten Dreiecks.</p><p class="tag">So geht\'s: Tippe mit dem Finger direkt auf die Linie in der Zeichnung oben – sie wird dann rot (Hypotenuse) bzw. blau (Katheten).</p><button class="link demo">👀 Zeig mir, wie es geht</button>');
+  const d=addStep(nextNo(),task.inSide?'Nebenrechnung: Dreieck für '+nmW(task.unk):'Hypotenuse und Katheten erkennen',(task.inSide?'<p>Du brauchst zuerst '+nmW(task.unk)+'. Dafür gibt es ein <b>eigenes rechtwinkeliges Dreieck</b> – es ist jetzt eingefärbt.</p>':'')+'<p class="idq">Tippe in der Zeichnung auf die <b>Hypotenuse</b> des eingefärbten Dreiecks.</p><p class="tag">So geht\'s: Tippe mit dem Finger direkt auf die Linie in der Zeichnung oben – sie wird dann rot (Hypotenuse) bzw. blau (Katheten).</p><button class="link demo">👀 Zeig mir, wie es geht</button>');
   d.querySelector('.demo').onclick=()=>runDemo(d);
   const finishId=()=>{if(!task.selecting)return;task.selecting=false;task.id.phase='done';task.hypShown=true;task.id.legs=new Set(['K1','K2']);draw();
     d.querySelector('.idq').textContent='Hypotenuse und Katheten sind markiert.';
-    right(d,'Richtig: '+nmW(H)+' ist die Hypotenuse – sie liegt gegenüber vom rechten Winkel. '+nmW(K1)+' und '+nmW(K2)+' sind die Katheten.');(task.level==='ahs'?stepTapUnk:task.pre&&task.pre.length?stepPre:stepFind)();};
+    right(d,'Richtig: '+nmW(H)+' ist die Hypotenuse – sie liegt gegenüber vom rechten Winkel. '+nmW(K1)+' und '+nmW(K2)+' sind die Katheten.');(task.inSide?stepVars:task.level==='ahs'?stepTapUnk:window.CLASSIFY&&task.given&&task.given.length?stepClassify:task.pre&&task.pre.length?stepPre:stepFind)();};
   task.onSeg=key=>{const id=task.id;if(!task.selecting)return;const outside=key[0]==='e';
     if(id.phase==='hyp'){if(key==='H'){id.hyp=true;id.phase='legs';d.querySelector('.idq').innerHTML='Richtig! Tippe jetzt auf die beiden <b>Katheten</b>.';const fb=d.querySelector('.fb');fb.className='fb';fb.innerHTML='';draw();}
       else{flash(key);wrong(d,outside?'Diese Strecke gehört nicht zum eingefärbten Dreieck.':'Das ist eine Kathete – sie liegt am rechten Winkel. Die Hypotenuse liegt dem rechten Winkel gegenüber.',finishId);}}
@@ -628,9 +647,36 @@ function stepIdentify(){task.id={phase:'hyp',legs:new Set(),flash:null,hyp:false
   draw();}
 /* ---------- 0 Welche Diagonale? ---------- */
 function stepIdent(){const H=task.names.H;
-  const d=addStep(nextNo(),'Welche Diagonale ist das?','<p>Im eingefärbten Dreieck liegt eine Diagonale. Welche ist es?</p><div class="opts">'+['d1','d2','d3','dR'].map(n=>'<button class="opt" data-v="'+n+'">'+nmW(n)+'</button>').join('')+'</div><p class="tag">d₁ liegt im Boden, d₂ vorne, d₃ an der Seite, d<sub>R</sub> geht quer durch den Körper.</p>');
+  const d=addStep(nextNo(),'Welche Diagonale ist das?','<p>Im eingefärbten Dreieck liegt eine Diagonale. Welche ist es?</p><div class="opts">'+['d1','d2','d3','dR'].map(n=>'<button class="opt" data-v="'+n+'">'+nmW(n)+'</button>').join('')+'</div><p class="tag">d₁ liegt im Boden, d₂ vorne, d₃ an der Seite, d<sub>r</sub> geht quer durch den Körper.</p>');
   const solve=()=>{d.querySelector('[data-v="'+H+'"]').classList.add('good');right(d,'Richtig: Das ist '+nmW(H)+'.');stepIdentify();};
-  d.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(b.dataset.v===H)solve();else{b.classList.add('wrongb');b.disabled=true;wrong(d,'Schau, wo die Diagonale liegt: im Boden (d₁), in der Vorderfläche (d₂), in der Seitenfläche (d₃) – oder quer durch den Körper (d<sub>R</sub>)?',solve);}});}
+  d.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(b.dataset.v===H)solve();else{b.classList.add('wrongb');b.disabled=true;wrong(d,'Schau, wo die Diagonale liegt: im Boden (d₁), in der Vorderfläche (d₂), in der Seitenfläche (d₃) – oder quer durch den Körper (d<sub>r</sub>)?',solve);}});}
+/* ---------- Was hast du schon, was musst du noch berechnen? ---------- */
+function stepClassify(){const t=task,{H,K1,K2}=t.names,sides=[H,K1,K2];
+  const st=n=>n===t.unk?'ges':t.given.includes(n)?'geg':'ber';
+  const W={geg:'gegeben',ber:'erst berechnen',ges:'gesucht'};
+  const d=addStep(nextNo(),'Was hast du – was musst du noch berechnen?','<p>Schau dir die drei Seiten des eingefärbten Dreiecks an. Tippe bei jeder an, ob du sie schon <b>gegeben</b> hast, ob du sie <b>erst berechnen</b> musst oder ob sie <b>gesucht</b> ist.</p>'+
+    sides.map((n,j)=>'<div class="clrow"><span class="clname">'+nmW(n)+'</span><div class="clopts" data-r="'+j+'">'+['geg','ber','ges'].map(k=>'<button class="clb" data-k="'+k+'">'+W[k]+'</button>').join('')+'</div></div>').join('')+'<button class="check solo">Prüfen</button>');
+  const pick_={};d.querySelectorAll('.clopts').forEach(g=>g.querySelectorAll('.clb').forEach(b=>b.onclick=()=>{if(d.classList.contains('solved'))return;g.querySelectorAll('.clb').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');pick_[g.dataset.r]=b.dataset.k;}));
+  const solve=()=>{d.querySelectorAll('.clopts').forEach(g=>{const k=st(sides[+g.dataset.r]);g.querySelectorAll('.clb').forEach(b=>{b.classList.toggle('sel',b.dataset.k===k);if(b.dataset.k===k)b.classList.add('good');});});
+    const ber=sides.filter(n=>st(n)==='ber');right(d,ber.length?'Genau! '+ber.map(nmW).join(' und ')+' musst du zuerst berechnen, bevor du '+nmW(t.unk)+' ausrechnen kannst.':'Genau! Du hast alles, um '+nmW(t.unk)+' direkt auszurechnen.');
+    (t.pre&&t.pre.length?stepPre:stepFind)();};
+  bindCheck(d,()=>{if(Object.keys(pick_).length<3){note(d,'Tippe bei allen drei Seiten etwas an.');return;}
+    const bad=sides.findIndex((n,j)=>pick_[j]!==st(n));if(bad<0){solve();return;}const n=sides[bad],k=st(n);
+    wrong(d,k==='ber'?nmW(n)+' steht nicht in der Angabe – du musst es zuerst ausrechnen.':k==='geg'?nmW(n)+' steht schon in der Angabe.':nmW(n)+' ist die Strecke, die du am Ende berechnen sollst.',solve);});}
+/* ---------- Nebenrechnung wie im Heft: daneben ausrechnen, dann vorne einsetzen ---------- */
+function startSide(){const t=task;t.mainCtx={tri:t.fig.tri,names:t.names,unk:t.unk,mode4:t.mode4};
+  t.fig.tri=t.side.tri;t.names=t.side.names;t.unk=t.side.unk;t.mode4='type';t.inSide=true;t.hypShown=false;
+  /* Rechenweg in zwei Spalten: links die Hauptrechnung, rechts die Nebenrechnung */
+  const W=t.wayEl;if(!W.classList.contains('twocol')){const m=document.createElement('div');m.className='wmain';while(W.firstChild)m.appendChild(W.firstChild);
+    const s=document.createElement('div');s.className='wside';W.appendChild(m);W.appendChild(s);W.classList.add('twocol');}
+  t.wayTarget=W.querySelector('.wside');
+  draw();stepIdentify();}
+function endSide(){const t=task,sideUnk=t.unk;const M=t.mainCtx;t.fig.tri=M.tri;t.names=M.names;t.unk=M.unk;t.mode4=M.mode4;t.inSide=false;t.sideDone=true;
+  t.hypShown=true;t.id={phase:'done',legs:new Set(['K1','K2']),hyp:true};
+  const sv=Math.round(Math.sqrt(t.sq[sideUnk])*100)/100;t.trueSq=undefined;
+  t.wayTarget=t.wayEl.querySelector('.wmain');
+  /* ab jetzt wird d₁ wie jede andere Länge mit Hochzahl eingesetzt */
+  t.exactSq=t.sq[sideUnk];delete t.sq[sideUnk];t.vals[sideUnk]=sv;t.again=true;draw();stepVars();}
 /* ---------- 2 Stück berechnen (e/2, x, a − x, a/2, d/2, d₁² …) ---------- */
 function stepPre(){const P=task.pre;
   /* Rechnung selbst anschreiben: jede Zahl der Rechnung ist ein Kästchen (z. B. 18 : 2 = 9); man darf auch gleich nur das Ergebnis schreiben */
@@ -667,14 +713,14 @@ function stepWords(){const inp=n=>'<input class="n letter" maxlength="12" autoco
     else wrong(d,'Verwende H für Hypotenuse und K für Kathete. Links vom Ist-gleich steht die gesuchte Strecke.',solve);});}
 /* ---------- 5 Variablen aus der Skizze einsetzen: selbst schreiben oder auswählen ---------- */
 function formel(){const {H,K1,K2}=task.names,U=task.unk;if(U===H)return {l:H,r:[K1,K2],op:'+'};return {l:U,r:[H,U===K1?K2:K1],op:'−'};}
-function stepVars(){const f=formel(),corr=sqW(f.l)+' = '+sqW(f.r[0])+' '+f.op+' '+sqW(f.r[1]),hint=f.op==='+'?'Die Hypotenuse '+nmW(f.l)+' steht allein links, rechts die beiden Katheten.':'Für die Kathete gilt: '+nmW(f.l)+'² = Hypotenuse² − andere Kathete². Die Hypotenuse ist '+nmW(f.r[0])+'.';
-  const done=()=>{addWay(corr);stepNumbers();};
+function stepVars(){if(task.again&&!task.inSide){task.again=false;task.afterSide=true;}const f=formel(),corr=sqW(f.l)+' = '+sqW(f.r[0])+' '+f.op+' '+sqW(f.r[1]),hint=f.op==='+'?'Die Hypotenuse '+nmW(f.l)+' steht allein links, rechts die beiden Katheten.':'Für die Kathete gilt: '+nmW(f.l)+'² = Hypotenuse² − andere Kathete². Die Hypotenuse ist '+nmW(f.r[0])+'.';
+  const done=()=>{addWay(corr);if(task.side&&!task.sideDone&&!task.inSide)startSide();else{if(task.afterSide){task.trueSq=undefined;const f=formel(),i=f.r.indexOf(task.side.unk);if(i>=0){const o=f.r[1-i];task.trueSq=f.op==='+'?task.exactSq+valOf(o)**2:i===0?task.exactSq-valOf(o)**2:valOf(o)**2-task.exactSq;}}stepNumbers();}};
   if(task.mode4==='pick'){const {H,K1,K2}=task.names;let opts=f.op==='+'?[corr,sqW(K1)+' = '+sqW(H)+' + '+sqW(K2),sqW(H)+' = '+sqW(K1)+' − '+sqW(K2)]:[corr,sqW(f.l)+' = '+sqW(f.r[0])+' + '+sqW(f.r[1]),sqW(f.l)+' = '+sqW(f.r[1])+' − '+sqW(f.r[0])];
-    opts=shuffle(opts);const d=addStep(nextNo(),'Variablen aus der Skizze einsetzen','<p>Welche Formel passt zur Skizze? Tippe sie an.</p><div class="opts">'+opts.map((o,j)=>'<button class="opt" data-j="'+j+'">'+o+'</button>').join('')+'</div>');
+    opts=shuffle(opts);const d=addStep(nextNo(),'Variablen aus der Skizze einsetzen',(task.afterSide?'<p><b>Zurück zur Hauptrechnung:</b> Jetzt kennst du '+nmW(task.side.unk)+'. Schreib die Formel für '+nmW(task.unk)+' noch einmal an.</p>':'')+'<p>Welche Formel passt zur Skizze? Tippe sie an.</p><div class="opts">'+opts.map((o,j)=>'<button class="opt" data-j="'+j+'">'+o+'</button>').join('')+'</div>');
     const solve=()=>{d.querySelectorAll('.opt').forEach(b=>{if(opts[+b.dataset.j]===corr)b.classList.add('good');});right(d,'Richtige Formel!');done();};
     d.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(opts[+b.dataset.j]===corr)solve();else{b.classList.add('wrongb');b.disabled=true;wrong(d,hint,solve);}});return;}
   const inp=n=>'<input class="n expr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Variable '+n+'">';
-  const d=addStep(nextNo(),'Variablen aus der Skizze einsetzen','<p>Schreibe den Satz des Pythagoras jetzt <b>selbst</b> mit den Buchstaben aus der Skizze (z. B. '+(f.r.concat(f.l).some(n=>/\//.test(n))?'e/2':'a')+') und wähle das Rechenzeichen.</p><div class="eq">'+inp(1)+'<sup>2</sup><span>=</span>'+inp(2)+'<sup>2</sup><select class="n opsel" aria-label="Rechenzeichen"><option value="">?</option><option value="+">+</option><option value="−">−</option></select>'+inp(3)+'<sup>2</sup><button class="check">Prüfen</button></div>');
+  const d=addStep(nextNo(),'Variablen aus der Skizze einsetzen',(task.afterSide?'<p><b>Zurück zur Hauptrechnung:</b> Jetzt kennst du '+nmW(task.side.unk)+'. Schreib die Formel für '+nmW(task.unk)+' noch einmal an.</p>':'')+'<p>Schreibe den Satz des Pythagoras jetzt <b>selbst</b> mit den Buchstaben aus der Skizze (z. B. '+(f.r.concat(f.l).some(n=>/\//.test(n))?'e/2':'a')+') und wähle das Rechenzeichen.</p><div class="eq">'+inp(1)+'<sup>2</sup><span>=</span>'+inp(2)+'<sup>2</sup><select class="n opsel" aria-label="Rechenzeichen"><option value="">?</option><option value="+">+</option><option value="−">−</option></select>'+inp(3)+'<sup>2</sup><button class="check">Prüfen</button></div>');
   const ins=[...d.querySelectorAll('input')],sel=d.querySelector('select');
   const solve=()=>{ins[0].value=nmP(f.l);ins[1].value=nmP(f.r[0]);ins[2].value=nmP(f.r[1]);sel.value=f.op;right(d,'Richtig – genau so schreibst du es ins Heft!');done();};
   bindCheck(d,()=>{const v=ins.map(i=>i.value);if(v.some(x=>!x.trim())){note(d,'Bitte alle drei Felder ausfüllen.');return;}if(!sel.value){note(d,'Wähle noch das Rechenzeichen (+ oder −).');return;}
@@ -689,7 +735,7 @@ const sqOf=n=>task.sq&&task.sq[n]!==undefined;
 const valOf=n=>sqOf(n)?task.sq[n]:task.vals[n];
 function stepNumbers(){const f=formel(),U=f.l;
   const fld=(n,j)=>'<input class="n" inputmode="decimal" aria-label="'+(j+1)+'. Zahl">'+(sqOf(n)?'':'<sup>2</sup>');
-  const d=addStep(nextNo(),'Zahlen einsetzen','<p>Setze die Längen ein (ohne Einheit)'+(f.r.some(sqOf)?' – für '+nmW(f.r.find(sqOf))+'² setzt du das Ergebnis von oben ein':'')+'.</p><div class="eq"><span>'+nmW(U)+'² =</span>'+fld(f.r[0],0)+'<span>'+f.op+'</span>'+fld(f.r[1],1)+'<button class="check">Prüfen</button></div>');
+  const d=addStep(nextNo(),'Zahlen einsetzen','<p>Setze die Längen ein (ohne Einheit)'+(f.r.some(sqOf)?' – für '+nmW(f.r.find(sqOf))+'² setzt du das Ergebnis aus der Nebenrechnung ein':'')+'.</p><div class="eq"><span>'+nmW(U)+'² =</span>'+fld(f.r[0],0)+'<span>'+f.op+'</span>'+fld(f.r[1],1)+'<button class="check">Prüfen</button></div>');
   const [i1,i2]=d.querySelectorAll('input'),e=f.r.map(valOf);
   const ok=()=>{const a=parseNum(i1.value),b=parseNum(i2.value);return f.op==='+'?((near(a,e[0])&&near(b,e[1]))||(near(a,e[1])&&near(b,e[0]))):(near(a,e[0])&&near(b,e[1]));};
   const solve=()=>{if(!ok()){i1.value=fmt(e[0]);i2.value=fmt(e[1]);}right(d,'Richtig eingesetzt!');const t2=n=>sqOf(n)?'':'²';
@@ -701,8 +747,8 @@ function stepNumbers(){const f=formel(),U=f.l;
 /* ---------- 7 Berechnen ---------- */
 function stepCalc(x,y,nx,ny){const U=formel().l,X=sqOf(nx)?x:x*x,Y=sqOf(ny)?y:y*y,op=formel().op,sq=op==='+'?X+Y:X-Y;task.sqRes=sq;
   const d=addStep(nextNo(),'Berechnen','<p>Rechne die Quadrate aus und dann '+(op==='+'?'addiere':'subtrahiere')+' sie.</p><div class="eq"><span>'+nmW(U)+'² =</span><input class="n wide" inputmode="decimal" aria-label="Ergebnis"><button class="check">Prüfen</button></div>');
-  const [i1]=d.querySelectorAll('input');const solve=()=>{i1.value=fmt(sq);right(d,'Richtig gerechnet!');addWay(nmW(U)+'² = '+fmt(sq));stepRoot();};
-  bindCheck(d,()=>{const a=parseNum(i1.value);if(isNaN(a))return;if(Math.abs(a-sq)<1e-6)solve();
+  const [i1]=d.querySelectorAll('input');const solve=()=>{const v=isNaN(parseNum(i1.value))?sq:task.sqRes;i1.value=fmt(v);right(d,'Richtig gerechnet!');addWay(nmW(U)+'² = '+fmt(v));stepRoot();};
+  bindCheck(d,()=>{const a=parseNum(i1.value);if(isNaN(a))return;if(Math.abs(a-sq)<=0.0051||(task.trueSq!==undefined&&Math.abs(a-task.trueSq)<=0.0051)){if(Math.abs(a-sq)>1e-9){task.sqRes=a;}solve();}
     else if(Math.abs(a-(op==='+'?x+y:x-y))<1e-6)wrong(d,'Du hast die Zahlen noch nicht quadriert. Zum Beispiel: '+fmt(x)+'² = '+fmt(x)+' · '+fmt(x)+'.',solve);
     else if(Math.abs(a-(op==='+'?X-Y:X+Y))<1e-6)wrong(d,'Achte auf das Rechenzeichen: hier wird '+(op==='+'?'addiert':'subtrahiert')+'.',solve);
     else wrong(d,'Rechne zuerst die Quadrate aus, z. B. '+fmt(x)+'² = '+fmt(x)+' · '+fmt(x)+'.',solve);});}
@@ -710,7 +756,7 @@ function stepCalc(x,y,nx,ny){const U=formel().l,X=sqOf(nx)?x:x*x,Y=sqOf(ny)?y:y*
 function stepRoot(){const U=formel().l,sq=task.sqRes,ans=Math.sqrt(sq),exact=Math.abs(ans-Math.round(ans))<1e-9;task.ans=ans;
   const d=addStep(nextNo(),'Wurzel ziehen','<p>'+(exact?'Ziehe die Wurzel aus '+nmW(U)+'² = '+fmt(sq)+'.':'Ziehe die Wurzel aus '+nmW(U)+'² = '+fmt(sq)+' und runde auf 2 Dezimalstellen.')+'</p><div class="eq"><span>'+nmW(U)+' =</span><input class="n wide" inputmode="decimal" aria-label="Ergebnis"><span>'+task.u+'</span><button class="check">Prüfen</button></div>');
   const [i1]=d.querySelectorAll('input');
-  const solve=()=>{i1.value=fmt(ans);right(d,task.post?'Richtig! Jetzt noch ein letzter Schritt.':'Super, Aufgabe gelöst!');addWay('√'+nmW(U)+'² = √'+fmt(sq));addWay(nmW(U)+' '+(exact?'=':'≈')+' '+fmt(ans)+' '+task.u,task.post||task.sach||task.purpose?'':'final');if(task.post)stepPost();else afterMath();};
+  const solve=()=>{i1.value=fmt(ans);right(d,task.post?'Richtig! Jetzt noch ein letzter Schritt.':'Super, Aufgabe gelöst!');addWay('√'+nmW(U)+'² = √'+fmt(sq));addWay(nmW(U)+' '+(exact?'=':'≈')+' '+fmt(ans)+' '+task.u,task.post||task.sach||task.purpose?'':'final');if(task.inSide)endSide();else if(task.post)stepPost();else afterMath();};
   bindCheck(d,()=>{const a=parseNum(i1.value);if(isNaN(a))return;if(Math.abs(a-ans)<=(exact?1e-9:0.011))solve();
     else if(Math.abs(a-sq)<1e-6)wrong(d,'Das ist noch '+nmW(U)+'². Du musst noch die Wurzel ziehen.',solve);
     else if(Math.abs(a-sq/2)<1e-6)wrong(d,'Wurzel ziehen heißt nicht durch 2 teilen! Gesucht ist die Zahl, die mit sich selbst multipliziert das Ergebnis ergibt.',solve);
@@ -741,6 +787,24 @@ function stepResult(){const t=task,f=formel(),ans=resVal(t),fin=t.post?t.post[0]
   bindCheck(d,()=>{const a=parseNum(i1.value);if(isNaN(a))return;if(Math.abs(a-v)<=(exact?1e-9:t.post?0.025:0.011))solve();
     else if(Math.abs(a-v*v)<1e-6||Math.abs(a-ans*ans)<1e-6)wrong(d,'Das ist noch das Quadrat – zieh noch die Wurzel.',solve);
     else wrong(d,'Stell zuerst die Formel auf: '+sqW(f.l)+' = '+sqW(f.r[0])+' '+f.op+' '+sqW(f.r[1])+(t.pre?' – das Stück '+t.pre.map(p=>p[0]).join(', ')+' musst du vorher ausrechnen':'')+(t.post?'. Danach: '+nmW(fin)+' = '+t.post[1]:'')+'.',solve);});}
+/* ---------- Textaufgaben: passende Figur auswählen ---------- */
+const SHP={
+ 'Raute':'<polygon points="45,10 86,35 45,60 4,35"/>',
+ 'Parallelogramm':'<polygon points="2,54 62,54 88,22 28,22"/>',
+ 'Deltoid':'<polygon points="45,4 70,24 45,67 20,24"/>',
+ 'Gleichschenkeliges Trapez':'<polygon points="5,58 85,58 63,14 27,14"/>',
+ 'Rechteck':'<polygon points="8,16 82,16 82,56 8,56"/>',
+ 'Quader':'<polygon points="8,26 62,26 62,62 8,62"/><polygon points="8,26 26,10 80,10 62,26"/><polygon points="62,26 80,10 80,46 62,62"/>',
+ 'Würfel':'<polygon points="16,24 52,24 52,60 16,60"/><polygon points="16,24 32,9 68,9 52,24"/><polygon points="52,24 68,9 68,45 52,60"/>',
+ 'Quadratische Pyramide':'<polyline points="10,56 54,56 74,44"/><polyline points="74,44 30,44 10,56" class="dd"/><polyline points="10,56 42,6 54,56"/><line x1="42" y1="6" x2="74" y2="44"/><line x1="42" y1="6" x2="30" y2="44" class="dd"/>',
+ 'Rechteckige Pyramide':'<polyline points="4,58 72,58 86,48"/><polyline points="86,48 18,48 4,58" class="dd"/><polyline points="4,58 45,6 72,58"/><line x1="45" y1="6" x2="86" y2="48"/><line x1="45" y1="6" x2="18" y2="48" class="dd"/>'};
+function stepShape(){const t=task,right_=t.figName,body=['Quader','Würfel','Quadratische Pyramide','Rechteckige Pyramide'].includes(right_);
+  const opts=shuffle(body?['Quader','Würfel','Quadratische Pyramide','Rechteckige Pyramide']:['Raute','Parallelogramm','Deltoid','Gleichschenkeliges Trapez']);
+  const d=addStep(nextNo(),'Welche Figur ist das?','<p>Lies den Text genau. Welche Figur passt? Tippe sie an.</p><div class="shapes">'+opts.map(o=>'<button class="shp" data-v="'+o+'" aria-label="Figur"><svg viewBox="0 0 90 70">'+SHP[o]+'</svg><span class="shpname"></span></button>').join('')+'</div>');
+  const solve=()=>{d.querySelectorAll('.shp').forEach(b=>{b.disabled=true;if(b.dataset.v===right_){b.classList.add('good');b.querySelector('.shpname').textContent=right_;}});t.shapeDone=true;
+    right(d,'Richtig – das ist '+(/Pyramide|Raute/.test(right_)?'eine ':/Würfel|Quader|Deltoid|Parallelogramm/.test(right_)?'ein ':'ein ')+right_+'.');draw();afterShape();};
+  d.querySelectorAll('.shp').forEach(b=>b.onclick=()=>{if(t.shapeDone)return;if(b.dataset.v===right_)solve();else{b.classList.add('wrongb');b.disabled=true;b.querySelector('.shpname').textContent=b.dataset.v;
+    wrong(d,'Das ist '+(/Pyramide|Raute/.test(b.dataset.v)?'eine ':'ein ')+b.dataset.v+'. Lies im Text nach, welche Form beschrieben ist.',solve);}});}
 /* ---------- Textaufgaben: Skizze selbst beschriften ---------- */
 function accOf(t,n){const F=t.fig,L=(F.full&&F.full[n])||[];return L.concat((F.lab||[]).filter(x=>x[2]===n).map(x=>[x[0],x[1]]));}
 function skInit(t){if(t.skTiles)return;const tg=t.post?t.post[0]:t.unk;t.skTiles=t.given.map(n=>({n})).concat([{n:tg,unk:true}]);t.skPlaced={};t._sk=null;}
