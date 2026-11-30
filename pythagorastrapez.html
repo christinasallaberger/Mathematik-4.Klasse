@@ -171,7 +171,11 @@ ol.howto{margin:.3rem 0 .6rem 1.2rem;padding:0;line-height:1.5}
 .wtitle{font-size:14px;font-weight:700;color:var(--muted);margin-bottom:4px}.wnote{color:#0e7490}
 .qopt.qtrue{background:#e3f4e6;border:3px solid #1b7a34;color:#14532d;opacity:1}
 .qopt.qfalse{background:#fdecec;border:3px solid #c62828;color:#7f1d1d;opacity:1}
-.qopt.qtrue,.qopt.qfalse{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
+.qopt.qcb{display:flex;align-items:center;gap:12px;text-align:left}
+.qbox{flex:0 0 30px;width:30px;height:30px;border:3px solid var(--ink);border-radius:6px;background:#fff;display:inline-flex;align-items:center;justify-content:center;font:700 22px "Atkinson Hyperlegible",sans-serif;color:var(--ink);line-height:1}
+.qopt.sel{background:var(--card)}.qopt.sel .qbox{background:#fff3b0}
+.qbody{display:flex;flex-direction:column;gap:2px}
+.qopt.qtrue,.qopt.qfalse{display:flex;align-items:center;gap:12px;text-align:left}
 .qmark{font:700 14px "Atkinson Hyperlegible",sans-serif;letter-spacing:.02em}.qtrue .qmark{color:#1b7a34}.qfalse .qmark{color:#c62828}
 .qmine{font:700 14px "Atkinson Hyperlegible",sans-serif;color:var(--ink);background:#fff3b0;border-radius:6px;padding:1px 6px;margin-top:2px}
 .navlab{width:100%;font-weight:700;color:var(--ink);font-size:15px}.navb:disabled{opacity:.3;cursor:default}
@@ -867,24 +871,24 @@ function quizInit(){QZ.items=[{k:'p'},{k:'p'},{k:'p'}].concat(Object.keys(GROUPS
 function quizNext(){const open=QZ.items.map((x,j)=>x.c<2?j:-1).filter(j=>j>=0);
   if(!open.length){quizDone();return;}let pool=open.filter(j=>j!==QZ.last);if(!pool.length)pool=open;QZ.cur=pick(pool);QZ.last=QZ.cur;QZ.answered=false;
   const it=QZ.items[QZ.cur];
-  if(it.k==='p'){let o;do{o=shuffle(PROPS.slice()).slice(0,5);}while(!o.some(x=>x.t)||o.every(x=>x.t));QZ.opts=o;QZ.q='Welche Eigenschaften hat '+QART+'? Tippe <b>alle</b> an, die stimmen.';}
-  else{QZ.opts=shuffle(GROUPS[it.g].slice());QZ.q=it.g+': Welche Formel'+(QZ.opts.filter(x=>x.t).length>1?'n stimmen':' stimmt')+'? Tippe <b>alle</b> richtigen an.';}
+  if(it.k==='p'){let o;do{o=shuffle(PROPS.slice()).slice(0,5);}while(!o.some(x=>x.t)||o.every(x=>x.t));QZ.opts=o;QZ.q='Welche Eigenschaften hat '+QART+'? Mach bei <b>allen</b>, die stimmen, ein Kreuzchen ☒.';}
+  else{QZ.opts=shuffle(GROUPS[it.g].slice());QZ.q=it.g+': Welche Formel'+(QZ.opts.filter(x=>x.t).length>1?'n stimmen':' stimmt')+'? Kreuze <b>alle</b> richtigen an.';}
   QZ.sel=new Set();quizDraw();}
 function quizDraw(){const it=QZ.items[QZ.cur],done=QZ.items.filter(x=>x.c>=2).length,N=QZ.items.length;
   $('#quiz').innerHTML='<div class="qprog"><div class="qbar"><span style="width:'+(done/N*100)+'%"></span></div><span>'+done+' von '+N+' Fragen geschafft · jede muss 2× richtig beantwortet werden</span></div>'+
-    '<div class="step qcard"><div class="step-head"><span class="num">'+(it.c?'1×':'?')+'</span><h3>'+QZ.q+'</h3></div><div class="opts qopts">'+QZ.opts.map((o,j)=>'<button class="opt qopt" data-j="'+j+'" aria-pressed="'+QZ.sel.has(j)+'">'+(o.f||o.s)+'</button>').join('')+'</div>'+
+    '<div class="step qcard"><div class="step-head"><span class="num">'+(it.c?'1×':'?')+'</span><h3>'+QZ.q+'</h3></div><div class="opts qopts">'+QZ.opts.map((o,j)=>'<button class="opt qopt qcb'+(QZ.sel.has(j)?' sel':'')+'" data-j="'+j+'" role="checkbox" aria-checked="'+QZ.sel.has(j)+'"><span class="qbox">'+(QZ.sel.has(j)?'✕':'')+'</span><span class="qtxt">'+(o.f||o.s)+'</span></button>').join('')+'</div>'+
     '<button class="check solo" id="qchk">Prüfen</button><div class="fb" id="qfb"></div></div>';
-  $('#quiz').querySelectorAll('.qopt').forEach(b=>b.onclick=()=>{if(QZ.answered)return;const j=+b.dataset.j;QZ.sel.has(j)?QZ.sel.delete(j):QZ.sel.add(j);b.setAttribute('aria-pressed',QZ.sel.has(j));b.classList.toggle('sel',QZ.sel.has(j));});
+  $('#quiz').querySelectorAll('.qopt').forEach(b=>b.onclick=()=>{if(QZ.answered)return;const j=+b.dataset.j;QZ.sel.has(j)?QZ.sel.delete(j):QZ.sel.add(j);const on=QZ.sel.has(j);b.setAttribute('aria-checked',on);b.classList.toggle('sel',on);b.querySelector('.qbox').textContent=on?'✕':'';});
   $('#qchk').onclick=()=>{if(QZ.answered)return;if(!NAME.locked){$('#qfb').className='fb bad';$('#qfb').textContent='Gib oben zuerst deinen Namen ein.';return;}
-    if(!QZ.sel.size){$('#qfb').className='fb bad';$('#qfb').textContent='Tippe zuerst an, was stimmt.';return;}
+    if(!QZ.sel.size){$('#qfb').className='fb bad';$('#qfb').textContent='Mach zuerst bei allem, was stimmt, ein Kreuzchen.';return;}
     QZ.answered=true;let ok=true;$('#quiz').querySelectorAll('.qopt').forEach(b=>{const j=+b.dataset.j,o=QZ.opts[j],s=QZ.sel.has(j);b.disabled=true;
       /* Auflösung: alles, was stimmt, grün – alles, was nicht stimmt, rot; die eigene Wahl bekommt einen Finger */
       b.classList.remove('sel');b.classList.add(o.t?'qtrue':'qfalse');
-      b.innerHTML='<span class="qmark">'+(o.t?'✓ stimmt':'✗ stimmt nicht')+'</span><span class="qtxt">'+(o.f||o.s)+'</span>'+(s?'<span class="qmine">👆 deine Wahl</span>':'');
+      b.innerHTML='<span class="qbox">'+(s?'✕':'')+'</span><span class="qbody"><span class="qmark">'+(o.t?'✓ stimmt':'✗ stimmt nicht')+'</span><span class="qtxt">'+(o.f||o.s)+'</span></span>';
       if((o.t&&!s)||(!o.t&&s))ok=false;});
     $('#qchk').disabled=true;
     if(ok){it.c++;$('#qfb').className='fb ok';$('#qfb').innerHTML='✓ Alles richtig! <b style="color:#1b7a34">Grün</b> stimmt, <b style="color:#c62828">rot</b> stimmt nicht.'+(it.c<2?' Diese Frage kommt noch einmal.':' Geschafft!');}
-    else{QZ.errors++;$('#qfb').className='fb bad';$('#qfb').innerHTML='Noch nicht ganz. <b style="color:#1b7a34">Grün</b> ist alles, was stimmt, <b style="color:#c62828">rot</b> alles, was nicht stimmt. 👆 zeigt, was du angetippt hast. Die Frage kommt wieder.';}
+    else{QZ.errors++;$('#qfb').className='fb bad';$('#qfb').innerHTML='Noch nicht ganz. <b style="color:#1b7a34">Grün</b> ist alles, was stimmt, <b style="color:#c62828">rot</b> alles, was nicht stimmt. Im Kästchen siehst du deine Kreuzchen. Die Frage kommt wieder.';}
     $('#qfb').insertAdjacentHTML('beforeend','<div><button class="next" id="qnext">Weiter</button></div>');$('#qnext').onclick=quizNext;$('#qnext').focus({preventScroll:true});};}
 function quizDone(){$('#quiz').innerHTML='<div class="done"><p><b>Alle Eigenschaften geschafft!</b> '+(QZ.errors?'Du hattest '+QZ.errors+' '+(QZ.errors===1?'Fehler':'Fehler')+' auf dem Weg.':'Ohne einen einzigen Fehler – super!')+'<br>Weiter geht es mit dem Reiter „Aufgaben“.</p><button class="next" id="qagain">Nochmal üben</button></div>';$('#qagain').onclick=quizInit;}
 /* ---------- Reiter, Niveau, Name ---------- */
@@ -925,7 +929,23 @@ setTab('eig');
 #kpad .kp-grid button.wide{grid-column:span 2;color:var(--pen,var(--ink,#1d4ed8));border-color:var(--pen,var(--ink,#1d4ed8))}
 #kpad .kp-grid button:active{transform:translateY(1px)}
 #kpadToggle{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:49;font:inherit;font-size:16px;font-weight:700;padding:9px 16px;border-radius:999px;border:0;background:var(--btn,var(--ink,#1b2a4a));color:var(--btn-ink,var(--paper,#fff));cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.2)}
-body.kpad-on{padding-bottom:310px}`;
+body.kpad-on{padding-bottom:330px}
+body.kpad-on.kc-big{padding-bottom:480px}
+#kpad .kc-grid button{text-align:center}
+#kpad .kp-row{display:flex;gap:18px;justify-content:center;align-items:flex-start}
+#kpad .kp-inner{flex:0 1 440px;margin:0}
+#kpad .kc{flex:0 0 300px;border-left:2px dashed var(--line,#c9d6e6);padding-left:16px}
+#kpad .kc[hidden]{display:none}
+#kpad .kc-disp{background:#eef3e4;border:2px solid #8a9a70;border-radius:10px;padding:4px 10px;margin-bottom:6px;text-align:right;font-family:ui-monospace,Menlo,monospace;min-height:58px}
+#kpad .kc-expr{font-size:16px;color:#4b5563;min-height:20px;word-break:break-all}
+#kpad .kc-res{font-size:26px;font-weight:700;color:#1b2a4a;min-height:32px}
+#kpad .kc-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+#kpad .kc-grid button{font:inherit;font-size:19px;font-weight:700;padding:6px 0;background:var(--paper,#fdfdf9);color:var(--ink,#1b2a4a);border:2px solid var(--line,#c9d6e6);border-radius:9px;cursor:pointer;touch-action:manipulation}
+#kpad .kc-grid button.o{border-color:var(--ink,#1b2a4a)}
+#kpad .kc-grid button.f{background:#e8f0fe;border-color:#1d4ed8;color:#1d4ed8}
+#kpad .kc-grid button.eq{background:var(--btn,var(--ink,#1b2a4a));color:var(--btn-ink,#fff);border-color:var(--btn,var(--ink,#1b2a4a))}
+#kpad .kc-grid button.take{grid-column:span 5;font-size:16px;background:#e3f4e6;border-color:#1b7a34;color:#14532d}
+@media (max-width:760px){#kpad .kp-row{display:block}#kpad .kc{border-left:0;padding-left:0;max-width:440px;margin:0 auto}#kpad.kc-on .kp-inner .kp-grid{display:none}}`;
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 
   const MODES={
@@ -940,7 +960,10 @@ body.kpad-on{padding-bottom:310px}`;
   let enabled=true,target=null,mode='',override=null;
 
   const pad=document.createElement('div');pad.id='kpad';pad.hidden=true;pad.setAttribute('role','group');pad.setAttribute('aria-label','Bildschirm-Tastatur');
-  pad.innerHTML='<div class="kp-inner"><div class="kp-head"><span id="kpTitle">Tastatur</span><span><button type="button" class="kp-small" id="kpSwitch" hidden></button> <button type="button" class="kp-small" id="kpClose" title="Tastatur ausblenden">✕</button></span></div><div class="kp-grid"></div></div>';
+  pad.innerHTML='<div class="kp-row"><div class="kp-inner"><div class="kp-head"><span id="kpTitle">Tastatur</span><span><button type="button" class="kp-small" id="kpCalc" title="Taschenrechner ein- oder ausblenden">🧮</button> <button type="button" class="kp-small" id="kpSwitch" hidden></button> <button type="button" class="kp-small" id="kpClose" title="Tastatur ausblenden">✕</button></span></div><div class="kp-grid"></div></div>'+
+   '<div class="kc" id="kcalc" aria-label="Taschenrechner"><div class="kp-head"><span>Taschenrechner</span></div><div class="kc-disp"><div class="kc-expr" id="kcExpr"></div><div class="kc-res" id="kcRes">0</div></div><div class="kc-grid">'+
+   ['C','(',')','⌫','÷','7','8','9','x²','×','4','5','6','√','−','1','2','3','=','+','0',',','Ans','π','.'].map(c=>c==='.'?'':'<button type="button" class="'+(c==='='?'eq':/^[0-9,]$/.test(c)?'':/x²|√|Ans|π/.test(c)?'f':'o')+'" data-c="'+c+'">'+c+'</button>').join('')+
+   '<button type="button" class="take" data-c="take">↓ Ergebnis ins Feld übernehmen (auf 2 Dezimalstellen)</button></div></div></div>';
   const tog=document.createElement('button');tog.id='kpadToggle';tog.type='button';tog.textContent='⌨ Tastatur';tog.hidden=true;
   document.body.append(pad,tog);
   const grid=pad.querySelector('.kp-grid'),sw=document.getElementById('kpSwitch');
@@ -1010,6 +1033,31 @@ body.kpad-on{padding-bottom:310px}`;
     target.dispatchEvent(new Event('input',{bubbles:true}));
   }
   grid.addEventListener('click',e=>{const b=e.target.closest('[data-key]');if(b)press(b.dataset.key);});
+  /* ---------- Taschenrechner neben der Tastatur ---------- */
+  const kc=document.getElementById('kcalc'),kcE=document.getElementById('kcExpr'),kcR=document.getElementById('kcRes');
+  let ex='',ans=null,justEq=false;
+  const wide=()=>window.innerWidth>760;
+  let calcOn=wide();const syncC=()=>{kc.hidden=!calcOn;pad.classList.toggle('kc-on',calcOn&&!wide());document.body.classList.toggle('kc-big',calcOn);};syncC();
+  document.getElementById('kpCalc').addEventListener('click',()=>{calcOn=!calcOn;syncC();});
+  const fmtC=x=>{if(!isFinite(x))return 'Fehler';let s=String(Math.round(x*1e8)/1e8);if(Math.abs(x)>=1e12)s=x.toExponential(6);return s.replace('.',',').replace('-','−');};
+  function evalC(s){
+    let j=s.replace(/,/g,'.').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/π/g,'('+Math.PI+')').replace(/Ans/g,'('+(ans===null?0:ans)+')');
+    j=j.replace(/²/g,'**2').replace(/√/g,'Math.sqrt');
+    const open=(j.match(/\(/g)||[]).length-(j.match(/\)/g)||[]).length;for(let i=0;i<open;i++)j+=')';
+    j=j.replace(/(\d|\))(\(|Math)/g,'$1*$2');           /* 3(…) und 2√… als Malrechnung */
+    if(!/^[0-9+\-*/().\sMathsqrt]*$/.test(j))throw 0;
+    const v=Function('"use strict";return ('+j+')')();if(typeof v!=='number'||isNaN(v))throw 0;return v;}
+  function showC(){kcE.textContent=ex;try{kcR.textContent=ex?fmtC(evalC(ex)):(ans===null?'0':fmtC(ans));}catch(_){kcR.textContent=ex?'…':'0';}}
+  kc.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;
+    if(c==='take'){let v=null;try{v=ex?evalC(ex):ans;}catch(_){}if(v===null||!isFinite(v))return;
+      const r=String(Math.round(v*100)/100).replace('.',',').replace('-','−');
+      if(!target||!document.body.contains(target)||target.disabled){const f=visibleInputs()[0];if(!f)return;target=f;}
+      target.focus({preventScroll:true});target.value=r.replace('−','-');target.dispatchEvent(new Event('input',{bubbles:true}));return;}
+    if(c==='C'){ex='';justEq=false;kcR.textContent='0';kcE.textContent='';return;}
+    if(c==='⌫'){ex=ex.endsWith('Ans')?ex.slice(0,-3):ex.endsWith('√(')?ex.slice(0,-2):ex.slice(0,-1);showC();return;}
+    if(c==='='){try{ans=evalC(ex);kcE.textContent=ex+' =';kcR.textContent=fmtC(ans);ex='';justEq=true;}catch(_){kcR.textContent='Fehler';}return;}
+    if(justEq){justEq=false;if(/^[0-9,(√π]$/.test(c))ex='';else if(c!=='Ans'&&ans!==null&&!ex)ex='Ans';}
+    ex+=c==='x²'?'²':c==='√'?'√(':c;showC();});
   sw.addEventListener('click',()=>{override=mode==='num'?'expr':'num';draw(override);});
   document.getElementById('kpClose').addEventListener('click',()=>{enabled=false;applyAll();hidePad();});
   tog.addEventListener('click',()=>{enabled=true;applyAll();showPad();
