@@ -54,7 +54,7 @@ header p{margin:0 0 20px;color:var(--muted);max-width:60ch}
 .ctl-label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
 .namein{font:inherit;font-size:16px;padding:7px 12px;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);width:240px;max-width:100%}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:start}
-@media (max-width:820px){.grid{grid-template-columns:1fr}}
+
 .sheet{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:18px}
 .task{font-size:20px;margin:0 0 8px}
 .task b{font-family:"Patrick Hand",cursive;font-size:26px;color:var(--pen);font-weight:400}
@@ -178,6 +178,34 @@ ol.howto{margin:.3rem 0 .6rem 1.2rem;padding:0;line-height:1.5}
 .qopt.qtrue,.qopt.qfalse{display:flex;align-items:center;gap:12px;text-align:left}
 .qmark{font:700 14px "Atkinson Hyperlegible",sans-serif;letter-spacing:.02em}.qtrue .qmark{color:#1b7a34}.qfalse .qmark{color:#c62828}
 .qmine{font:700 14px "Atkinson Hyperlegible",sans-serif;color:var(--ink);background:#fff3b0;border-radius:6px;padding:1px 6px;margin-top:2px}
+#codebox{align-self:flex-end}.kp-link{font:inherit;font-size:15px;font-weight:700;background:transparent;border:2px solid var(--ink);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+#codePanel{margin-top:8px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 14px;max-width:420px}
+.cp-h{margin:.2rem 0;font-size:14px;color:var(--muted)}.cp-code{font:700 22px ui-monospace,Menlo,monospace;letter-spacing:.06em;margin:.2rem 0 .6rem;word-break:break-all}
+.cp-row{display:flex;gap:8px;flex-wrap:wrap}.cp-row input{font:inherit;font-size:18px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;min-width:180px;text-transform:uppercase}
+.cp-msg{font-size:15px;margin:.4rem 0 0}.cp-msg.bad{color:#c62828}.cp-msg.ok{color:#1b7a34}
+#notes{margin:4px 0 6px;font-family:"Patrick Hand",cursive;font-size:22px;color:var(--pen);display:flex;flex-wrap:wrap;column-gap:22px;row-gap:0}
+#notes .nline{white-space:nowrap}#notes .nq{color:var(--red,#c62828)}#notes:empty{display:none}
+/* ---------- Angabe, Skizze und Rechenweg wie eine Heftseite – am iPad bleibt sie beim Scrollen stehen ---------- */
+.sheet{position:relative;background-color:#fffffb;background-image:linear-gradient(90deg,transparent 30px,#e06666 30px,#e06666 32px,transparent 32px),linear-gradient(#d6e2f0 1px,transparent 1px),linear-gradient(90deg,#d6e2f0 1px,transparent 1px);background-size:100% 100%,20px 20px,20px 20px;background-repeat:repeat-y,repeat,repeat;background-attachment:local;background-position:0 0,-1px -1px,-1px -1px;padding-left:46px;box-shadow:0 2px 0 #e6e9ef,0 4px 10px rgba(0,0,0,.06)}
+.sheet .task,.sheet .navt{background:rgba(255,255,251,.85);border-radius:8px}
+.sheet .way{border-left:0;padding-left:0}
+.sheet .way-title{color:#7a8597}
+@media (max-width:700px){.grid{grid-template-columns:1fr}}
+@media (min-width:701px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .grid>.sheet{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow-y:auto;overscroll-behavior:contain}
+  .grid>div:last-child{padding-bottom:calc(100vh - 120px)}
+  body.kpad-on .step{scroll-margin-bottom:470px}}
+@media (min-width:701px) and (max-width:900px){.grid>.sheet{max-height:calc(100vh - 16px - var(--kp-h,0px))}}
+/* iPad quer: Heftseite breit, darin nebeneinander wie im Heft: Skizze + Angaben | Hauptrechnung | Nebenrechnung */
+@media (min-width:901px){.grid{grid-template-columns:minmax(0,1.75fr) minmax(0,1fr)}
+  .hcol1 #fig svg{width:100%!important;height:auto!important;max-width:none!important;max-height:none!important}
+  .hrow{display:flex;gap:16px;align-items:flex-start}.hcol1{flex:0 0 30%;min-width:0}.sheet .wside{font-size:inherit}.hcol2{flex:1 1 0;min-width:0}
+  .hcol2 .way-title{margin-top:0}.sheet .way{font-size:16.5px;line-height:1.5}.sheet .wline{white-space:nowrap}.hcol2{overflow-x:auto}#notes{font-size:19px;display:block}
+  .way.twocol{flex-wrap:nowrap;gap:12px}.wmain{flex:0 1 auto;min-width:0;max-width:38%}.sheet .wmain .wline{white-space:normal}.wside{min-width:max-content}.wmid{flex:0 0 auto;min-width:max-content;border-left:2px dashed var(--line);padding-left:10px}.wside{flex:1 1 auto;padding-left:10px}}
+/* iPad: Tastatur und Taschenrechner nur unter der rechten Spalte – die Heftseite links bleibt ganz sichtbar */
+@media (min-width:901px){#kpad{left:auto!important;right:0!important;width:calc(36.5% - 4px)!important;border-top-left-radius:16px}
+  #kpad .kp-row{gap:8px;padding:0 4px}#kpad .kp-inner{flex:1 1 190px!important;max-width:220px}#kpad .kp-head{display:flex!important;flex-wrap:nowrap!important;align-items:center;justify-content:space-between;font-size:14px;gap:4px}#kpad .kp-head>span:last-child{display:flex;gap:3px;flex-wrap:nowrap}#kpad .kp-small{padding:2px 7px}#kpad .kc{flex:0 0 218px!important;padding:8px!important}#kpad .kc-grid button{font-size:15px}#kpad .kc-grid button.kn{font-size:17px}#kpad .kc-res{font-size:22px}
+  #kpad .kp-grid button{min-height:44px;font-size:19px}#kpad .kc-grid{gap:5px}#kpad .kc-grid button{padding:7px 0}}
 .navlab{width:100%;font-weight:700;color:var(--ink);font-size:15px}.navb:disabled{opacity:.3;cursor:default}
 .dotb.started{background:var(--tri)}.dotb.ok{background:var(--green-soft);border-color:var(--green);color:var(--green)}.dotb.cur{box-shadow:0 0 0 3px var(--marker)}
 .quiz{max-width:680px}
@@ -218,9 +246,9 @@ details.merkebox .hint{display:none}
   <div class="grid">
     <div class="sheet">
       <div class="navt" id="nav"></div><p class="task" id="taskText"></p>
-      <div id="fig"></div>
+      <div class="hrow"><div class="hcol1"><div id="fig"></div><div id="notes"></div></div><div class="hcol2">
       <p class="way-title">Rechenweg</p>
-      <div class="way" id="way"></div>
+      <div class="way" id="way"></div></div></div>
     </div>
     <div>
       <div class="steps" id="steps"></div>
@@ -290,7 +318,7 @@ const pr=(x,y,z)=>[x+0.6*y*Math.cos(0.7),z+0.6*y*Math.sin(0.7)];
 /* rechtwinkelige Dreiecke: Pythagoräische Tripel */
 const TRIP=[[3,4,5],[5,12,13],[8,15,17],[7,24,25],[20,21,29],[12,35,37],[28,45,53],[33,56,65],[48,55,73],[36,77,85],[39,80,89],[65,72,97],[6,8,10],[9,12,15]];
 /* Katheten k1, k2 und Hypotenuse h; nice = mit ganzzahligem Ergebnis */
-function tri(lvl,nice,max){max=max||90;for(let g=0;g<300;g++){
+var TRIMAX=0;function tri(lvl,nice,max){max=max||TRIMAX||90;for(let g=0;g<300;g++){
   if(nice||RNG()<.45){const T=pick(TRIP),m=T[2]<=30?rnd(1,Math.max(1,Math.floor(max/T[2]))):1;let [k1,k2,h]=T.map(x=>x*m);if(lvl==='ahs'&&RNG()<.3){k1/=2;k2/=2;h/=2;}
     if(h>max*1.3)continue;return RNG()<.5?{k1,k2,h}:{k1:k2,k2:k1,h};}
   const k1=rnd(3,max*0.7|0),k2=rnd(3,max*0.7|0);if(k1===k2||Math.max(k1,k2)/Math.min(k1,k2)>3)continue;const h=Math.sqrt(k1*k1+k2*k2);if(Math.abs(h-Math.round(h))<1e-9)continue;return {k1,k2,h};}}
@@ -486,13 +514,19 @@ const up=x=>Math.ceil(x-1e-9);
 const TEXTW={};
 const TEXTS=[
  {t:['b'],u:'m',i:'Der Querschnitt eines Hochwasserdamms ist ein gleichschenkeliges Trapez.',d:{a:v=>'Unten ist der Damm '+v+' m breit,',c:v=>'oben auf der Dammkrone '+v+' m.',h:v=>'Der Damm ist '+v+' m hoch.'},
-  p:(t,r,f)=>{const b=r(),L=pick([100,150,200]),pr=pick([4,5,6]);return {q:'Er ist '+L+' m lang. Beide schrägen Böschungen bekommen Rollrasen, 1 m² kostet '+pr+' €. Wie viel kostet der Rasen?',ask:'Wie viel m² Rasen braucht man für beide Böschungen und was kostet er?',fields:[['Rasenfläche =',2*b*L,'m²','Jede Böschung ist ein Rechteck: schräge Länge mal Dammlänge.'],['Kosten =',2*b*L*pr,'€']]};}},
+  p:(t,r,f)=>{const b=r(),L=pick([100,150,200]),pr=pick([4,5,6]);return {k:{L},q:'Er ist '+L+' m lang. Beide schrägen Böschungen bekommen Rollrasen, 1 m² kostet '+pr+' €. Wie viel kostet der Rasen?',ask:'Wie viel m² Rasen braucht man für beide Böschungen und was kostet er?',fields:[['Rasenfläche =',2*b*L,'m²','Jede Böschung ist ein Rechteck: schräge Länge mal Dammlänge.'],['Kosten =',2*b*L*pr,'€']]};}},
  {t:['h'],u:'m',i:'Der Querschnitt eines Bewässerungskanals ist ein gleichschenkeliges Trapez.',d:{a:v=>'Am Wasserspiegel ist der Kanal '+v+' m breit,',c:v=>'am Boden '+v+' m.',b:v=>'Die schrägen Seitenwände sind je '+v+' m lang.'},
   p:(t,r,f)=>{const h=r(),a=t.vals.a,c=t.vals.c,L=pick([10,20,50]);return {q:'Wie viele m³ Wasser sind in einem '+L+' m langen Stück des vollen Kanals?',ask:'Wie groß ist der Querschnitt und wie viel Wasser ist im Kanalstück?',fields:[['Querschnitt =',(a+c)*h/2,'m²','Flächeninhalt des Trapezes.'],['Wasser =',(a+c)*h/2*L,'m³']]};}},
  {t:['c'],u:'m',i:'Die Giebelwand eines Mansarddachs hat die Form eines gleichschenkeligen Trapezes.',d:{a:v=>'Unten ist sie '+v+' m breit.',b:v=>'Die schrägen Dachkanten sind je '+v+' m lang.',h:v=>'Die Wand ist '+v+' m hoch.'},
   p:(t,r,f)=>{const c=r(),a=t.vals.a,h=t.vals.h,q=pick([6,8,10]);return {q:'Sie bekommt zwei Anstriche. 1 Liter Farbe reicht für '+q+' m², ein Kübel enthält 2,5 Liter. Wie viele Kübel braucht man?',ask:'Wie groß ist die Wand, wie viele Liter braucht man für zwei Anstriche, und wie viele Kübel sind das?',fields:[['Wandfläche =',(a+c)*h/2,'m²','Für den Flächeninhalt brauchst du auch die obere Breite.'],['Farbe =',(a+c)*h/2*2/q,'Liter','Zwei Anstriche!'],['Kübel =',up((a+c)*h/2*2/q/2.5),'Stück','Angefangene Kübel zählen ganz.']]};}},
  {t:['e'],u:'m',i:'Ein Brückengerüst hat die Form eines gleichschenkeligen Trapezes.',d:{a:v=>'Unten ist es '+v+' m breit,',c:v=>'oben '+v+' m.',h:v=>'Es ist '+v+' m hoch.'},
   p:(t,r,f)=>{const e=r(),pr=pick([12,15,20]);return {q:'Zur Verstärkung kommen zwei Stahlträger, jeweils von einer unteren Ecke zur gegenüberliegenden oberen Ecke. 1 m kostet '+pr+' €. Wie viel kosten die Träger?',ask:'Wie lang sind beide Träger zusammen und was kosten sie?',fields:[['beide Träger =',2*e,'m'],['Kosten =',2*e*pr,'€']]};}}];
+const DENKF=[(t,P)=>({s:'Rasen = 2 · b · '+P.k.L,v:['b']}),{s:'A = (a + c) · h : 2',v:['a','c','h']},{s:'A = (a + c) · h : 2',v:['a','c','h']},{s:'Träger = 2 · e',v:['e']}];const FPOOL=['A = (a + c) · h : 2','u = a + 2 · b + c','x = (a − c) : 2','Träger = 2 · e','Rasen = 2 · b · Länge'];TEXTS.forEach((c,i)=>c.f=DENKF[i]);
+const UMF={ok:(t,c)=>t.given.includes('b')&&c.t.includes('h'),side:'b',U:v=>v.a+2*v.b+v.c,txt:(U,t)=>'Der Umfang des Querschnitts beträgt '+U+' m.',pre:t=>['(u − a − c) : 2 = ('+fmt(t.vals.u)+' − '+fmt(t.vals.a)+' − '+fmt(t.vals.c)+') : 2',t.vals.b]};
+const TLIM=[[80,.12],[40,.12],[16,.25],[40,.15]];TEXTS.forEach((c,i)=>{const L=TLIM[i];if(L!=null){c.max=Array.isArray(L)?L[0]:L;c.ratio=Array.isArray(L)?L[1]:0;}});
+TEXTS.push({t:['c'],u:'m',max:120,ratio:.06,i:'Der Querschnitt eines Bahndamms ist ein gleichschenkeliges Trapez.',d:{a:v=>'Unten ist der Damm '+v+' m breit.',b:v=>'Die schrägen Böschungen sind je '+v+' m lang.',h:v=>'Der Damm ist '+v+' m hoch.'},
+ f:{s:'A = (a + c) · h : 2',v:['a','c','h']},
+ p:(t,r,f)=>{const c=r(),a=t.vals.a,h=t.vals.h,L=pick([10,20,25]);return {q:'Ein '+L+' m langes Stück wird aufgeschüttet. Ein LKW bringt pro Fuhre 12 m³ Erde. Wie viele Fuhren braucht man?',ask:'Wie viel Erde braucht man, und wie viele Fuhren sind das?',fields:[['Querschnitt =',(a+c)*h/2,'m²','Flächeninhalt des Trapezes.'],['Erde =',(a+c)*h/2*L,'m³'],['Fuhren =',Math.ceil((a+c)*h/2*L/12-1e-9),'Stück','Angefangene Fuhren zählen ganz.']]};}});
 
 window.KP_EXPR=['a','b','c','e','h','x'];
 /* ================= Ablauf wie „Pythagoras im Rechteck und Quadrat“ – mit Reitern, Standard/AHS und Durchklicken ================= */
@@ -508,37 +542,55 @@ const nmW=n=>nmH(n);
 const sqW=n=>(/[\/ ]/.test(n)?'('+nmW(n)+')':nmW(n))+'²';
 /* ---------- Runden: je Reiter und Niveau eine eigene Runde mit ROUND Aufgaben ---------- */
 const rkey=()=>TAB+'_'+LEVEL;
-function makeTask(gen,i,k){LASTGIVEN=[];const t=gen(i,LEVEL);t.given=LASTGIVEN.slice();t.level=LEVEL;t.tab=TAB;
+const RN=()=>TAB==='txt'?2:ROUND;   /* Textaufgaben: 2 pro Runde */
+let WANT_UMF=false,TEXT_RELAX=false;
+function makeTask(gen,i,k){if(TAB==='txt'&&!makeTask.inner){makeTask.inner=true;let t;for(let g=0;g<40;g++){TRIMAX=g<25?30:0;t=makeTask(gen,i,k);TRIMAX=0;if(!t.noCtx||t.sach)break;}if(t.noCtx){TEXT_RELAX=true;t=makeTask(gen,i,k);TEXT_RELAX=false;}makeTask.inner=false;return t;}
+  LASTGIVEN=[];const t=gen(i,LEVEL);t.given=LASTGIVEN.slice();t.level=LEVEL;t.tab=TAB;
   t.figName=/^<b>[^<:]*:<\/b>/.test(t.q)?t.q.replace(/^<b>(.*?):<\/b>.*/,'$1'):'Quader';if(TAB==='txt'&&!t.sach)textify(t);if(TAB==='txt')t.pickShape=true;
   t.mode4=(i+k)%2===0?'type':'pick';
   /* Quader/Würfel: d₁ wird in einer Nebenrechnung mit eigenem Dreieck berechnen (Standard) */
   if(LEVEL!=='ahs'&&t.sq&&t.sq.d1!==undefined&&t.fig.P.B){t.side={tri:['B','A','C'],names:{H:'d1',K1:'a',K2:t.fig.full&&t.fig.full.b?'b':'a'},unk:'d1'};t.pre=[];}
   if(LEVEL!=='ahs'&&t.sideDef)t.side=t.sideDef;t.errors=0;t.shown=0;t.errSteps=new Set();t.stepNo=0;t.started=false;t.solved=false;
-  t.stepsEl=document.createElement('div');t.stepsEl.className='steps';t.wayEl=document.createElement('div');t.wayEl.className='way';return t;}
-function newRound(){const k=Math.random()<.5?0:1,plan=shuffle((TAB==='txt'?TPLAN:PLAN).slice()).slice(0,ROUND);
-  return {tasks:plan.map((g,i)=>makeTask(g,i,k)),cur:0};}
+  t.stepsEl=document.createElement('div');t.stepsEl.className='steps';t.notesEl=document.createElement('div');t.notesEl.className='notes';t.wayEl=document.createElement('div');t.wayEl.className='way';return t;}
+function newRound(){const k=Math.random()<.5?0:1,plan=shuffle((TAB==='txt'?TPLAN:PLAN).slice()).slice(0,RN());
+  const tasks=plan.map((g,i)=>makeTask(g,i,k));
+  /* Standard AHS: eine der Textaufgaben gibt den Umfang an */
+  if(TAB==='txt'&&LEVEL==='ahs'&&typeof UMF!=='undefined'){for(let g=0;g<60;g++){WANT_UMF=true;const t=makeTask(pick(TPLAN),0,k);WANT_UMF=false;if(t.umf){tasks[Math.random()<.5?0:1]=t;break;}}}
+  return {tasks,cur:0};}
 const round=()=>ROUNDS[rkey()]||(ROUNDS[rkey()]=newRound());
 /* Textaufgaben: Sachsituation + gegebene Größen in Worten */
-function textify(t){const tg=t.post?t.post[0]:t.unk,list=TEXTS.filter(c=>c.t.includes(tg));t.sketch=true;
+function textify(t){const tg=t.post?t.post[0]:t.unk;const fits=c=>{const vs=Object.values(t.vals).filter(x=>typeof x==='number');const mx=Math.max(...vs);if(c.max&&mx>c.max)return false;if(c.ratio&&t.vals.h&&t.vals.a&&t.vals.h/t.vals.a<c.ratio)return false;return true;};
+  let list=TEXTS.filter(c=>c.t.includes(tg)&&(TEXT_RELAX||fits(c)));if(TEXT_RELAX&&list.length>1){const mx=Math.max(...list.map(c=>c.max||1e9));list=list.filter(c=>(c.max||1e9)===mx);}t.sketch=true;if(!list.length){t.noCtx=true;return;}
+  if(WANT_UMF){list=list.filter(c=>UMF.ok(t,c));if(!list.length)return;}
   if(!list.length){const w=n=>TEXTW[n]?TEXTW[n]+' ':'';t.q='<b>'+t.figName+':</b> Bekannt: '+t.given.map(n=>w(n)+nmW(n)+' = '+fmt(t.vals[n])+' '+t.u).join(', ')+'. Berechne '+w(tg)+nmW(tg)+'!';return;}
   const C=pick(list);t.u=C.u||t.u;const w=n=>TEXTW[n]?TEXTW[n]+' ':'';const res=()=>{const v=resVal(t);return t.post?t.post[2](v):v;};
-  const P=C.p(t,res,fmt);t.ctx=C;t.purpose=P.fields?P:null;if(P.sach)t.sach=P.sach;
-  const D=C.d||{};t.q='<b>'+t.figName+':</b> '+C.i+' '+t.given.map(n=>D[n]?D[n](fmt(t.vals[n])):w(n)+nmW(n)+' = '+fmt(t.vals[n])+' '+t.u+'.').join(' ')+' '+P.q;}
+  const P=C.p(t,res,fmt);t.ctx=C;if(C.f)t.denk=typeof C.f==='function'?C.f(t,P):C.f;t.purpose=P.fields?P:null;if(P.sach)t.sach=P.sach;
+  if(WANT_UMF){const sd=UMF.side;t.vals.u=UMF.U(t.vals);t.given=t.given.filter(n=>n!==sd);t.umf=true;t.uTxt=UMF.txt(fmt(t.vals.u),t);
+    const pr=UMF.pre(t);t.pre=[[nmH(sd),pr[0],pr[1]]].concat(t.pre||[]);}
+  const D=C.d||{};t.q='<b>'+t.figName+':</b> '+C.i+' '+(t.uTxt?t.uTxt+' ':'')+t.given.map(n=>D[n]?D[n](fmt(t.vals[n])):w(n)+nmW(n)+' = '+fmt(t.vals[n])+' '+t.u+'.').join(' ')+' '+P.q;}
 /* ---------- Anzeige einer Aufgabe ---------- */
 function show(i){const r=round();r.cur=i;task=r.tasks[i];
-  $('#taskText').innerHTML='<span class="tag">Aufgabe '+(i+1)+' von '+ROUND+' · '+(TAB==='txt'?'Textaufgabe':task.figName)+' · '+(LEVEL==='ahs'?'Standard AHS':'Standard')+'</span><br>'+task.q.replace(/^<b>.*?:<\/b>\s*/,'');
-  $('#steps').replaceChildren(task.stepsEl);$('#way').replaceWith(task.wayEl);task.wayEl.id='way';
+  $('#taskText').innerHTML='<span class="tag">Aufgabe '+(i+1)+' von '+RN()+' · '+(TAB==='txt'?'Textaufgabe':task.figName)+' · '+(LEVEL==='ahs'?'Standard AHS':'Standard')+'</span><br>'+task.q.replace(/^<b>.*?:<\/b>\s*/,'');
+  $('#steps').replaceChildren(task.stepsEl);
+  if(!$('#notes')){const nb=document.createElement('div');nb.id='notes';$('#fig').after(nb);}$('#notes').replaceChildren(task.notesEl);$('#way').replaceWith(task.wayEl);task.wayEl.id='way';
   draw();navDraw();updateScore();
+  if(task.restored){$('#taskText').innerHTML='<span class="tag">Aufgabe '+(i+1)+' von '+RN()+'</span><br>✓ Diese Aufgabe hast du schon auf einem anderen Gerät gelöst.';$('#fig').innerHTML='';}
   if(!NAME.locked){task.stepsEl.innerHTML='<div class="step"><p>Gib oben zuerst deinen Namen ein und tippe auf „Los geht\'s“. Der Name kann danach nicht mehr geändert werden.</p></div>';task.waiting=true;}
   else if(!task.started)startSteps();
   if(task.solved)showDone();else $('#done').hidden=true;}
-function startSteps(){if(task.waiting){task.stepsEl.innerHTML='';task.waiting=false;}task.started=true;task.t0=Date.now();if(task.pickShape&&!task.shapeDone)stepShape();else afterShape();}
-function afterShape(){if(task.sketch)stepSketch();else if(task.ident)stepIdent();else stepIdentify();}
+function startSteps(){if(task.waiting){task.stepsEl.innerHTML='';task.waiting=false;}task.started=true;task.t0=Date.now();
+  /* Angaben unter der Skizze (wie im Heft) – bei Textaufgaben erst nach dem Beschriften */
+  if(!task.sketch&&!task.restored){const tg=task.post?task.post[0]:task.unk;task.given.forEach(n=>addNote(nmW(n)+' = '+fmt(task.vals[n])+' '+task.u));addNote(nmW(tg)+' = ?','nq');}if(task.pickShape&&!task.shapeDone)stepShape();else afterShape();}
+function afterShape(){if(task.sketch)stepSketch();else if(task.ident)stepIdent();
+  else if(task.post&&task.level!=='ahs'){/* normale Aufgabe mit Zwischenstück: c = a − 2 · x links, x daneben in der Nebenrechnung */
+    const W=task.wayEl;if(!W.classList.contains('twocol')){const m=document.createElement('div');m.className='wmain';const s=document.createElement('div');s.className='wside';W.appendChild(m);W.appendChild(s);W.classList.add('twocol');}
+    task.postMain=true;stepDenk2();}
+  else stepIdentify();}
 function navDraw(){const r=round();$('#nav').innerHTML='<span class="navlab">Beispiele durchklicken:</span><button class="navb" id="navPrev" aria-label="vorige Aufgabe"'+(r.cur===0?' disabled':'')+'>◀</button>'+
   r.tasks.map((t,j)=>'<button class="dotb'+(t.solved?' ok':t.started&&t.stepNo>1?' started':'')+(j===r.cur?' cur':'')+'" data-j="'+j+'" aria-label="Aufgabe '+(j+1)+'">'+(j+1)+'</button>').join('')+
-  '<button class="navb" id="navNext" aria-label="nächste Aufgabe"'+(r.cur===ROUND-1?' disabled':'')+'>▶</button>';
+  '<button class="navb" id="navNext" aria-label="nächste Aufgabe"'+(r.cur===RN()-1?' disabled':'')+'>▶</button>';
   $('#nav').querySelectorAll('.dotb').forEach(b=>b.onclick=()=>show(+b.dataset.j));
-  $('#navPrev').onclick=()=>show(Math.max(0,r.cur-1));$('#navNext').onclick=()=>show(Math.min(ROUND-1,r.cur+1));}
+  $('#navPrev').onclick=()=>show(Math.max(0,r.cur-1));$('#navNext').onclick=()=>show(Math.min(RN()-1,r.cur+1));}
 /* ---------- Zeichnung ---------- */
 function draw(){const t=task,F=t.fig,P=F.P,W=380,H=300,m=46;const ks=Object.keys(P),xs=ks.map(k=>P[k][0]),ys=ks.map(k=>P[k][1]);
   const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys),k=Math.min((W-2*m)/((maxx-minx)||1),(H-2*m)/((maxy-miny)||1));
@@ -578,13 +630,17 @@ function draw(){const t=task,F=t.fig,P=F.P,W=380,H=300,m=46;const ks=Object.keys
   const u1=[Q[U][0]-Q[R][0],Q[U][1]-Q[R][1]],u2=[Q[V][0]-Q[R][0],Q[V][1]-Q[R][1]],l1=Math.hypot(...u1),l2=Math.hypot(...u2),r=Math.min(15,l1/3,l2/3),a=[u1[0]/l1*r,u1[1]/l1*r],b=[u2[0]/l2*r,u2[1]/l2*r];
   h+='<path class="ra" d="M'+(Q[R][0]+a[0])+','+(Q[R][1]+a[1])+' L'+(Q[R][0]+a[0]+b[0])+','+(Q[R][1]+a[1]+b[1])+' L'+(Q[R][0]+b[0])+','+(Q[R][1]+b[1])+'"/><circle class="dot" cx="'+(Q[R][0]+(a[0]+b[0])/2)+'" cy="'+(Q[R][1]+(a[1]+b[1])/2)+'" r="2.2"/>';
   /* Beschriftungen wie im Buch, gegebene Längen mit Zahl, gesuchte mit „?“ */
-  const onTri=new Set((F.lab||[]).filter(([p,q])=>isTri(p,q)).map(x=>x[2])),shownFull=new Set();
+  const LBL=[];const onTri=new Set((F.lab||[]).filter(([p,q])=>isTri(p,q)).map(x=>x[2])),shownFull=new Set();
   (F.lab||[]).forEach(([p,q,n,f])=>{f=f||.5;const mx=Q[p][0]+(Q[q][0]-Q[p][0])*f,my=Q[p][1]+(Q[q][1]-Q[p][1])*f,c=isTri(p,q)?tc:ctr;let nx=-(Q[q][1]-Q[p][1]),ny=Q[q][0]-Q[p][0];const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;
     if((mx-c[0])*nx+(my-c[1])*ny<0){nx=-nx;ny=-ny;}
     /* Zahl bzw. „?“ nur einmal: am Dreieck, sonst beim ersten Vorkommen */
     const full=(isTri(p,q)||!onTri.has(n))&&!shownFull.has(n);if(full)shownFull.add(n);
     const unk=n===t.unk&&full,gv=t.given.includes(n)&&full,hl=n===t.names.H&&hypOn&&isTri(p,q);
-    const txt=nmS(n)+(unk?' = ?':gv?' = '+fmt(t.vals[n]):''),anc=nx>.45?'start':nx<-.45?'end':'middle',off=anc==='middle'?14:8;
+    const txt=nmS(n)+(unk?' = ?':gv?' = '+fmt(t.vals[n]):''),anc=nx>.45?'start':nx<-.45?'end':'middle';let off=anc==='middle'?14:8;
+    /* Überlappung mit schon gesetzten Beschriftungen vermeiden: weiter nach außen schieben */
+    const tw=(n.length+(unk?4:gv?3+String(fmt(t.vals[n])).length:0))*9+6,cxOf=x=>anc==='start'?x+tw/2:anc==='end'?x-tw/2:x;
+    for(let g=0;g<4;g++){const X=mx+nx*off,Y=my+ny*(anc==='middle'?off:off+2),cx=cxOf(X);if(!LBL.some(u=>Math.abs(u.cx-cx)<(u.w+tw)/2&&Math.abs(u.y-Y)<18))break;off+=18;}
+    {const X=mx+nx*off,Y=my+ny*(anc==='middle'?off:off+2);LBL.push({cx:cxOf(X),y:Y,w:tw});}
     h+='<text x="'+(mx+nx*off)+'" y="'+(my+ny*(anc==='middle'?off:off+2))+'" text-anchor="'+anc+'" dominant-baseline="middle" class="lbl'+(unk?' unk':'')+(hl?' hypt':'')+'">'+txt+'</text>';});
   (F.vl||[]).forEach(([n,txt])=>{const d=[Q[n][0]-ctr[0],Q[n][1]-ctr[1]],l=Math.hypot(...d)||1;h+='<text class="vlb" text-anchor="middle" dominant-baseline="middle" x="'+(Q[n][0]+d[0]/l*14)+'" y="'+(Q[n][1]+d[1]/l*14)+'">'+txt+'</text>';});
   /* Tippflächen */
@@ -637,7 +693,11 @@ function wrong(d,msg,solve){task.errors++;d.tries=(d.tries||0)+1;task.errSteps.a
   if(d.tries>=2){const b=document.createElement('button');b.className='link';b.textContent='Lösung zeigen';b.onclick=()=>{task.shown++;solve();};fb.appendChild(b);}}
 function note(d,msg){const fb=d.querySelector('.fb');fb.className='fb bad';fb.textContent=msg;}
 function right(d,msg){d.classList.add('solved');const fb=d.querySelector('.fb');fb.className='fb ok';fb.innerHTML='✓ '+msg;d.querySelectorAll('input,button,select').forEach(e=>e.disabled=true);}
-function addWay(html,cls){const el=document.createElement('div');el.className='wline'+(cls?' '+cls:'');el.innerHTML=html;(task.wayTarget||task.wayEl).appendChild(el);}
+function addNote(html,cls){const el=document.createElement('div');el.className='nline'+(cls?' '+cls:'');el.innerHTML=html;task.notesEl.appendChild(el);sheetShow(el);}
+function addWay(html,cls){const el=document.createElement('div');el.className='wline'+(cls?' '+cls:'');el.innerHTML=html;(task.wayTarget||task.wayEl).appendChild(el);sheetShow(el);}
+/* am iPad steht die Heftseite fest: neue Zeilen im Rechenweg automatisch ins Bild holen */
+function sheetShow(el){const sh=document.querySelector('.grid>.sheet');if(!sh||getComputedStyle(sh).position!=='sticky'||!sh.contains(el))return;
+  const r=el.getBoundingClientRect(),s=sh.getBoundingClientRect();if(r.bottom>s.bottom-10||r.top<s.top)sh.scrollTo({top:sh.scrollTop+(r.bottom-s.bottom)+40,behavior:'smooth'});}
 function bindCheck(d,fn){d.querySelector('.check').onclick=fn;d.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')fn()}));}
 const nextNo=()=>task.stepNo=(task.stepNo||0)+1;
 /* ---------- 1 Hypotenuse und Katheten erkennen ---------- */
@@ -683,7 +743,7 @@ function startSide(){const t=task;t.mainCtx={tri:t.fig.tri,names:t.names,unk:t.u
 function endSide(){const t=task,sideUnk=t.unk;const M=t.mainCtx;t.fig.tri=M.tri;t.names=M.names;t.unk=M.unk;t.mode4=M.mode4;t.inSide=false;t.sideDone=true;
   t.hypShown=true;t.id={phase:'done',legs:new Set(['K1','K2']),hyp:true};
   const sv=Math.round(Math.sqrt(t.sq[sideUnk])*100)/100;t.trueSq=undefined;
-  t.wayTarget=t.wayEl.querySelector('.wmain');
+  t.wayTarget=t.wayEl.querySelector(t.denkSide?'.wside':'.wmain');
   /* ab jetzt wird d₁ wie jede andere Länge mit Hochzahl eingesetzt */
   t.exactSq=t.sq[sideUnk];delete t.sq[sideUnk];t.vals[sideUnk]=sv;t.again=true;draw();stepVars();}
 /* ---------- 2 Stück berechnen (e/2, x, a − x, a/2, d/2, d₁² …) ---------- */
@@ -694,7 +754,7 @@ function stepPre(){const P=task.pre;
   const d=addStep(nextNo(),'Zuerst das Stück berechnen','<p>Dieses Stück brauchst du im Dreieck. Schreib die Rechnung mit Zahlen an – oder schreib gleich das Ergebnis hin.</p>'+rows.map((r,j)=>{let q=0;
       return '<div class="eq">'+r.n+' = '+(r.sym?r.sym+' = ':'')+r.html.replace(/¤/g,()=>'<input class="n pre-op" data-r="'+j+'" data-q="'+(q++)+'" inputmode="decimal" aria-label="Zahl">')+' = <input class="n wide pre-res" data-r="'+j+'" inputmode="decimal" aria-label="Ergebnis"> '+(r.u==='sq'?'':task.u)+'</div>';}).join('')+'<button class="check solo">Prüfen</button>');
   const solve=()=>{rows.forEach((r,j)=>{d.querySelectorAll('.pre-op[data-r="'+j+'"]').forEach((i,q)=>i.value=fmt(r.want[q]));d.querySelector('.pre-res[data-r="'+j+'"]').value=fmt(r.v);});
-    right(d,'Richtig berechnet!');P.forEach(([n,l,v,u])=>addWay(n+' = '+l+' = '+fmt(v)+(u==='sq'?'':' '+task.u)));stepFind();};
+    right(d,'Richtig berechnet!');P.forEach(([n,l,v,u])=>addNote(n+' = '+l+' = '+fmt(v)+(u==='sq'?'':' '+task.u)));stepFind();};
   bindCheck(d,()=>{for(let j=0;j<rows.length;j++){const r=rows[j],res=parseNum(d.querySelector('.pre-res[data-r="'+j+'"]').value),ops=[...d.querySelectorAll('.pre-op[data-r="'+j+'"]')];
       if(isNaN(res)){note(d,'Schreib noch das Ergebnis hin.');return;}
       const badOp=ops.findIndex((i,q)=>i.value.trim()&&!near(parseNum(i.value),r.want[q]));
@@ -749,23 +809,23 @@ function stepNumbers(){const f=formel(),U=f.l;
   const ok=()=>{const a=parseNum(i1.value),b=parseNum(i2.value);return f.op==='+'?((near(a,e[0])&&near(b,e[1]))||(near(a,e[1])&&near(b,e[0]))):(near(a,e[0])&&near(b,e[1]));};
   const solve=()=>{if(!ok()){i1.value=fmt(e[0]);i2.value=fmt(e[1]);}right(d,'Richtig eingesetzt!');const t2=n=>sqOf(n)?'':'²';
     const a=parseNum(i1.value),b=parseNum(i2.value),na=near(a,e[0])?f.r[0]:f.r[1],nb=na===f.r[0]?f.r[1]:f.r[0];
-    addWay(nmW(U)+'² = '+fmt(a)+t2(na)+' '+f.op+' '+fmt(b)+t2(nb));stepCalc(a,b,na,nb);};
+    addWay(sqW(U)+' = '+fmt(a)+t2(na)+' '+f.op+' '+fmt(b)+t2(nb));stepCalc(a,b,na,nb);};
   bindCheck(d,()=>{const a=parseNum(i1.value),b=parseNum(i2.value);if(isNaN(a)||isNaN(b)){note(d,'Bitte beide Felder ausfüllen.');return;}
     if(ok())solve();else if(f.op==='−'&&near(a,e[1])&&near(b,e[0]))wrong(d,'Vorsicht, Reihenfolge! Bei der Kathete kommt zuerst die Hypotenuse, dann wird die andere Kathete abgezogen.',solve);
     else wrong(d,'Setze für '+nmW(f.r[0])+' und '+nmW(f.r[1])+' die Längen ein'+(f.r.some(n=>/\//.test(n)||/ /.test(n)||n==='x')?' – die Stücke hast du oben schon ausgerechnet':'')+'.',solve);});}
 /* ---------- 7 Berechnen ---------- */
 function stepCalc(x,y,nx,ny){const U=formel().l,X=sqOf(nx)?x:x*x,Y=sqOf(ny)?y:y*y,op=formel().op,sq=op==='+'?X+Y:X-Y;task.sqRes=sq;
   const d=addStep(nextNo(),'Berechnen','<p>Rechne die Quadrate aus und dann '+(op==='+'?'addiere':'subtrahiere')+' sie.</p><div class="eq"><span>'+nmW(U)+'² =</span><input class="n wide" inputmode="decimal" aria-label="Ergebnis"><button class="check">Prüfen</button></div>');
-  const [i1]=d.querySelectorAll('input');const solve=()=>{const v=isNaN(parseNum(i1.value))?sq:task.sqRes;i1.value=fmt(v);right(d,'Richtig gerechnet!');addWay(nmW(U)+'² = '+fmt(v));stepRoot();};
+  const [i1]=d.querySelectorAll('input');const solve=()=>{const v=isNaN(parseNum(i1.value))?sq:task.sqRes;i1.value=fmt(v);right(d,'Richtig gerechnet!');addWay(sqW(U)+' = '+fmt(v));stepRoot();};
   bindCheck(d,()=>{const a=parseNum(i1.value);if(isNaN(a))return;if(Math.abs(a-sq)<=0.0051||(task.trueSq!==undefined&&Math.abs(a-task.trueSq)<=0.0051)){if(Math.abs(a-sq)>1e-9){task.sqRes=a;}solve();}
     else if(Math.abs(a-(op==='+'?x+y:x-y))<1e-6)wrong(d,'Du hast die Zahlen noch nicht quadriert. Zum Beispiel: '+fmt(x)+'² = '+fmt(x)+' · '+fmt(x)+'.',solve);
     else if(Math.abs(a-(op==='+'?X-Y:X+Y))<1e-6)wrong(d,'Achte auf das Rechenzeichen: hier wird '+(op==='+'?'addiert':'subtrahiert')+'.',solve);
     else wrong(d,'Rechne zuerst die Quadrate aus, z. B. '+fmt(x)+'² = '+fmt(x)+' · '+fmt(x)+'.',solve);});}
 /* ---------- 8 Wurzel ziehen ---------- */
 function stepRoot(){const U=formel().l,sq=task.sqRes,ans=Math.sqrt(sq),exact=Math.abs(ans-Math.round(ans))<1e-9;task.ans=ans;
-  const d=addStep(nextNo(),'Wurzel ziehen','<p>'+(exact?'Ziehe die Wurzel aus '+nmW(U)+'² = '+fmt(sq)+'.':'Ziehe die Wurzel aus '+nmW(U)+'² = '+fmt(sq)+' und runde auf 2 Dezimalstellen.')+'</p><div class="eq"><span>'+nmW(U)+' =</span><input class="n wide" inputmode="decimal" aria-label="Ergebnis"><span>'+task.u+'</span><button class="check">Prüfen</button></div>');
+  const d=addStep(nextNo(),'Wurzel ziehen','<p>'+(exact?'Ziehe die Wurzel aus '+sqW(U)+' = '+fmt(sq)+'.':'Ziehe die Wurzel aus '+sqW(U)+' = '+fmt(sq)+' und runde auf 2 Dezimalstellen.')+'</p><div class="eq"><span>'+nmW(U)+' =</span><input class="n wide" inputmode="decimal" aria-label="Ergebnis"><span>'+task.u+'</span><button class="check">Prüfen</button></div>');
   const [i1]=d.querySelectorAll('input');
-  const solve=()=>{i1.value=fmt(ans);right(d,task.post?'Richtig! Jetzt noch ein letzter Schritt.':'Super, Aufgabe gelöst!');addWay('√'+nmW(U)+'² = √'+fmt(sq));addWay(nmW(U)+' '+(exact?'=':'≈')+' '+fmt(ans)+' '+task.u,task.post||task.sach||task.purpose?'':'final');if(task.inSide)endSide();else if(task.post)stepPost();else afterMath();};
+  const solve=()=>{i1.value=fmt(ans);right(d,task.post?'Richtig! Jetzt noch ein letzter Schritt.':(task.denk||task.purpose||task.sach||task.inSide)?'Richtig!':'Super, Aufgabe gelöst!');addWay('√'+sqW(U)+' = √'+fmt(sq));addWay(nmW(U)+' '+(exact?'=':'≈')+' '+fmt(ans)+' '+task.u,task.post||task.sach||task.purpose?'':'final');if(task.inSide)endSide();else if(task.post)stepPost();else afterMath();};
   bindCheck(d,()=>{const a=parseNum(i1.value);if(isNaN(a))return;if(Math.abs(a-ans)<=(exact?1e-9:0.011))solve();
     else if(Math.abs(a-sq)<1e-6)wrong(d,'Das ist noch '+nmW(U)+'². Du musst noch die Wurzel ziehen.',solve);
     else if(Math.abs(a-sq/2)<1e-6)wrong(d,'Wurzel ziehen heißt nicht durch 2 teilen! Gesucht ist die Zahl, die mit sich selbst multipliziert das Ergebnis ergibt.',solve);
@@ -773,8 +833,13 @@ function stepRoot(){const U=formel().l,sq=task.sqRes,ans=Math.sqrt(sq),exact=Mat
 /* ---------- 9 Letzter Schritt (f = 2 · f/2, c = a − 2 · x …) ---------- */
 function stepPost(){const [n,l,fn]=task.post,v=fn(Math.round(task.ans*100)/100);
   const d=addStep(nextNo(),'Gesuchte Länge berechnen','<p>Du hast '+nmW(formel().l)+' – gesucht ist aber '+nmW(n)+'.</p><div class="eq"><span>'+nmW(n)+' = '+l+' =</span><input class="n wide" inputmode="decimal" aria-label="Ergebnis"><span>'+task.u+'</span><button class="check">Prüfen</button></div>');
-  const [i1]=d.querySelectorAll('input');const solve=()=>{i1.value=fmt(v);right(d,'Super, Aufgabe gelöst!');addWay(nmW(n)+' = '+l.replace(/<[^>]+>/g,'')+' ≈ '+fmt(v)+' '+task.u,task.purpose||task.sach?'':'final');afterMath();};
+  const [i1]=d.querySelectorAll('input');const solve=()=>{i1.value=fmt(v);right(d,(task.denk||task.purpose||task.sach)?'Richtig!':'Super, Aufgabe gelöst!');postLines(n,l,v);afterMath();};
   bindCheck(d,()=>{const a=parseNum(i1.value);if(isNaN(a))return;if(Math.abs(a-v)<=0.03)solve();else wrong(d,'Rechne: '+nmW(n)+' = '+l+' mit '+nmW(formel().l)+' = '+fmt(task.ans)+'.',solve);});}
+/* Wie im Heft: Formel – Zahlen eingesetzt – Ergebnis, jede Zeile für sich */
+function postLines(n,l,v){const parts=l.split(' = '),letters=parts[0],U=formel().l,uv=fmt(Math.round(task.ans*100)/100);
+  let nums=parts[parts.length-1].split(nmH(U)).join(uv);if(!/\//.test(U))nums=nums.replace(new RegExp('(^|[^A-Za-z])'+U+'(?![A-Za-z_])','g'),'$1'+uv);
+  const md=task.wayEl.querySelector('.wmid')||(task.postMain&&task.wayEl.querySelector('.wmain'));if(md)task.wayTarget=md;
+  if(!task.midDone)addWay(nmW(n)+' = '+letters);addWay(nmW(n)+' = '+nums);addWay(nmW(n)+' '+(Math.abs(v-Math.round(v))<1e-9?'=':'≈')+' '+fmt(v)+' '+task.u,task.purpose||task.sach||task.denk?'':'final');}
 /* ---------- Sachfrage: Passt es? ---------- */
 function stepCmp(){const S=task.sach;const d=addStep(nextNo(),'Antwort','<p>'+S.q+'</p><div class="opts"><button class="opt word" data-v="0">Ja</button><button class="opt word" data-v="1">Nein</button></div>');
   const want=S.yes?'0':'1',solve=()=>{d.querySelector('[data-v="'+want+'"]').classList.add('good');right(d,(S.yes?'Ja':'Nein')+' – richtig!');addWay('Antwort: '+(S.yes?'Ja, er passt.':'Nein, er passt nicht.'),'final');finish();};
@@ -790,9 +855,9 @@ function stepTapUnk(){const t=task,F=t.fig,[R,U,V]=F.tri,tri={K1:[R,U],K2:[R,V],
 function stepResult(){const t=task,f=formel(),ans=resVal(t),fin=t.post?t.post[0]:f.l,v=t.post?t.post[2](ans):ans,exact=Math.abs(v-Math.round(v))<1e-9;t.ans=ans;
   const d=addStep(nextNo(),'Ergebnis','<p>Berechne '+nmW(fin)+'. '+(exact?'':'Runde auf 2 Dezimalstellen.')+'</p><div class="eq"><span>'+nmW(fin)+' =</span><input class="n wide" inputmode="decimal" aria-label="Ergebnis"><span>'+t.u+'</span><button class="check">Prüfen</button></div>');
   const [i1]=d.querySelectorAll('input');
-  const solve=()=>{i1.value=fmt(v);right(d,'Super, Aufgabe gelöst!');(t.pre||[]).forEach(([n,l,pv,u])=>addWay(n+' = '+l+' = '+fmt(pv)+(u==='sq'?'':' '+t.u)));
+  const solve=()=>{i1.value=fmt(v);right(d,(t.denk||t.purpose||t.sach)?'Richtig!':'Super, Aufgabe gelöst!');(t.pre||[]).forEach(([n,l,pv,u])=>addNote(n+' = '+l+' = '+fmt(pv)+(u==='sq'?'':' '+t.u)));
     addWay(sqW(f.l)+' = '+sqW(f.r[0])+' '+f.op+' '+sqW(f.r[1]));addWay(nmW(f.l)+' = √('+fmt(valOf(f.r[0]))+(sqOf(f.r[0])?'':'²')+' '+f.op+' '+fmt(valOf(f.r[1]))+(sqOf(f.r[1])?'':'²')+') ≈ '+fmt(ans)+' '+t.u,t.post||t.sach||t.purpose?'':'final');
-    if(t.post)addWay(nmW(fin)+' = '+t.post[1].replace(/<[^>]+>/g,'')+' ≈ '+fmt(v)+' '+t.u,t.sach||t.purpose?'':'final');afterMath();};
+    if(t.post){t.ans=ans;postLines(fin,t.post[1],v);}afterMath();};
   bindCheck(d,()=>{const a=parseNum(i1.value);if(isNaN(a))return;if(Math.abs(a-v)<=(exact?1e-9:t.post?0.025:0.011))solve();
     else if(Math.abs(a-v*v)<1e-6||Math.abs(a-ans*ans)<1e-6)wrong(d,'Das ist noch das Quadrat – zieh noch die Wurzel.',solve);
     else wrong(d,'Stell zuerst die Formel auf: '+sqW(f.l)+' = '+sqW(f.r[0])+' '+f.op+' '+sqW(f.r[1])+(t.pre?' – das Stück '+t.pre.map(p=>p[0]).join(', ')+' musst du vorher ausrechnen':'')+(t.post?'. Danach: '+nmW(fin)+' = '+t.post[1]:'')+'.',solve);});}
@@ -824,7 +889,7 @@ function stepSketch(){const t=task;skInit(t);t.id={phase:'sk'};
   d.querySelector('.demo').onclick=()=>runDemo(d);
   const tilesDraw=()=>{const box=d.querySelector('#sktiles');if(!box)return;box.innerHTML=t.skTiles.map((tl,j)=>{const used=Object.values(t.skPlaced).includes(j);return '<button class="opt'+(t.skSel===j?' sel':'')+(used?' good':'')+'" data-j="'+j+'"'+(used?' disabled style="border-color:'+skCol(t,j)+';color:'+skCol(t,j)+';border-width:3px"':'')+'>'+(tl.unk?'? (gesuchte Länge)':fmt(t.vals[tl.n])+' '+t.u)+'</button>';}).join('');
     box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{t.skSel=+b.dataset.j;tilesDraw();});};
-  const done=()=>{if(t.sketchDone)return;t.sketchDone=true;right(d,'Die Skizze ist richtig beschriftet!');addWay('Skizze: '+t.skTiles.map(tl=>nmW(tl.n)+(tl.unk?' = ?':' = '+fmt(t.vals[tl.n])+' '+t.u)).join(', '));draw();stepIdentify();};
+  const done=()=>{if(t.sketchDone)return;t.sketchDone=true;right(d,'Die Skizze ist richtig beschriftet!');if(t.umf)addNote('u = '+fmt(t.vals.u)+' '+t.u);t.skTiles.forEach(tl=>addNote(nmW(tl.n)+(tl.unk?' = ?':' = '+fmt(t.vals[tl.n])+' '+t.u),tl.unk?'nq':''));draw();(t.denk?stepDenk:stepIdentify)();};
   const solve=()=>{const S=sketchSegs(t);t.skTiles.forEach((tl,j)=>{if(Object.values(t.skPlaced).includes(j))return;const a=accOf(t,tl.n)[0],k=S.findIndex(([p,q])=>(p===a[0]&&q===a[1])||(p===a[1]&&q===a[0]));t.skPlaced[k]=j;});done();};
   t.skSel=0;tilesDraw();
   t.onSketch=j=>{if(t.sketchDone)return;const sel=t.skSel;if(sel===undefined||sel===null)return;const tl=t.skTiles[sel],[p,q]=sketchSegs(t)[j];
@@ -832,8 +897,70 @@ function stepSketch(){const t=task;skInit(t);t.id={phase:'sk'};
     if(accOf(t,tl.n).some(([a,b])=>(a===p&&b===q)||(a===q&&b===p))){t.skPlaced[j]=sel;const nx=t.skTiles.findIndex((x,i)=>!Object.values(t.skPlaced).includes(i));t.skSel=nx>=0?nx:null;const fb=d.querySelector('.fb');fb.className='fb';fb.innerHTML='';tilesDraw();draw();if(nx<0)done();}
     else{t.id.flash='z'+j;draw();setTimeout(()=>{if(task===t&&!t.sketchDone){t.id.flash=null;draw();}},700);wrong(d,tl.unk?'Überlege: Welche Länge brauchst du für die Frage, und welche Strecke im Dreieck kennst du noch nicht?':'Diese Strecke passt nicht zu '+fmt(t.vals[tl.n])+' '+t.u+'. Lies im Text genau nach, welche Strecke gemeint ist.',solve);}};
   draw();}
+/* ---------- Textaufgaben: Denkweg von der Frage aus ---------- */
+function stepDenk(){const t=task,D=t.denk,tg=t.post?t.post[0]:t.unk;
+  const LS=x=>x.split(' = ')[0];const opts=shuffle([D.s].concat(shuffle(FPOOL.filter(x=>x!==D.s&&LS(x)!==LS(D.s))).slice(0,3)));
+  const d=addStep(nextNo(),'Von der Frage aus denken','<p><b>Beginne bei der Frage:</b> Welche Formel brauchst du, um die Frage zu beantworten? Tippe sie an.</p><div class="opts dkf">'+opts.map((o,j)=>'<button class="opt" data-j="'+j+'">'+o+'</button>').join('')+'</div><div class="dk2"></div>');
+  const part2=()=>{d.querySelectorAll('.dkf .opt').forEach(b=>{b.disabled=true;if(opts[+b.dataset.j]===D.s)b.classList.add('good');});
+    const box=d.querySelector('.dk2');box.innerHTML='<p><b>Was davon hast du schon – was fehlt dir noch?</b></p>'+D.v.map((n,j)=>'<div class="clrow"><span class="clname">'+nmW(n)+'</span><div class="clopts" data-r="'+j+'"><button class="clb" data-k="geg">gegeben</button><button class="clb" data-k="feh">fehlt noch</button></div></div>').join('')+'<button class="check solo">Prüfen</button>';
+    const pk={};box.querySelectorAll('.clopts').forEach(g=>g.querySelectorAll('.clb').forEach(b=>b.onclick=()=>{if(d.classList.contains('solved'))return;g.querySelectorAll('.clb').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');pk[g.dataset.r]=b.dataset.k;}));
+    const st=n=>n===tg?'feh':'geg';
+    const solve=()=>{box.querySelectorAll('.clopts').forEach(g=>{const k=st(D.v[+g.dataset.r]);g.querySelectorAll('.clb').forEach(b=>{b.classList.toggle('sel',b.dataset.k===k);if(b.dataset.k===k)b.classList.add('good');});});
+      right(d,t.post?'Genau! '+nmW(tg)+' fehlt dir noch. Überlege jetzt: Wie berechnest du '+nmW(tg)+'?':'Genau! '+nmW(tg)+' fehlt dir noch – das rechnest du jetzt <b>daneben in der Nebenrechnung</b> mit Pythagoras aus und setzt es dann ein.');
+      /* Rechenweg: links die Hauptrechnung (von der Frage aus), rechts die Nebenrechnung */
+      const W=t.wayEl;if(!W.classList.contains('twocol')){const m=document.createElement('div');m.className='wmain';while(W.firstChild)m.appendChild(W.firstChild);const s=document.createElement('div');s.className='wside';W.appendChild(m);if(t.post){const md=document.createElement('div');md.className='wmid';W.appendChild(md);}W.appendChild(s);W.classList.add('twocol');}
+      t.wayTarget=W.querySelector('.wmain');addWay(D.s);t.wayTarget=W.querySelector('.wside');t.denkSide=true;(t.post?stepDenk2:stepIdentify)();};
+    bindCheck(box,()=>{if(Object.keys(pk).length<D.v.length){note(d,'Tippe bei jedem Buchstaben etwas an.');return;}
+      const bad=D.v.findIndex((n,j)=>pk[j]!==st(n));if(bad<0){solve();return;}const n=D.v[bad];
+      wrong(d,st(n)==='feh'?nmW(n)+' steht nicht in der Angabe – das fehlt dir noch.':nmW(n)+' steht schon in der Angabe (schau in deine Skizze).',solve);});};
+  d.querySelectorAll('.dkf .opt').forEach(b=>b.onclick=()=>{if(opts[+b.dataset.j]===D.s)part2();else{b.classList.add('wrongb');b.disabled=true;
+    wrong(d,'Diese Formel hilft dir für die Frage nicht weiter. Überlege: Was wird in der Frage gesucht – Länge, Fläche oder Volumen?',part2);}});}
+/* ---------- Denkweg Stufe 2: das Gesuchte (c, e …) über ein Zwischenstück (x, e/2 …) ---------- */
+function stepDenk2(){const t=task,[n,l]=t.post,letters=l.split(' = ')[0],U=formel().l,corr=nmW(n)+' = '+letters;
+  const plain=s=>s.replace(/<[^>]+>/g,'');
+  let ds=[letters.replace(/−/g,'§').replace(/\+/g,'−').replace(/§/g,'+'),letters.replace(/2 · /g,''),letters.replace(/ · /g,' : ')].map(x=>nmW(n)+' = '+x).filter((x,i,a)=>plain(x)!==plain(corr)&&a.findIndex(y=>plain(y)===plain(x))===i);
+  const opts=shuffle([corr].concat(ds.slice(0,3)));
+  /* Buchstaben in der Formel: das Pythagoras-Stück fehlt, der Rest ist gegeben */
+  const names=Object.keys(t.vals).filter(k=>k!==n&&(letters.includes(nmH(k))||new RegExp('(^|[^A-Za-z_/])'+k.replace(/[/]/g,'\\/')+'(?![A-Za-z_/])').test(plain(letters)))).sort((a,b)=>plain(letters).indexOf(a)-plain(letters).indexOf(b));
+  const vs=names.includes(U)?names:names.concat([U]);
+  const d=addStep(nextNo(),'Wie berechnest du '+plain(nmW(n))+'?','<p>Welche Formel brauchst du für '+nmW(n)+'? Tippe sie an.</p><div class="opts dkf">'+opts.map((o,j)=>'<button class="opt" data-j="'+j+'">'+o+'</button>').join('')+'</div><div class="dk2"></div>');
+  const part2=()=>{d.querySelectorAll('.dkf .opt').forEach(b=>{b.disabled=true;if(opts[+b.dataset.j]===corr)b.classList.add('good');});
+    const box=d.querySelector('.dk2');box.innerHTML='<p><b>Was davon hast du schon – was fehlt dir noch?</b></p>'+vs.map((v,j)=>'<div class="clrow"><span class="clname">'+nmW(v)+'</span><div class="clopts" data-r="'+j+'"><button class="clb" data-k="geg">gegeben</button><button class="clb" data-k="feh">fehlt noch</button></div></div>').join('')+'<button class="check solo">Prüfen</button>';
+    const pk={};box.querySelectorAll('.clopts').forEach(g=>g.querySelectorAll('.clb').forEach(b=>b.onclick=()=>{if(d.classList.contains('solved'))return;g.querySelectorAll('.clb').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');pk[g.dataset.r]=b.dataset.k;}));
+    const st=v=>v===U?'feh':'geg';
+    const solve=()=>{box.querySelectorAll('.clopts').forEach(g=>{const k=st(vs[+g.dataset.r]);g.querySelectorAll('.clb').forEach(b=>{b.classList.toggle('sel',b.dataset.k===k);if(b.dataset.k===k)b.classList.add('good');});});
+      right(d,'Genau! '+nmW(U)+' fehlt dir noch – das rechnest du jetzt <b>daneben in der Nebenrechnung</b> mit Pythagoras aus und setzt es dann links ein.');
+      t.wayTarget=t.wayEl.querySelector('.wmid')||t.wayEl.querySelector('.wmain');addWay(corr);t.midDone=true;t.wayTarget=t.wayEl.querySelector('.wside');stepIdentify();};
+    bindCheck(box,()=>{if(Object.keys(pk).length<vs.length){note(d,'Tippe bei jedem Buchstaben etwas an.');return;}
+      const bad=vs.findIndex((v,j)=>pk[j]!==st(v));if(bad<0){solve();return;}const v=vs[bad];
+      wrong(d,st(v)==='feh'?nmW(v)+' hast du noch nicht – das musst du mit Pythagoras ausrechnen.':nmW(v)+' steht schon in deiner Skizze.',solve);});};
+  d.querySelectorAll('.dkf .opt').forEach(b=>b.onclick=()=>{if(opts[+b.dataset.j]===corr)part2();else{b.classList.add('wrongb');b.disabled=true;
+    wrong(d,'Schau in deine Skizze: Wie setzt sich '+nmW(n)+' zusammen?',part2);}});}
+/* ---------- Zurück zur Formel von der Frage: einsetzen und ausrechnen ---------- */
+const DISP=n=>n==='h_a'?'hₐ':n==='dR'?'dᵣ':n==='d1'?'d₁':n==='d2'?'d₂':n==='d3'?'d₃':n;
+function stepBack(){const t=task,D=t.denk,tg=t.post?t.post[0]:t.unk;t.backDone=true;
+  const val=n=>n===tg?Math.round((t.post?t.post[2](t.ans):t.ans)*100)/100:t.vals[n];
+  const [lhs,rhs]=D.s.split(' = ');
+  /* Buchstaben der Formel durch Eingabefelder ersetzen */
+  const vs=D.v.slice().sort((a,b)=>DISP(b).length-DISP(a).length);let row=rhs,ex=rhs;const want=[];
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  vs.forEach(n=>{const re=new RegExp('(^|[^A-Za-z_ₐᵣ₀-₉])'+esc(DISP(n))+'(?![A-Za-z_ₐᵣ₀-₉])','g');row=row.replace(re,'$1§'+n+'§');ex=ex.replace(re,'$1('+val(n)+')');});
+  const evalEx=s=>Function('"use strict";return ('+s.replace(/,/g,'.').replace(/·/g,'*').replace(/:/g,'/').replace(/−/g,'-').replace(/²/g,'**2')+')')();
+  let res;try{res=evalEx(ex);}catch(_){res=NaN;}
+  if(!isFinite(res)){afterMath();return;}t.backRes=res;t.backWant=null;
+  let k=0;const html=row.replace(/§([^§]+)§/g,(m,n)=>{want.push(val(n));return '<input class="n wide bk-in" inputmode="decimal" aria-label="'+n+'">';});
+  const d=addStep(nextNo(),'Zurück zur Formel von der Frage','<p>Jetzt hast du '+nmW(tg)+'. Geh zurück zu deiner Formel <b>'+D.s+'</b>, setz die Zahlen ein und rechne aus.</p><div class="eq"><span>'+lhs+' =</span>'+html+'</div><div class="eq"><span>'+lhs+' =</span><input class="n wide bk-res" inputmode="decimal" aria-label="Ergebnis"></div><button class="check solo">Prüfen</button>');
+  t.backWant=want;  const ins=[...d.querySelectorAll('.bk-in')],ri=d.querySelector('.bk-res'),tol=w=>Math.max(0.011,Math.abs(w)*0.006);
+  const solve=()=>{ins.forEach((i,j)=>i.value=fmt(want[j]));ri.value=fmt(res);right(d,'Richtig eingesetzt und ausgerechnet!');
+    let line=rhs;vs.forEach(n=>{const re=new RegExp('(^|[^A-Za-z_ₐᵣ₀-₉])'+esc(DISP(n))+'(?![A-Za-z_ₐᵣ₀-₉])','g');line=line.replace(re,'$1'+fmt(val(n)));});
+    addWay(lhs+' = '+line);addWay(lhs+' = '+fmt(res));
+    if(t.purpose&&t.purpose.fields.length>1&&Math.abs(t.purpose.fields[0][1]-res)<=tol(res))t.purpose.fields.shift();   /* nicht doppelt rechnen */
+    afterMath();};
+  bindCheck(d,()=>{const a=ins.map(i=>parseNum(i.value)),r=parseNum(ri.value);if(a.some(isNaN)||isNaN(r)){note(d,'Bitte alle Felder ausfüllen.');return;}
+    const j=a.findIndex((x,q)=>Math.abs(x-want[q])>0.011);if(j>=0){wrong(d,'Setz für '+nmW(vs.length?D.v[0]:tg)+' die richtigen Werte ein: '+nmW(tg)+' hast du gerade ausgerechnet, alles andere steht in deiner Skizze.',solve);return;}
+    if(Math.abs(r-res)>tol(res)){wrong(d,'Die Zahlen stimmen – rechne das Ergebnis noch einmal nach (Taschenrechner).',solve);return;}solve();});}
 /* ---------- Textaufgaben: die eigentliche Frage ---------- */
-function afterMath(){if(task.purpose)stepPurpose();else if(task.sach)stepCmp();else finish();}
+function afterMath(){if(task.denkSide)task.wayTarget=task.wayEl.querySelector('.wmain');if(task.denk&&!task.backDone){stepBack();return;}if(task.purpose)stepPurpose();else if(task.sach)stepCmp();else finish();}
 function stepPurpose(){const t=task,P=t.purpose;
   const d=addStep(nextNo(),'Jetzt die eigentliche Frage','<p>'+P.ask+'</p>'+P.fields.map(([l,val,u],j)=>'<div class="eq"><span>'+l+'</span><input class="n wide" inputmode="decimal" aria-label="Feld '+(j+1)+'"><span>'+u+'</span></div>').join('')+'<button class="check solo">Prüfen</button>');
   const ins=[...d.querySelectorAll('input')],W=P.fields.map(f=>f[1]),tol=w=>Math.max(0.06,Math.abs(w)*0.012);
@@ -842,23 +969,24 @@ function stepPurpose(){const t=task,P=t.purpose;
     if(j<0)solve();else wrong(d,P.fields[j][3]||'Rechne die Zeile „'+P.fields[j][0].replace(/<[^>]+>/g,'')+'“ noch einmal nach.',solve);});}
 /* ---------- Abschluss, Zusammenfassung ---------- */
 function updateScore(){const r=ROUNDS[rkey()];const n=NAME.name;if(!r||TAB==='eig'){$('#score').textContent=n?n:'';return;}const sv=r.tasks.filter(t=>t.solved),pf=sv.filter(t=>!t.errors);
-  $('#score').textContent=(n?n+': ':'')+'Gelöst: '+sv.length+' von '+ROUND+', davon ohne Fehler: '+pf.length;}
-function finish(){const t=task;t.solved=true;t.ms=Date.now()-(t.t0||Date.now());const res=t.post?t.post[0]:t.unk,rv=t.post?t.post[2](t.level==='ahs'?t.ans:Math.round(t.ans*100)/100):t.ans;
+  $('#score').textContent=(n?n+': ':'')+'Gelöst: '+sv.length+' von '+RN()+', davon ohne Fehler: '+pf.length;}
+function finish(){setTimeout(()=>window.__codeRefresh&&window.__codeRefresh(),0);const t=task;t.solved=true;t.ms=Date.now()-(t.t0||Date.now());const res=t.post?t.post[0]:t.unk,rv=t.post?t.post[2](t.level==='ahs'?t.ans:Math.round(t.ans*100)/100):t.ans;
   t.row={shape:t.figName,find:res,given:t.given.map(n=>nmW(n)+' = '+fmt(t.vals[n])+' '+t.u).join(', '),result:nmW(res)+' ≈ '+fmt(rv)+' '+t.u,errors:t.errors,shown:t.shown,errSteps:t.errSteps.size?[...t.errSteps].join(', '):'–',ms:t.ms};
   navDraw();updateScore();showDone();}
 function showDone(){const r=round(),t=task,all=r.tasks.every(x=>x.solved);
+  if(t.restored){$('#doneText').innerHTML='Diese Aufgabe ist schon erledigt.';$('#nextBtn').textContent=all?'Zur Zusammenfassung':'Nächste Aufgabe';$('#done').hidden=false;return;}
   $('#doneText').innerHTML=(t.errors===0?'Fehlerfrei gelöst – stark!':'Geschafft! ('+t.errors+' '+(t.errors===1?'Fehlversuch':'Fehlversuche')+')')+'<br><strong>✏️ Übertrage jetzt den ganzen Rechenweg in dein Hausübungsheft.</strong><br><span style="font-size:15px">Du findest ihn oben unter „Rechenweg“.</span>';
   $('#nextBtn').textContent=all?'Zur Zusammenfassung':'Nächste Aufgabe';$('#done').hidden=false;}
 const fmtT=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 function showSummary(){const r=round(),L=r.tasks.map(t=>t.row),name=NAME.name||'–';
-  const perfect=L.filter(x=>x.errors===0).length,errs=L.reduce((s,x)=>s+x.errors,0),shown=L.reduce((s,x)=>s+x.shown,0),tot=L.reduce((s,x)=>s+(x.ms||0),0),fast=L.filter(x=>x.ms<20000).length,now=new Date(),dt=now.toLocaleDateString('de-AT')+', '+now.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});
-  const rows=L.map((x,i)=>'<tr class="'+(x.errors===0?'okrow':x.shown?'errrow':'')+'"><td>'+(i+1)+'</td><td>'+x.shape+'</td><td>'+nmW(x.find)+'</td><td>'+x.given+'</td><td>'+x.result+'</td><td>'+x.errors+'</td><td>'+(x.shown?'ja ('+x.shown+'×)':'nein')+'</td><td>'+esc(x.errSteps)+'</td><td>'+fmtT(x.ms)+(x.ms<20000?' ⚡':'')+'</td></tr>').join('');
+  const perfect=L.filter(x=>x.errors===0).length,errs=L.reduce((s,x)=>s+x.errors,0),shown=L.reduce((s,x)=>s+x.shown,0),tot=L.reduce((s,x)=>s+(x.ms||0),0),fast=L.filter(x=>x.ms!=null&&x.ms<20000).length,now=new Date(),dt=now.toLocaleDateString('de-AT')+', '+now.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});
+  const rows=L.map((x,i)=>'<tr class="'+(x.errors===0?'okrow':x.shown?'errrow':'')+'"><td>'+(i+1)+'</td><td>'+x.shape+'</td><td>'+nmW(x.find)+'</td><td>'+x.given+'</td><td>'+x.result+'</td><td>'+x.errors+'</td><td>'+(x.shown?'ja ('+x.shown+'×)':'nein')+'</td><td>'+esc(x.errSteps)+'</td><td>'+(x.ms==null?'–':fmtT(x.ms)+(x.ms<20000?' ⚡':''))+'</td></tr>').join('');
   const s=$('#summary');
   s.innerHTML='<h2>Zusammenfassung für die Lehrkraft</h2><div class="sumhead"><div><span>Name</span><b>'+esc(name)+'</b></div><div><span>Datum</span><b>'+dt+'</b></div><div><span>Übung</span><b>'+document.title+' – '+(TAB==='txt'?'Textaufgaben':'Aufgaben')+' ('+(LEVEL==='ahs'?'Standard AHS':'Standard')+')</b></div></div>'+
     '<div class="sumstats"><div><b>'+perfect+' / '+L.length+'</b><span>ohne Fehler</span></div><div><b>'+errs+'</b><span>Fehlversuche gesamt</span></div><div><b>'+shown+'</b><span>Lösungen angezeigt</span></div><div><b>'+fmtT(tot)+'</b><span>Bearbeitungszeit gesamt</span></div></div>'+
     '<div class="tablewrap"><table><thead><tr><th>Nr.</th><th>Figur</th><th>Gesucht</th><th>Gegeben</th><th>Ergebnis</th><th>Fehlversuche</th><th>Lösung gezeigt</th><th>Fehler bei Schritt</th><th>Zeit</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
     '<p class="tnote">Zeit = vom Start der Aufgabe bis zur Lösung. ⚡ = in unter 20 Sekunden gelöst.'+(L.length>=3&&fast/L.length>0.5?' <b>Auffällig: Mehr als die Hälfte der Aufgaben wurde in unter 20 Sekunden gelöst.</b>':'')+'</p>'+
-    '<p class="sumnote">Zeige diese Seite deiner Lehrkraft. Die Rechenwege stehen in deinem Hausübungsheft.</p><button class="next" id="newRound">Neue Runde starten</button> <button class="next" id="backRound">Zurück zu den Aufgaben</button>';
+    '<p class="sumnote">🔑 Weitermach-Code: <b>'+makeCode()+'</b></p><p class="sumnote">Zeige diese Seite deiner Lehrkraft. Die Rechenwege stehen in deinem Hausübungsheft.</p><button class="next" id="newRound">Neue Runde starten</button> <button class="next" id="backRound">Zurück zu den Aufgaben</button>';
   $('.grid').hidden=true;$('#score').hidden=true;s.hidden=false;window.scrollTo({top:0});
   $('#backRound').onclick=()=>{s.hidden=true;$('.grid').hidden=false;$('#score').hidden=false;};
   $('#newRound').onclick=()=>{if(!confirm('Neue Runde starten? Die Zusammenfassung wird dabei gelöscht.'))return;ROUNDS[rkey()]=newRound();s.hidden=true;$('.grid').hidden=false;$('#score').hidden=false;show(0);};}
@@ -899,9 +1027,56 @@ function setLevel(l){LEVEL=l;document.querySelectorAll('#lvl button').forEach(b=
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 document.querySelectorAll('#lvl button').forEach(b=>b.onclick=()=>setLevel(b.dataset.l));
 function lockName(){const n=$('#name');if(NAME.locked)return;if(!n.value.trim()){n.focus();return;}
-  n.value=n.value.trim();NAME.name=n.value;n.readOnly=true;n.disabled=true;n.classList.add('locked');$('#nameOk').hidden=true;NAME.locked=true;updateScore();
+  n.value=n.value.trim();NAME.name=n.value;n.readOnly=true;n.disabled=true;n.classList.add('locked');$('#nameOk').hidden=true;NAME.locked=true;updateScore();$('#codebox').hidden=false;
   if(TAB!=='eig'&&task&&!task.started)startSteps();if(TAB==='eig')quizDraw();}
 $('#nameOk').onclick=lockName;$('#name').addEventListener('keydown',e=>{if(e.key==='Enter')lockName();});
+/* ---------- Weitermach-Code: an einem anderen Gerät weitermachen (an den Namen gebunden) ---------- */
+const CA='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';            /* 32 Zeichen, ohne 0/O und 1/I */
+const RKEYS=['auf_std','auf_ahs','txt_std','txt_ahs'];
+const nameHash=n=>{let h=7;String(n).trim().toLowerCase().replace(/\s+/g,' ').split('').forEach(c=>h=(h*31+c.charCodeAt(0))%1024);return h;};
+function makeCode(){const v=[1,Math.floor(nameHash(NAME.name)/32),nameHash(NAME.name)%32];
+  const items=QZ.items||[];const cnt=items.map(x=>Math.min(2,x.c||0));
+  for(let i=0;i<Math.max(1,Math.ceil(cnt.length/3));i++)v.push((cnt[3*i]||0)+3*(cnt[3*i+1]||0)+9*(cnt[3*i+2]||0));
+  v.push(Math.min(31,QZ.errors||0));
+  let mask=0;RKEYS.forEach((k,i)=>{const r=ROUNDS[k];if(r&&r.tasks.some(t=>t.solved))mask|=1<<i;});v.push(mask);
+  RKEYS.forEach((k,i)=>{if(!(mask&(1<<i)))return;ROUNDS[k].tasks.forEach(t=>v.push(t.solved?1+Math.min(6,t.errors)*4+Math.min(3,t.shown):0));});
+  let cs=0;v.forEach((x,i)=>cs=(cs+x*(i+3))%32);v.push(cs);
+  return v.map(x=>CA[x]).join('').replace(/(.{4})(?=.)/g,'$1-');}
+function readCode(s){const v=String(s).toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/O/g,'0').split('').map(c=>CA.indexOf(c));
+  if(v.length<7||v.some(x=>x<0))return {err:'Der Code ist nicht vollständig oder enthält falsche Zeichen.'};
+  const cs=v.pop();let c2=0;v.forEach((x,i)=>c2=(c2+x*(i+3))%32);if(c2!==cs)return {err:'Der Code stimmt nicht – bitte genau abschreiben.'};
+  if(v[0]!==1)return {err:'Dieser Code gehört zu einer anderen Version der Übung.'};
+  if(v[1]*32+v[2]!==nameHash(NAME.name))return {err:'Dieser Code gehört zu einem anderen Namen. Gib deinen Namen genau so ein wie am anderen Gerät.'};
+  let p=3;const nItems=(QZ.items||[]).length||1,nq=Math.max(1,Math.ceil(nItems/3)),cnt=[];
+  for(let i=0;i<nq;i++){const x=v[p++];cnt.push(x%3,Math.floor(x/3)%3,Math.floor(x/9)%3);}
+  const qErr=v[p++],mask=v[p++],rounds={};
+  for(let i=0;i<4;i++)if(mask&(1<<i)){const n=RKEYS[i].startsWith('txt')?2:ROUND;rounds[RKEYS[i]]=v.slice(p,p+n);p+=n;}
+  if(p!==v.length)return {err:'Der Code passt nicht zu dieser Übung.'};
+  return {cnt,qErr,rounds};}
+function applyCode(d){
+  if(!QZ.items)quizInit();
+  QZ.items.forEach((x,i)=>x.c=Math.max(x.c||0,d.cnt[i]||0));QZ.errors=Math.max(QZ.errors||0,d.qErr);
+  const T0=TAB,L0=LEVEL;
+  Object.entries(d.rounds).forEach(([k,st])=>{const [tb,lv]=k.split('_');TAB=tb;LEVEL=lv;const r=ROUNDS[k]=newRound();
+    st.forEach((x,j)=>{if(!x)return;const t=r.tasks[j],e=Math.floor((x-1)/4),sh=(x-1)%4;
+      Object.assign(t,{solved:true,started:true,restored:true,errors:e,shown:sh,ms:null,waiting:false});
+      t.row={shape:'auf einem anderen Gerät gelöst',find:'',given:'–',result:'–',errors:e,shown:sh,errSteps:'–',ms:null};
+      t.stepsEl.innerHTML='<div class="step solved"><p>✓ Diese Aufgabe hast du schon auf einem anderen Gerät gelöst'+(e?' ('+e+' '+(e===1?'Fehlversuch':'Fehlversuche')+')':'')+'.</p></div>';});
+    r.cur=Math.max(0,r.tasks.findIndex(t=>!t.solved));});
+  TAB=T0;LEVEL=L0;
+  if(TAB==='eig'){if(QZ.items.every(x=>x.c>=2))quizDone();else quizNext();}else show(round().cur);updateScore();}
+/* Bedienung */
+(function(){const box=document.createElement('div');box.id='codebox';box.hidden=true;
+  box.innerHTML='<button class="kp-link" id="codeBtn">🔑 Weitermach-Code</button><div id="codePanel" hidden><p class="cp-h">Dein Code (für ein anderes Gerät abschreiben):</p><p class="cp-code" id="codeShow"></p>'+
+    '<p class="cp-h">Code von einem anderen Gerät eingeben:</p><div class="cp-row"><input id="codeIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. 3A7K-…"><button class="next" id="codeGo">Weitermachen</button></div><p class="cp-msg" id="codeMsg"></p></div>';
+  document.querySelector('.controls').appendChild(box);
+  const showC=()=>{$('#codeShow').textContent=makeCode();};
+  $('#codeBtn').onclick=()=>{const p=$('#codePanel');p.hidden=!p.hidden;if(!p.hidden)showC();};
+  $('#codeGo').onclick=()=>{const d=readCode($('#codeIn').value);const m=$('#codeMsg');
+    if(d.err){m.className='cp-msg bad';m.textContent=d.err;return;}applyCode(d);m.className='cp-msg ok';m.textContent='✓ Dein Fortschritt wurde übernommen. Du kannst hier weitermachen.';$('#codeIn').value='';showC();};
+  $('#codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#codeGo').click();});
+  window.__codeRefresh=()=>{if(!$('#codePanel').hidden)showC();};})();
+
 setTab('eig');
 
 </script>
@@ -915,7 +1090,7 @@ setTab('eig');
    - Felder für Ausdrücke:    Buchstaben, + − / ( ) und Ziffern (z. B. f/2 oder (a − c)/2) */
 (function(){
   if(document.getElementById('kpad'))return;            /* Übung hat schon eine Tastatur */
-  const NAME_IDS=['name','nameIn','pname'];
+  const NAME_IDS=['name','nameIn','pname','codeIn'];
   const css=`
 #kpad{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--card,#fff);border-top:3px solid var(--ink,#1b2a4a);padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 18px rgba(0,0,0,.18);font-family:"Atkinson Hyperlegible",system-ui,sans-serif;color:var(--ink,#1b2a4a)}
 #kpad[hidden],#kpadToggle[hidden]{display:none!important}
@@ -934,18 +1109,22 @@ body.kpad-on.kc-big{padding-bottom:480px}
 #kpad .kc-grid button{text-align:center}
 #kpad .kp-row{display:flex;gap:18px;justify-content:center;align-items:flex-start}
 #kpad .kp-inner{flex:0 1 440px;margin:0}
-#kpad .kc{flex:0 0 300px;border-left:2px dashed var(--line,#c9d6e6);padding-left:16px}
+#kpad .kc{flex:0 0 300px;background:linear-gradient(#2a2d33,#16181c);border-radius:22px 22px 30px 30px;padding:12px 14px 14px;box-shadow:inset 0 1px 0 #444,0 2px 6px rgba(0,0,0,.35)}
 #kpad .kc[hidden]{display:none}
-#kpad .kc-disp{background:#eef3e4;border:2px solid #8a9a70;border-radius:10px;padding:4px 10px;margin-bottom:6px;text-align:right;font-family:ui-monospace,Menlo,monospace;min-height:58px}
-#kpad .kc-expr{font-size:16px;color:#4b5563;min-height:20px;word-break:break-all}
-#kpad .kc-res{font-size:26px;font-weight:700;color:#1b2a4a;min-height:32px}
-#kpad .kc-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
-#kpad .kc-grid button{font:inherit;font-size:19px;font-weight:700;padding:6px 0;background:var(--paper,#fdfdf9);color:var(--ink,#1b2a4a);border:2px solid var(--line,#c9d6e6);border-radius:9px;cursor:pointer;touch-action:manipulation}
-#kpad .kc-grid button.o{border-color:var(--ink,#1b2a4a)}
-#kpad .kc-grid button.f{background:#e8f0fe;border-color:#1d4ed8;color:#1d4ed8}
-#kpad .kc-grid button.eq{background:var(--btn,var(--ink,#1b2a4a));color:var(--btn-ink,#fff);border-color:var(--btn,var(--ink,#1b2a4a))}
-#kpad .kc-grid button.take{grid-column:span 5;font-size:16px;background:#e3f4e6;border-color:#1b7a34;color:#14532d}
-@media (max-width:760px){#kpad .kp-row{display:block}#kpad .kc{border-left:0;padding-left:0;max-width:440px;margin:0 auto}#kpad.kc-on .kp-inner .kp-grid{display:none}}`;
+#kpad .kc-brand{color:#cfd3da;font:700 13px Arial,sans-serif;letter-spacing:.06em;text-align:right;margin:0 4px 6px}
+#kpad .kc-brand i{color:#9fb6d6}
+#kpad .kc-disp{background:#c4ccb0;border:4px solid #8f9a9e;border-radius:6px;padding:4px 10px;margin-bottom:10px;text-align:right;font-family:'Courier New',ui-monospace,monospace;min-height:62px;box-shadow:inset 0 2px 6px rgba(0,0,0,.25)}
+#kpad .kc-expr{font-size:16px;color:#2f3a2c;min-height:20px;word-break:break-all;text-align:left}
+#kpad .kc-res{font-size:28px;font-weight:700;color:#1a2418;min-height:32px}
+#kpad .kc-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+#kpad .kc-grid button{font:700 17px Arial,sans-serif;padding:8px 0;border-radius:12px;cursor:pointer;touch-action:manipulation;border:0;box-shadow:0 3px 0 rgba(0,0,0,.55);text-align:center}
+#kpad .kc-grid button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.55)}
+#kpad .kc-grid button.k{background:#0f1012;color:#fff;font-size:13px}
+#kpad .kc-grid button.kn{background:#ece6cf;color:#1b1b1b;font-size:20px}
+#kpad .kc-grid button.o{background:#4d5f78;color:#fff;font-size:22px}
+#kpad .kc-grid button.ke{background:#4d5f78;color:#fff;font-size:22px}
+#kpad .kc-grid button.take{grid-column:span 5;font-size:14px;background:#3d7a4a;color:#fff}
+@media (max-width:760px){#kpad .kp-row{display:block}#kpad .kc{max-width:440px;margin:0 auto}#kpad.kc-on .kp-inner .kp-grid{display:none}}`;
   const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 
   const MODES={
@@ -961,8 +1140,8 @@ body.kpad-on.kc-big{padding-bottom:480px}
 
   const pad=document.createElement('div');pad.id='kpad';pad.hidden=true;pad.setAttribute('role','group');pad.setAttribute('aria-label','Bildschirm-Tastatur');
   pad.innerHTML='<div class="kp-row"><div class="kp-inner"><div class="kp-head"><span id="kpTitle">Tastatur</span><span><button type="button" class="kp-small" id="kpCalc" title="Taschenrechner ein- oder ausblenden">🧮</button> <button type="button" class="kp-small" id="kpSwitch" hidden></button> <button type="button" class="kp-small" id="kpClose" title="Tastatur ausblenden">✕</button></span></div><div class="kp-grid"></div></div>'+
-   '<div class="kc" id="kcalc" aria-label="Taschenrechner"><div class="kp-head"><span>Taschenrechner</span></div><div class="kc-disp"><div class="kc-expr" id="kcExpr"></div><div class="kc-res" id="kcRes">0</div></div><div class="kc-grid">'+
-   ['C','(',')','⌫','÷','7','8','9','x²','×','4','5','6','√','−','1','2','3','=','+','0',',','Ans','π','.'].map(c=>c==='.'?'':'<button type="button" class="'+(c==='='?'eq':/^[0-9,]$/.test(c)?'':/x²|√|Ans|π/.test(c)?'f':'o')+'" data-c="'+c+'">'+c+'</button>').join('')+
+   '<div class="kc" id="kcalc" aria-label="Taschenrechner"><div class="kc-brand">TI-30X <i>IIS</i>-Stil</div><div class="kc-disp"><div class="kc-expr" id="kcExpr"></div><div class="kc-res" id="kcRes">0</div></div><div class="kc-grid">'+
+   ['C','(',')','⌫','÷','7','8','9','x²','×','4','5','6','√','−','1','2','3','π','+','0',',','Ans','=','.'].map(c=>c==='.'?'':'<button type="button" class="'+(c==='='?'ke':/^[0-9,]$/.test(c)?'kn':/^[÷×−+]$/.test(c)?'o':'k')+'" data-c="'+c+'">'+(c==='x²'?'x<sup>2</sup>':c==='Ans'?'ANS':c==='C'?'CLEAR':c==='⌫'?'DEL':c)+'</button>').join('')+
    '<button type="button" class="take" data-c="take">↓ Ergebnis ins Feld übernehmen (auf 2 Dezimalstellen)</button></div></div></div>';
   const tog=document.createElement('button');tog.id='kpadToggle';tog.type='button';tog.textContent='⌨ Tastatur';tog.hidden=true;
   document.body.append(pad,tog);
@@ -1033,6 +1212,9 @@ body.kpad-on.kc-big{padding-bottom:480px}
     target.dispatchEvent(new Event('input',{bubbles:true}));
   }
   grid.addEventListener('click',e=>{const b=e.target.closest('[data-key]');if(b)press(b.dataset.key);});
+  /* Höhe der Tastatur merken, damit die Heftseite links nicht dahinter verschwindet */
+  const setKH=()=>document.documentElement.style.setProperty('--kp-h',(!pad.hidden&&document.body.classList.contains('kpad-on')?pad.getBoundingClientRect().height:0)+'px');
+  if(window.ResizeObserver)new ResizeObserver(setKH).observe(pad);new MutationObserver(setKH).observe(document.body,{attributes:true,attributeFilter:['class']});window.addEventListener('resize',setKH);setKH();
   /* ---------- Taschenrechner neben der Tastatur ---------- */
   const kc=document.getElementById('kcalc'),kcE=document.getElementById('kcExpr'),kcR=document.getElementById('kcRes');
   let ex='',ans=null,justEq=false;
