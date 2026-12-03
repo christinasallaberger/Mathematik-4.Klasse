@@ -215,7 +215,7 @@ ol.howto{margin:.3rem 0 .6rem 1.2rem;padding:0;line-height:1.5}
 .side2.hyp{stroke:var(--red);stroke-width:4}.side2.legok{stroke:var(--pen);stroke-width:4}
 .fbline{font-size:24px;min-height:44px}.fbexpr{font-family:"Patrick Hand",cursive;font-size:26px;color:var(--pen);border-bottom:2px dashed var(--line);min-width:160px;padding:0 6px}.fbph{font-size:16px;color:var(--muted);font-family:inherit}
 .fbtiles{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.fbt{font:inherit;font-size:22px;min-width:48px;padding:6px 12px;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);cursor:pointer}.fbdel{border-color:var(--muted)}
-.way.twocol:has(.wf2){flex-wrap:wrap;row-gap:10px}.sheet .way:has(.wf2){font-size:15px}.sheet .wmain.wfq{max-width:none;flex:0 0 auto;min-width:max-content}.sheet .wfq .wline{white-space:nowrap}.wf2{flex:0 0 auto;min-width:max-content;border-left:2px dashed var(--line);padding-left:10px}.wpre{flex:0 0 auto;min-width:max-content;border-left:2px dashed var(--line);padding-left:10px}.sheet .wpre .wline{white-space:nowrap}.wmain:empty{display:none}.wmain:empty+.wpre,.wmain:empty+.wside{border-left:0;padding-left:0}
+.way.twocol:has(.wf2){flex-wrap:wrap;row-gap:10px}.sheet .way:has(.wf2){font-size:15px}.sheet .wmain.wfq{max-width:none;flex:0 0 auto;min-width:max-content}.sheet .wfq .wline{white-space:nowrap}.hblk+.hblk{margin-top:8px}.wf2{flex:0 0 auto;min-width:max-content;border-left:2px dashed var(--line);padding-left:10px}.wpre{flex:0 0 auto;min-width:max-content;border-left:2px dashed var(--line);padding-left:10px}.sheet .wpre .wline{white-space:nowrap}.wmain:empty{display:none}.wmain:empty+.wpre,.wmain:empty+.wside{border-left:0;padding-left:0}
 #notes .nline{white-space:normal}
 @media (min-width:901px){.hrow:has(.wpre) .hcol1{flex-basis:25%}.sheet .way:has(.wpre){font-size:15px}.sheet .way:has(.wpre) .wmain{max-width:34%}}
 .navlab{width:100%;font-weight:700;color:var(--ink);font-size:15px}.navb:disabled{opacity:.3;cursor:default}
@@ -279,7 +279,8 @@ details.merkebox .hint{display:none}
       <p class="rule">h<sub>a</sub><sup>2</sup> = h<sup>2</sup> + (a/2)<sup>2</sup> &nbsp;·&nbsp; s<sup>2</sup> = h<sub>a</sub><sup>2</sup> + (a/2)<sup>2</sup> &nbsp;·&nbsp; s<sup>2</sup> = h<sup>2</sup> + (d/2)<sup>2</sup></p>
       <p><b>Beispiel 1:</b> a = 12 m, h = 8 m → a/2 = 6 m → h<sub>a</sub> = √(8<sup>2</sup> + 6<sup>2</sup>) = √100 = 10 m</p>
       <p><b>Beispiel 2:</b> d = 24 m, s = 20 m → d/2 = 12 m → h = √(20<sup>2</sup> − 12<sup>2</sup>) = √256 = 16 m</p>
-  </details>
+    <p class="rule">V = G · h : 3 &nbsp;·&nbsp; O = G + M &nbsp;(G = a · a, &nbsp;M = 4 · a · h<sub>a</sub> : 2)</p>
+</details>
 <section class="summary" id="summary" hidden></section>
 </div>
 
@@ -615,7 +616,7 @@ function makeTask(gen,i,k){if(TAB==='txt'&&!makeTask.inner){makeTask.inner=true;
   t.stepsEl=document.createElement('div');t.stepsEl.className='steps';t.notesEl=document.createElement('div');t.notesEl.className='notes';t.wayEl=document.createElement('div');t.wayEl.className='way';return t;}
 function newRound(){const k=Math.random()<.5?0:1,plan=shuffle((TAB==='txt'?TPLAN:PLAN).slice()).slice(0,RN());
   /* Reiter Aufgaben: jede Aufgabe fragt nach A und u (die Strecke braucht man dafür) */
-  const auOk=t=>{const tg=tgOf(t),E=extraPlan(t);return E.length===EXTRA_F.length&&E.some(F=>F.v.includes(tg));};
+  const auOk=t=>{const tg=tgOf(t),E=extraPlan(t);return E.length===EXTRA_F.length&&E.some(F=>leaves(F.v).includes(tg));};
   const mk=(g,i)=>{if(TAB!=='auf'||!EXTRA_F.length||window.AU_ALL===false)return makeTask(g,i,k);let t;for(let n=0;n<240;n++){t=makeTask(n<40?g:pick(PLAN),i,k);if(auOk(t))return t;}return t;};
   const tasks=plan.map((g,i)=>mk(g,i));assignExtras(tasks);
   /* Standard AHS: eine der Textaufgaben gibt den Umfang an */
@@ -1056,7 +1057,7 @@ function tgSegs(t){if(t._tg)return t._tg;const F=t.fig,S=[],has=(p,q)=>S.some(([
   F.edges.forEach(([p,q])=>{if(!has(p,q)&&segVis(t,p,q))S.push([p,q]);});(t.drawn||[]).forEach(([p,q])=>{if(!has(p,q))S.push([p,q]);});const [R,U,V]=F.tri;[[R,U],[R,V],[U,V]].forEach(([p,q])=>{if(!has(p,q)&&segVis(t,p,q))S.push([p,q]);});
   [t.post?t.post[0]:t.unk].concat(t.given||[]).forEach(n=>accOf(t,n).forEach(([p,q])=>{if(!has(p,q)&&segVis(t,p,q))S.push([p,q]);}));return t._tg=S;}
 function stepTapTarget(next){const t=task,tg=t.post?t.post[0]:t.unk;t.id={phase:'tg'};t.selecting=true;t.tapTarget=true;
-  const Fx=t.extraQ?t.extra.find(F=>F.v.includes(tg)):null,askW=t.extraQ?t.extra.map(F=>F.what.replace(/^den /,'der ')+' <i>'+F.n+'</i>').join(' und '):'';
+  const Fx=t.extraQ?t.extra.find(F=>leaves(F.v).includes(tg)):null,askW=t.extraQ?(t.extraMain||t.extra).map(F=>F.what.replace(/^den /,'der ')+' <i>'+F.n+'</i>').join(' und '):'';
   const d=addStep(nextNo(),t.extraQ?'Wo ist '+nmW(tg)+'?':'Welche Strecke ist gesucht?',t.extraQ?'<p class="idq">Dir fehlt noch '+nmW(tg)+'. Tippe '+nmW(tg)+' in der Zeichnung an – dann suchst du das rechtwinkelige Dreieck, mit dem du es berechnen kannst.</p><button class="link demo">👀 Zeig mir, wie es geht</button>':'<p class="idq">Lies die Angabe: Welche Strecke sollst du berechnen? Tippe sie in der Zeichnung an.</p><button class="link demo">👀 Zeig mir, wie es geht</button>');
   d.querySelector('.demo').onclick=()=>runDemo(d);
   const solve=()=>{t.selecting=false;t.tapTarget=false;t.unkShown=true;t.tapDone=true;t.id={};addNote(nmW(tg)+' = ?','nq');draw();right(d,Fx?'Richtig – das ist '+nmW(tg)+'.':'Richtig: gesucht ist '+nmW(tg)+'.');next();};
@@ -1103,7 +1104,7 @@ function stepDenk(){const t=task,D=t.denk,tg=t.post?t.post[0]:t.unk;
 function fbDisp(s){return s.replace(/hₐ/g,nmH('h_a')).replace(/h_b/g,nmH('h_b')).replace(/dᵣ/g,nmH('dR')).replace(/d₁/g,nmH('d1')).replace(/d₂/g,nmH('d2')).replace(/d₃/g,nmH('d3'));}
 function fbTokens(html,t){const names=Object.keys(t.vals).concat(['e/2','f/2','a/2','b/2','d/2','x','y']).filter((v,i,a)=>a.indexOf(v)===i).sort((a,b)=>nmH(b).length-nmH(a).length);
   let s=html;names.forEach(n=>{if(nmH(n)!==n)s=s.split(nmH(n)).join(' ⟦'+n+'⟧ ');});s=s.replace(/<[^>]+>/g,' ');
-  return (s.match(/⟦[^⟧]+⟧|\d+(?:,\d+)?|[a-z](?:_[ab])?|[−+·:()²]/g)||[]).map(x=>x.replace(/[⟦⟧]/g,''));}
+  return (s.match(/⟦[^⟧]+⟧|\d+(?:,\d+)?|[GM](?![A-Za-z])|[a-z](?:_[ab])?|[−+·:()²]/g)||[]).map(x=>x.replace(/[⟦⟧]/g,''));}
 const fbIsOp=x=>/^[−+·:()²]$/.test(x),fbIsNum=x=>/^\d/.test(x);
 function fbEval(toks,V){const js=toks.map(x=>fbIsOp(x)?({'−':'-','·':'*',':':'/','²':'**2'}[x]||x):fbIsNum(x)?x.replace(',','.'):'('+V[x]+')').join(' ');return Function('"use strict";return ('+js+')')();}
 function fbSame(a,b){const names=[...new Set(a.concat(b).filter(x=>!fbIsOp(x)&&!fbIsNum(x)))];for(let k=0;k<4;k++){const V={};names.forEach(n=>V[n]=2+Math.random()*17);let x,y;try{x=fbEval(a,V);y=fbEval(b,V);}catch(_){return false;}if(!isFinite(x)||Math.abs(x-y)>1e-7*Math.max(1,Math.abs(y)))return false;}return true;}
@@ -1165,20 +1166,21 @@ function stepBack(){const t=task,D=t.denk,tg=t.post?t.post[0]:t.unk;t.backDone=t
 /* ---------- Textaufgaben: die eigentliche Frage ---------- */
 
 /* ---------- A/u gefragt: zuerst die Formeln nebeneinander aufschreiben, dann erkennen, was fehlt ---------- */
-function stepAskF(next){const t=task,tg=tgOf(t),E=t.extra;
-  const askW=E.map(F=>F.what.replace(/^den /,'der ')+' <i>'+F.n+'</i>').join(' und ');
-  const d=addStep(nextNo(),'Was ist gefragt?','<p><b>Beginne bei der Frage:</b> Gefragt ist '+askW+'. Schreib zuerst '+(E.length>1?'die beiden Formeln (nebeneinander)':'die Formel')+' auf – tippe die Bausteine der Reihe nach an.</p>'+E.map((F,j)=>'<div class="fbx" data-f="'+j+'"'+(j?' hidden':'')+'></div>').join('')+'<div class="dk2"></div>');
+function stepAskF(next){const t=task,tg=tgOf(t),MAIN=t.extraMain||t.extra,E=t.extraW||t.extra,HL=E.filter(F=>F.helper);
+  const askW=MAIN.map(F=>F.what.replace(/^den /,'der ')+' <i>'+F.n+'</i>').join(' und ');
+  const d=addStep(nextNo(),'Was ist gefragt?','<p><b>Beginne bei der Frage:</b> Gefragt ist '+askW+'. Schreib zuerst '+(MAIN.length>1?'die beiden Formeln (nebeneinander)':'die Formel')+' auf – tippe die Bausteine der Reihe nach an.</p>'+E.map((F,j)=>(F.helper&&!E[j-1].helper?'<p class="tag hh" hidden><b>'+HL.map(h=>nmW(h.n)).join(', ')+'</b> kennst du noch nicht – schreib auch dafür die Formel'+(HL.length>1?'n':'')+' auf:</p>':'')+'<div class="fbx" data-f="'+j+'"'+(j?' hidden':'')+'></div>').join('')+'<div class="dk2"></div>');
   /* Rechenweg: je Formel eine Spalte, dahinter (Zwischenstück und) Nebenrechnung */
   const W=t.wayEl;W.innerHTML='';W.classList.add('twocol');t._fcol={};
-  E.forEach((F,j)=>{const c=document.createElement('div');c.className=j?'wf2':'wmain wfq';W.appendChild(c);t._fcol[F.n]=c;});
+  MAIN.forEach((F,j)=>{const c=document.createElement('div');c.className=j?'wf2':'wmain wfq';W.appendChild(c);t._fcol[F.n]=c;});
+  if(HL.length){const hc=document.createElement('div');hc.className='wf2';W.appendChild(hc);HL.forEach(F=>{const b=document.createElement('div');b.className='hblk';hc.appendChild(b);t._fcol[F.n]=b;});}
   if(t.post&&t.level!=='ahs'){const md=document.createElement('div');md.className='wmid';W.appendChild(md);}
   const sd=document.createElement('div');sd.className='wside';W.appendChild(sd);
-  const L=[...new Set([].concat(...E.map(F=>F.v)))];
+  const L=leaves([].concat(...MAIN.map(F=>F.v)));
   const part2=()=>{const box=d.querySelector('.dk2');box.innerHTML='<p><b>Was davon hast du schon – was fehlt dir noch?</b></p>'+L.map((n,j)=>'<div class="clrow"><span class="clname">'+nmW(n)+'</span><div class="clopts" data-r="'+j+'"><button class="clb" data-k="geg">gegeben</button><button class="clb" data-k="feh">fehlt noch</button></div></div>').join('')+'<button class="check solo">Prüfen</button>';
     const pk={};box.querySelectorAll('.clopts').forEach(g=>g.querySelectorAll('.clb').forEach(b=>b.onclick=()=>{if(d.classList.contains('solved'))return;g.querySelectorAll('.clb').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');pk[g.dataset.r]=b.dataset.k;}));
     const st=n=>n===tg?'feh':'geg';
     const solve=()=>{box.querySelectorAll('.clopts').forEach(g=>{const k=st(L[+g.dataset.r]);g.querySelectorAll('.clb').forEach(b=>{b.classList.toggle('sel',b.dataset.k===k);if(b.dataset.k===k)b.classList.add('good');});});
-      right(d,'Genau! '+nmW(tg)+' fehlt dir noch – das rechnest du jetzt <b>daneben in der Nebenrechnung</b> mit dem Pythagoras aus und setzt es dann ein.');
+      right(d,'Genau! '+nmW(tg)+' fehlt dir noch – das rechnest du jetzt <b>daneben in der Nebenrechnung</b> mit dem Pythagoras aus'+(HL.length?'. Danach rechnest du '+HL.map(h=>nmW(h.n)).join(', ')+' aus und setzt alles ein.':' und setzt es dann ein.'));
       t.askDone=true;t.denkSide=true;t.wayTarget=sd;next();};
     bindCheck(box,()=>{if(Object.keys(pk).length<L.length){note(d,'Tippe bei jedem Buchstaben etwas an.');return;}
       const bad=L.findIndex((n,j)=>pk[j]!==st(n));if(bad<0){solve();return;}const n=L[bad];
@@ -1186,18 +1188,22 @@ function stepAskF(next){const t=task,tg=tgOf(t),E=t.extra;
   const one=j=>{const F=E[j],box=d.querySelector('.fbx[data-f="'+j+'"]');box.hidden=false;
     const corrTok=fbTokens(F.s,t),extra=['+','−','·',':'].filter(x=>!corrTok.includes(x)).slice(0,2).concat(['2'].filter(x=>!corrTok.includes(x))).concat(['x','y','h','e','f','b'].filter(x=>!corrTok.includes(x)&&t.vals[x]!==undefined).slice(0,1));
     let lock=null;const ok=()=>{lock&&lock();box.querySelectorAll('.fbtiles,.fbchk').forEach(e=>e.style.display='none');const keep=t.wayTarget;t.wayTarget=t._fcol[F.n];addWay(F.n+' = '+corrTok.map(x=>fbIsOp(x)||fbIsNum(x)?x:nmW(x)).join(' ').replace(/\( /g,'(').replace(/ \)/g,')'));t.wayTarget=keep;
-      if(j+1<E.length){note(d,'');d.querySelector('.fb').className='fb';one(j+1);}else part2();};
+      if(j+1<E.length){note(d,'');d.querySelector('.fb').className='fb';if(E[j+1].helper&&!F.helper){const hh=d.querySelector('.hh');if(hh)hh.hidden=false;}one(j+1);}else part2();};
     fbBuild(box,F.n,corrTok,extra,(good,cur,lk)=>{lock=lk;if(good)ok();else wrong(d,F.hint?'Diese Formel stimmt noch nicht. '+F.hint:F.sq?'Diese Formel stimmt noch nicht. Wie berechnest du den Flächeninhalt '+key_fig()+'?':'Diese Formel stimmt noch nicht. Der Umfang ist die Länge rundherum – wie viele Seiten a und b hat die Figur?',ok);});};
   one(0);}
 /* ---------- Zusatz: Flächeninhalt und Umfang (bei manchen Aufgaben) ---------- */
-const EXTRA_F=[{n:'V',what:'das Volumen',title:'Volumen',s:'a · a · h : 3',v:['a','h'],sq:1,cu:1,hint:'Volumen der Pyramide: Grundfläche mal Höhe, durch 3 – die Grundfläche ist das Quadrat a · a.'},{n:'O',what:'die Oberfläche',title:'Oberfläche',s:'a · a + 4 · a · h_a : 2',v:['a','h_a'],sq:1,hint:'Oberfläche = Grundfläche (a · a) + 4 Dreiecke (jedes a · hₐ : 2).'}];
+const EXTRA_F=[{n:'V',what:'das Volumen',title:'Volumen',s:'G · h : 3',v:['G','h'],sq:1,cu:1,hint:'Volumen einer Pyramide: Grundfläche mal Höhe, durch 3.'},{n:'O',what:'die Oberfläche',title:'Oberfläche',s:'G + M',v:['G','M'],sq:1,hint:'Oberfläche einer Pyramide: Grundfläche plus Mantel.'}];
+window.EXTRA_H=[{n:'G',what:'die Grundfläche',title:'Grundfläche',s:'a · a',v:['a'],sq:1,hint:'Die Grundfläche ist ein Quadrat: a mal a.'},{n:'M',what:'den Mantel',title:'Mantel',s:'4 · a · h_a : 2',v:['a','h_a'],sq:1,hint:'Der Mantel sind 4 gleiche Dreiecke, jedes a · hₐ : 2.'}];
 const isInt=v=>Math.abs(v-Math.round(v))<1e-9;
+const EXH=()=>window.EXTRA_H||[];
+const leaves=v=>{let o=[];v.forEach(n=>{const h=EXH().find(x=>x.n===n);o=o.concat(h?leaves(h.v):[n]);});return [...new Set(o)];};
+const needH=E=>{const S=new Set();const go=v=>v.forEach(n=>{const h=EXH().find(x=>x.n===n);if(h&&!S.has(n)){S.add(n);go(h.v);}});E.forEach(F=>go(F.v));return EXH().filter(h=>S.has(h.n));};
 function extraPlan(t){const tg=t.post?t.post[0]:t.unk,known=new Set(t.given.concat([tg]));
-  return EXTRA_F.map(F=>{const miss=F.v.filter(n=>!known.has(n));if(miss.length>(window.EXTRA_MISS||1)||(F.sq&&!window.EXTRA_DEC&&miss.some(n=>!isInt(t.vals[n]))))return null;return Object.assign({},F,{miss});}).filter(Boolean);}
+  return EXTRA_F.map(F=>{const miss=leaves(F.v).filter(n=>!known.has(n));if(miss.length>(window.EXTRA_MISS||1)||(F.sq&&!window.EXTRA_DEC&&miss.some(n=>!isInt(t.vals[n]))))return null;return Object.assign({},F,{miss});}).filter(Boolean);}
 const tgOf=t=>t.post?t.post[0]:t.unk;
-function assignExtras(tasks){if(TAB!=='auf')return;const cand=tasks.filter(t=>extraPlan(t).some(F=>F.v.includes(tgOf(t))));if(!cand.length)return;
+function assignExtras(tasks){if(TAB!=='auf')return;const cand=tasks.filter(t=>extraPlan(t).some(F=>leaves(F.v).includes(tgOf(t))));if(!cand.length)return;
   const chosen=cand;   /* alle Aufgaben: A und u */
-  chosen.forEach(t=>{const tg=tgOf(t);let E=extraPlan(t);t.extra=E;
+  chosen.forEach(t=>{const tg=tgOf(t);let E=extraPlan(t);const HH=needH(E).map(h=>Object.assign({},h,{helper:1,miss:[]}));t.extraMain=E;t.extraW=E.concat(HH);t.extra=HH.concat(E);   /* rechnen: zuerst G, u, M … dann V, O */
     /* gefragt sind A bzw. u – die Strecke muss man sich selbst überlegen */
     const miss=[...new Set([].concat(...E.map(F=>F.miss)))].filter(n=>!t.given.includes(n));E.forEach(F=>F.miss=[]);miss.forEach(n=>{t.vals[n]=Math.round(t.vals[n]*10)/10;});t.given=t.given.concat(miss);   /* zusätzliche Angabe auf 1 Kommastelle */t.extraQ=true;
     const add=miss.map(n=>', '+nmH(n)+' = '+cm(t.vals[n])+' '+t.u).join('');
@@ -1207,7 +1213,7 @@ function stepExtra(){const t=task,F=t.extra[t.extraIdx||0],tg=t.post?t.post[0]:t
   const valOfX=n=>n===tg?Math.round((t.post?t.post[2](t.level==='ahs'?t.ans:Math.round(t.ans*100)/100):t.ans)*100)/100:Math.round(t.vals[n]*100)/100;
   const corrTok=fbTokens(F.s,t),extra=['+','−','·',':'].filter(x=>!corrTok.includes(x)).slice(0,2).concat(['2'].filter(x=>!corrTok.includes(x))).concat(['x','y','h','e','f','b'].filter(x=>!corrTok.includes(x)&&t.vals[x]!==undefined).slice(0,1));
   const missTxt=F.miss.length?'<p class="tag">Dafür brauchst du noch: '+F.miss.map(n=>nmW(n)+' = '+fmt(t.vals[n])+' '+t.u).join(', ')+' (zusätzlich gegeben).</p>':'';
-  const d=addStep(nextNo(),(F.title||(F.sq?'Flächeninhalt':'Umfang'))+' berechnen','<p>'+(t.extraQ?'Jetzt kannst du die Frage beantworten: Berechne '+F.what+' '+F.n+'. Deine Formel steht schon im Rechenweg.':'Berechne jetzt noch '+F.what+' '+F.n+'. <b>Schreib zuerst die Formel auf</b> – tippe die Bausteine der Reihe nach an.')+'</p>'+missTxt+'<div class="fbx"></div><div class="dk2"></div>');
+  const d=addStep(nextNo(),(F.title||(F.sq?'Flächeninhalt':'Umfang'))+' berechnen','<p>'+(F.helper?'Berechne zuerst '+F.what+' '+nmW(F.n)+'. Die Formel steht schon im Rechenweg.':t.extraQ?'Jetzt kannst du die Frage beantworten: Berechne '+F.what+' '+F.n+'. Deine Formel steht schon im Rechenweg.':'Berechne jetzt noch '+F.what+' '+F.n+'. <b>Schreib zuerst die Formel auf</b> – tippe die Bausteine der Reihe nach an.')+'</p>'+missTxt+'<div class="fbx"></div><div class="dk2"></div>');
   F.miss.forEach(n=>addNote(nmW(n)+' = '+fmt(t.vals[n])+' '+t.u));
   let lock=null;
   const part2=()=>{lock&&lock();const box=d.querySelector('.dk2');const want=[];
@@ -1220,7 +1226,7 @@ function stepExtra(){const t=task,F=t.extra[t.extraIdx||0],tg=t.post?t.post[0]:t
       if(!t.extraQ)addWay(F.n+' = '+corrTok.map(x=>fbIsOp(x)||fbIsNum(x)?x:nmW(x)).join(' ').replace(/\( /g,'(').replace(/ \)/g,')'));
       addWay(F.n+' = '+corrTok.map(x=>fbIsOp(x)||fbIsNum(x)?x:fmt(want[k++])).join(' ').replace(/\( /g,'(').replace(/ \)/g,')'));
       addWay(F.n+' '+(isInt(res)?'=':'≈')+' '+fmt(res)+' '+unit,'final');t.wayTarget=keep;};
-    const solve=()=>{ins.forEach((i,j)=>i.value=fmt(want[j]));ri.value=fmt(res);right(d,'Richtig – das ist '+F.what.replace(/^den /,'der ')+'!');(t.extraRes=t.extraRes||[]).push(F.n+' ≈ '+fmt(res)+' '+unit);way();
+    const solve=()=>{ins.forEach((i,j)=>i.value=fmt(want[j]));ri.value=fmt(res);right(d,'Richtig – das ist '+F.what.replace(/^den /,'der ')+'!');if(F.helper)t.vals[F.n]=Math.round(res*100)/100;else (t.extraRes=t.extraRes||[]).push(F.n+' ≈ '+fmt(res)+' '+unit);way();
       t.extraIdx=(t.extraIdx||0)+1;if(t.extraIdx<t.extra.length)stepExtra();else{t.extraDone=true;afterMath();}};
     bindCheck(box,()=>{const a=ins.map(i=>parseNum(i.value)),r=parseNum(ri.value);if(a.some(isNaN)||isNaN(r)){note(d,'Bitte alle Felder ausfüllen.');return;}
       const j=a.findIndex((x,q)=>Math.abs(x-want[q])>0.011);if(j>=0){wrong(d,'Setz die richtigen Längen ein: '+F.v.map(n=>nmW(n)+' = '+fmt(valOfX(n))).join(', ')+(F.v.includes(tg)?' – '+nmW(tg)+' hast du gerade ausgerechnet':'')+'.',solve);return;}
