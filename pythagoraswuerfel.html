@@ -1156,6 +1156,7 @@ function stepAskF(next){const t=task,tg=tgOf(t),E=t.extra;
   one(0);}
 /* ---------- Zusatz: Flächeninhalt und Umfang (bei manchen Aufgaben) ---------- */
 const EXTRA_F=[];
+PLAN.length=5;   /* ohne „gelbes Dreieck“-Aufgaben: das Dreieck suchen die Kinder selbst */
 const isInt=v=>Math.abs(v-Math.round(v))<1e-9;
 function extraPlan(t){const tg=t.post?t.post[0]:t.unk,known=new Set(t.given.concat([tg]));
   return EXTRA_F.map(F=>{const miss=F.v.filter(n=>!known.has(n));if(miss.length>(window.EXTRA_MISS||1)||(F.sq&&!window.EXTRA_DEC&&miss.some(n=>!isInt(t.vals[n]))))return null;return Object.assign({},F,{miss});}).filter(Boolean);}
