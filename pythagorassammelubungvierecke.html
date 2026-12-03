@@ -239,6 +239,13 @@ details.merkebox .hint{display:none}
 /* iPad quer: Taschenrechner ganz sichtbar – Leiste etwas breiter, Rechner etwas kleiner */
 @media (min-width:901px){body.kc-big #kpad{width:max(calc(36.5% - 4px),452px)!important}body.kc-big #kpad .kp-row{justify-content:flex-end;flex-wrap:nowrap}body.kc-big #kpad .kc{zoom:.86}body.kc-big #kpad .kp-inner{flex:0 0 234px!important;max-width:234px!important;min-width:0}}
 @media (min-width:901px) and (max-height:760px){body.kc-big #kpad .kc{zoom:.8}}
+.plan{margin:4px 0 10px;padding:8px 12px;border:2px dashed #94a3b8;border-radius:12px;font-size:16px;line-height:1.7;background:rgba(255,255,255,.6)}.sheet .plan{display:block}.sheet .plan span{display:inline!important;white-space:nowrap;padding:1px 6px;border-radius:8px;border:0;background:none;width:auto;min-width:0;margin:0;justify-content:normal}.sheet .plan span.pdone{background:#dcfce7!important;color:#166534}.plan span.pdone::after{content:' ✓';font-weight:800}
+.whead{font-weight:800;font-size:14px;color:#475569;margin-bottom:2px;white-space:nowrap}
+.plan-sel{margin:8px 0;padding-left:26px;min-height:8px}.plan-sel li{margin:4px 0;padding:6px 10px;border-radius:10px;background:#dcfce7;border:2px solid #16a34a}
+.plan-cards{display:flex;flex-direction:column;gap:6px}.pcard{font:inherit;text-align:left;padding:10px 12px;border-radius:12px;border:2px solid var(--ink,#1b2a4a);background:#fff;color:#1b2a4a;cursor:pointer}
+.tri2{fill:#fde68a;opacity:.55}.tnc{fill:#fff;stroke:#1b2a4a;stroke-width:2}.tnt{font:800 13px system-ui,sans-serif;fill:#1b2a4a}
+.hkline .fbexpr sup{font-size:.6em}
+.welcome{margin:8px auto;max-width:900px;padding:10px 14px;border-radius:12px;background:#dcfce7;border:2px solid #16a34a;color:#14532d;font-weight:700}
 .merkebox h3.mbh{margin:14px 0 4px;font-size:18px}
 </style>
 </head>
@@ -291,7 +298,8 @@ details.merkebox .hint{display:none}
       <p><b>Beispiel 1:</b> x = 3 cm, f = 8 cm → f/2 = 4 cm → a = √(3<sup>2</sup> + 4<sup>2</sup>) = √(9 + 16) = 5 cm</p>
       <p><b>Beispiel 2:</b> b = 26 cm, f = 48 cm → f/2 = 24 cm → y = √(26<sup>2</sup> − 24<sup>2</sup>) = √(676 − 576) = 10 cm</p>
       <p>A = e · f : 2 &nbsp;·&nbsp; u = 2 · (a + b)</p>
-      <p><b>Beispiel 3 (zweimal Pythagoras):</b> a = 13 cm, e = 32 cm, f = 10 cm → f/2 = 5 cm → x = √(13<sup>2</sup> − 5<sup>2</sup>) = √144 = 12 cm → y = e − x = 32 − 12 = 20 cm → b = √(20<sup>2</sup> + 5<sup>2</sup>) = √425 ≈ 20,62 cm</p>
+      <p><b>Beispiel 3 – zweimal Pythagoras:</b> a = 13 cm, e = 32 cm, f = 10 cm, gesucht u.<br>Für b brauchst du das untere Dreieck (b, y, f/2) – dort fehlen aber <b>zwei</b> Seiten (b und y)! Darum:<br>① x im oberen Dreieck: f/2 = 5 cm, x = √(13<sup>2</sup> − 5<sup>2</sup>) = √144 = 12 cm<br>② y = e − x = 32 − 12 = 20 cm<br>③ b im unteren Dreieck: b = √(20<sup>2</sup> + 5<sup>2</sup>) = √425 ≈ 20,62 cm<br>④ u = 2 · (13 + 20,62) ≈ 67,24 cm</p>
+      <p class="rule">Merke: Fehlen in einem rechtwinkeligen Dreieck zwei Seiten, such zuerst ein anderes Dreieck, in dem nur eine fehlt – dann brauchst du den Pythagoras zweimal.</p>
 <h3 class="mbh">Parallelogramm</h3>
 <p>Zeichnet man die Höhe h ein, entstehen rechtwinkelige Dreiecke. Das Stück neben der Höhe heißt <b>x</b>.</p>
       <p class="rule">b<sup>2</sup> = x<sup>2</sup> + h<sup>2</sup> &nbsp;·&nbsp; f<sup>2</sup> = h<sup>2</sup> + (a − x)<sup>2</sup> &nbsp;·&nbsp; e<sup>2</sup> = h<sup>2</sup> + (a + x)<sup>2</sup></p>
@@ -603,6 +611,7 @@ const UMF={giv:['b'],ok:(t,c)=>t.given.includes('a')&&c.t.includes('x'),side:'a'
 const TLIM=[220,220,220,220,220,220];TEXTS.forEach((c,i)=>{const L=TLIM[i];if(L!=null){c.max=Array.isArray(L)?L[0]:L;c.ratio=Array.isArray(L)?L[1]:0;}});
 const TMIN=[30,30,30,30,30,30];TEXTS.forEach((c,i)=>{if(TMIN[i]!=null)c.min=TMIN[i];});
 
+window.FORCE_GEN=deltoidAEF;   /* in jeder Runde ein Beispiel mit a, e und f (zweimal Pythagoras) */
 return {PLAN,TPLAN,QUIZ:QUIZ.map(x=>Object.assign({fig:"deltoid",art:QART},x)),QART,TEXTW,TEXTS,UMF:typeof UMF!=="undefined"?UMF:undefined};})();
 FIGS.parallelogramm=(()=>{
 const ROUND=4;
@@ -686,7 +695,7 @@ function newRound(){const k=Math.random()<.5?0:1,tasks=[];
   const auOk=(t,w)=>{const tg=tgOf(t);return extraPlan(t).some(F=>(!w||F.n===w)&&leaves(F.v).includes(tg));};
   const WANT=shuffle(['A','A','u','u']);   /* je Runde 2 × Flächeninhalt, 2 × Umfang */
   FIG_ORDER.forEach((fk,i)=>{useFig(fk);let t;
-    if(TAB==='auf'){const aef=fk==='deltoid'&&(AEF_N++===0||Math.random()<.5);if(aef&&WANT[i]!=='u'){const j=WANT.indexOf('u',i+1);if(j>0){WANT[j]='A';WANT[i]='u';}}
+    if(TAB==='auf'){const aef=fk==='deltoid';   /* Deltoid mit a, e, f in jeder Runde (gleiche Aufgaben nach dem Neuladen) */if(aef&&WANT[i]!=='u'){const j=WANT.indexOf('u',i+1);if(j>0){WANT[j]='A';WANT[i]='u';}}
       if(aef){t=makeTask(deltoidAEF,i,k);t.wantF='u';}else{for(let n=0;n<240;n++){t=makeTask(pick(PLAN),i,k);if(auOk(t,n<160?WANT[i]:null))break;}t.wantF=WANT[i];}}
     else t=makeTask(pick(TAB==='txt'?TPLAN:PLAN),i,k);
     t.figKey=fk;tasks.push(t);});
@@ -694,19 +703,29 @@ function newRound(){const k=Math.random()<.5?0:1,tasks=[];
   /* Standard AHS: eine der Textaufgaben gibt den Umfang an */
   if(TAB==='txt'&&LEVEL==='ahs'){const j=rnd(0,3),fk=FIG_ORDER[j];useFig(fk);if(UMF)for(let g=0;g<60;g++){WANT_UMF=true;const t=makeTask(pick(TPLAN),j,k);WANT_UMF=false;if(t.umf){t.figKey=fk;tasks[j]=t;break;}}}
   return {tasks,cur:0};}
-/* Deltoid mit a, e und f gegeben: zuerst x (Pythagoras), dann y = e − x, dann b (Pythagoras) */
-function deltoidAEF(i,lvl){let t;for(let g=0;g<80;g++){t=deltoid('x')(i,lvl);if(t.vals.y>t.vals.x&&t.vals.y-t.vals.x>=2)break;}
-  const v=t.vals;t.q=qTxt('Deltoid',{vals:v,u:t.u},['a','e','f'],'b');t.given=['a','e','f'];t.finalTg='b';
-  t.chain={unk:'b',names:{H:'b',K1:'y',K2:'f/2'},tri:['M','Bt','R'],tiles:tilesOf(['b','y','f/2'],['f','a','x']),pre:[[V('y'),'e − x = '+cm(v.e)+' − '+cm(v.x),v.y]]};
-  t.chainMsg='Für <i>b</i> brauchst du das Dreieck mit <i>y</i> und <i>f</i>/2. <i>y</i> ist ein Stück von <i>e</i>: y = e − x. Dir fehlt also <b>zuerst <i>x</i></b> – tippe <i>x</i> in der Zeichnung an.';
-  return t;}
-function chainNext(){const t=task,C=t.chain;t.chainDone=true;t.chainMsg='Jetzt kennst du <i>x</i>. Damit kannst du <i>y</i> und dann <i>b</i> berechnen – tippe <i>b</i> in der Zeichnung an.';
-  t.given=[...new Set(t.given.concat([t.unk,'f/2']))];t.unk=C.unk;t.names=C.names;t.tiles=C.tiles;t.pre=C.pre;t.fig.tri=C.tri;
-  Object.assign(t,{tapDone:false,id:{},selecting:false,tapTarget:false,triShown:false,unkShown:false,hypShown:false,preFDone:false,ahsF:false,mode4:t._mode40,trueSq:undefined,exactSq:undefined,sqRes:undefined,ans:undefined,again:false,afterSide:false,_tgLab:null});
-  addNote(nmW('x')+' = '+fmt(Math.round(t.vals.x*100)/100)+' '+t.u);
-  const sd=document.createElement('div');sd.className='wside';t.wayEl.appendChild(sd);t.wayTarget=sd;
-  const d=addStep(nextNo(),'Zweites rechtwinkeliges Dreieck','<p>Super – <i>x</i> ist berechnet! Jetzt rechnest du <i>y</i> = <i>e</i> − <i>x</i> aus und dann <i>b</i> mit dem zweiten rechtwinkeligen Dreieck (unten). Die Rechnung kommt in eine <b>zweite Nebenrechnung</b> daneben.</p>');d.classList.add('solved');
-  draw();afterShape();}
+
+/* ---------- Automatisch speichern: Fortschritt bleibt auch nach einem Update der Übung ----------
+   Pro Runde wird eine Startzahl (seed) gespeichert -> nach dem Neuladen entstehen dieselben Aufgaben.
+   Gelöste Aufgaben bleiben gelöst (mit Fehlern, Lösungen, Zeit). Die gerade offene Aufgabe beginnt wieder beim ersten Schritt. */
+const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};
+const _newRound=newRound;
+newRound=function(seed){if(seed===undefined)seed=Math.floor(Math.random()*2147483647);const R0=RNG,M0=Math.random,g=mulberry(seed);RNG=g;Math.random=g;let r;try{r=_newRound();}finally{RNG=R0;Math.random=M0;}r.seed=seed;setTimeout(saveState,0);return r;};
+const SKEY=()=>'uebung:'+location.pathname.split('/').pop()+':'+String(NAME.name).trim().toLowerCase().replace(/\s+/g,' ');
+function saveState(){if(!NAME.locked||SAVE_OFF)return;try{const R={};Object.entries(ROUNDS).forEach(([k,r])=>{if(!r||r.seed===undefined)return;R[k]={seed:r.seed,cur:r.cur||0,done:r.tasks.map(t=>t.solved?{e:t.errors||0,sh:t.shown||0,ms:t.ms||null,row:t.row||null}:null)};});
+  localStorage.setItem(SKEY(),JSON.stringify({v:1,tab:TAB,level:LEVEL,R,qc:(QZ.items||[]).map(x=>x.c||0),qe:QZ.errors||0,t:Date.now()}));}catch(e){}}
+let SAVE_OFF=false;
+function loadState(){let d=null;try{d=JSON.parse(localStorage.getItem(SKEY())||'null');}catch(e){}if(!d||d.v!==1)return false;
+  SAVE_OFF=true;const T0=TAB,L0=LEVEL;let any=false;
+  try{if(d.qc&&d.qc.length){if(!QZ.items)quizInit();if(QZ.items.length===d.qc.length){QZ.items.forEach((x,i)=>x.c=Math.max(x.c||0,d.qc[i]||0));QZ.errors=Math.max(QZ.errors||0,d.qe||0);any=any||d.qc.some(x=>x);}}
+    Object.entries(d.R||{}).forEach(([k,s])=>{const [tb,lv]=k.split('_');TAB=tb;LEVEL=lv;const r=ROUNDS[k]=newRound(s.seed);
+      (s.done||[]).forEach((x,j)=>{const t=r.tasks[j];if(!x||!t)return;any=true;
+        Object.assign(t,{solved:true,started:true,restored:true,restoredLocal:true,errors:x.e,shown:x.sh,ms:x.ms,waiting:false});
+        t.row=x.row||{shape:'schon gelöst',find:'',given:'–',result:'–',errors:x.e,shown:x.sh,errSteps:'–',ms:x.ms};
+        t.stepsEl.innerHTML='<div class="step solved"><p>✓ Diese Aufgabe hast du schon gelöst'+(x.e?' ('+x.e+' '+(x.e===1?'Fehlversuch':'Fehlversuche')+')':'')+'. Dein Fortschritt wurde gespeichert.</p></div>';});
+      const open=r.tasks.findIndex(t=>!t.solved);r.cur=open<0?0:open;});}
+  finally{TAB=T0;LEVEL=L0;SAVE_OFF=false;}
+  if(d.tab&&d.tab!==TAB)setTab(d.tab);if(d.level&&d.level!==LEVEL)setLevel(d.level);
+  return any;}
 const round=()=>ROUNDS[rkey()]||(ROUNDS[rkey()]=newRound());
 /* Textaufgaben: Sachsituation + gegebene Größen in Worten */
 function textify(t){const tg=t.post?t.post[0]:t.unk;const fits=c=>{const vs=Object.entries(t.vals).filter(([k,x])=>typeof x==='number'&&k!=='u').map(e=>e[1]);const mx=Math.max(...vs);if(c.max&&mx>c.max)return false;if(c.min&&mx<c.min)return false;if(c.ratio&&t.vals.h&&t.vals.a&&t.vals.h/t.vals.a<c.ratio)return false;return true;};
@@ -726,7 +745,7 @@ function show(i){const r=round();r.cur=i;task=r.tasks[i];if(task.figKey)useFig(t
   $('#steps').replaceChildren(task.stepsEl);
   if(!$('#notes')){const nb=document.createElement('div');nb.id='notes';$('#fig').after(nb);}$('#notes').replaceChildren(task.notesEl);$('#way').replaceWith(task.wayEl);task.wayEl.id='way';
   draw();navDraw();updateScore();
-  if(task.restored){$('#taskText').innerHTML='<span class="tag">Aufgabe '+(i+1)+' von '+RN()+'</span><br>✓ Diese Aufgabe hast du schon auf einem anderen Gerät gelöst.';$('#fig').innerHTML='';}
+  if(task.restored){$('#taskText').innerHTML='<span class="tag">Aufgabe '+(i+1)+' von '+RN()+'</span><br>✓ Diese Aufgabe hast du schon '+(task.restoredLocal?'gelöst – dein Fortschritt wurde gespeichert':'auf einem anderen Gerät gelöst')+'.';$('#fig').innerHTML='';}
   if(!NAME.locked){task.stepsEl.innerHTML='<div class="step"><p>Gib oben zuerst deinen Namen ein und tippe auf „Los geht\'s“. Der Name kann danach nicht mehr geändert werden.</p></div>';task.waiting=true;}
   else if(!task.started)startSteps();
   if(task.solved)showDone();else $('#done').hidden=true;}
@@ -739,6 +758,7 @@ function afterShape(){if(task.ident){task.auxAll=true;task.auxDone=true;}
   else if(!task.givenDone){task.givenDone=true;stepGiven(afterShape);}
   else if(task.extraQ&&!task.askDone){stepAskF(afterShape);}
   else if(!task.tapDone){stepTapTarget(afterShape);}
+  else if(task.chain&&!task.planDone){stepChainPlan();}
   else if(task.extraQ){stepIdentify();}
   else if(task.post&&task.level!=='ahs'){/* normale Aufgabe mit Zwischenstück: c = a − 2 · x links, x daneben in der Nebenrechnung */
     const W=task.wayEl;if(!W.classList.contains('twocol')){const m=document.createElement('div');m.className='wmain';const s=document.createElement('div');s.className='wside';W.appendChild(m);W.appendChild(s);W.classList.add('twocol');}
@@ -793,13 +813,13 @@ function draw(){const t=task,F=t.fig,P=F.P,W=380,H=300,m=46;const ks=Object.keys
   const u1=[Q[U][0]-Q[R][0],Q[U][1]-Q[R][1]],u2=[Q[V][0]-Q[R][0],Q[V][1]-Q[R][1]],l1=Math.hypot(...u1),l2=Math.hypot(...u2),r=Math.min(15,l1/3,l2/3),a=[u1[0]/l1*r,u1[1]/l1*r],b=[u2[0]/l2*r,u2[1]/l2*r];
   if(t.triShown||t.auxAll)h+='<path class="ra" d="M'+(Q[R][0]+a[0])+','+(Q[R][1]+a[1])+' L'+(Q[R][0]+a[0]+b[0])+','+(Q[R][1]+a[1]+b[1])+' L'+(Q[R][0]+b[0])+','+(Q[R][1]+b[1])+'"/><circle class="dot" cx="'+(Q[R][0]+(a[0]+b[0])/2)+'" cy="'+(Q[R][1]+(a[1]+b[1])/2)+'" r="2.2"/>';
   /* Beschriftungen wie im Buch, gegebene Längen mit Zahl, gesuchte mit „?“ */
-  {const tgL=t.post?t.post[0]:t.unk;if(t.unkShown&&!(F.lab||[]).some(l=>l[2]===tgL)&&!t._tgLab){const A=(F.full||{})[tgL];if(A&&A[0]){t._tgLab=[A[0][0],A[0][1],tgL];}}}
+  {const tgL=t.tapFor||(t.post?t.post[0]:t.unk);if(t.unkShown&&!(F.lab||[]).some(l=>l[2]===tgL)&&!t._tgLab){const A=(F.full||{})[tgL];if(A&&A[0]){t._tgLab=[A[0][0],A[0][1],tgL];}}}
   const LBL=[];const onTri=new Set((F.lab||[]).filter(([p,q])=>isTri(p,q)).map(x=>x[2])),shownFull=new Set();
   (F.lab||[]).forEach(([p,q,n,f])=>{f=f||.5;if(!labVis(t,p,q))return;const mx=Q[p][0]+(Q[q][0]-Q[p][0])*f,my=Q[p][1]+(Q[q][1]-Q[p][1])*f,c=isTri(p,q)?tc:ctr;let nx=-(Q[q][1]-Q[p][1]),ny=Q[q][0]-Q[p][0];const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;
     if((mx-c[0])*nx+(my-c[1])*ny<0){nx=-nx;ny=-ny;}
     /* Zahl bzw. „?“ nur einmal: am Dreieck, sonst beim ersten Vorkommen */
     const full=(isTri(p,q)||!onTri.has(n))&&!shownFull.has(n);if(full)shownFull.add(n);
-    const tgN=t.post?t.post[0]:t.unk,showQ=(n===tgN&&t.unkShown)||(n===t.unk&&t.triShown);
+    const tgN=t.tapFor||(t.post?t.post[0]:t.unk),showQ=(n===tgN&&t.unkShown)||(n===t.unk&&t.triShown)||(t.finalTg&&n===t.finalTg&&t.unkShown);
     if(n===tgN&&!t.unkShown&&!t.given.includes(n))return;
     if(t.markGiven&&t.given.includes(n)&&!(t.marked&&t.marked.has(n)))return;
     if(!t.auxAll){const tri3=[t.names.H,t.names.K1,t.names.K2];if(!((t.marked&&t.marked.has(n))||(n===tgN&&t.unkShown)||(t.triShown&&tri3.includes(n))))return;}   /* gesuchte Länge: keine Beschriftung, bis sie angetippt wurde */
@@ -825,6 +845,8 @@ function draw(){const t=task,F=t.fig,P=F.P,W=380,H=300,m=46;const ks=Object.keys
     /* außerhalb der Figur, am rechten Ende der Strecke */
     if(Math.abs(dx)>=Math.abs(dy))h+='<text class="lbl unk" x="'+(Q[rgt][0]+dx/L*10)+'" y="'+(Q[rgt][1]+dy/L*10+5)+'" text-anchor="start">'+nmS(n)+' = ?</text>';
     else{const lo=Q[p][1]>Q[q][1]?p:q;h+='<text class="lbl unk" x="'+(Q[lo][0]+12)+'" y="'+(Q[lo][1]+4)+'" text-anchor="start">'+nmS(n)+' = ?</text>';}}
+  if(t.tryTri)h+='<polygon class="tri2" points="'+t.tryTri.map(n=>Q[n].join(',')).join(' ')+'"/>';
+  if(t.triNums)t.triNums.forEach(([tr,lab])=>{const cx=tr.reduce((a,n)=>a+Q[n][0],0)/3,cy=tr.reduce((a,n)=>a+Q[n][1],0)/3;h+='<circle class="tnc" cx="'+cx+'" cy="'+cy+'" r="10"/><text class="tnt" x="'+cx+'" y="'+cy+'" text-anchor="middle" dominant-baseline="central">'+lab+'</text>';});
   $('#fig').innerHTML=h+'</svg>'+note;
   if(t.drawMode)bindPts(t);else if(t.selecting)bindHit(t,k=>t.onSeg&&t.onSeg(k));}
 /* Tippen: die Strecke, die dem Finger am nächsten ist (auch wo sich Strecken kreuzen) */
@@ -847,7 +869,7 @@ function bindHit(t,fn){const svg=document.querySelector('#fig svg'),r=svg&&svg.q
 function wantKeys(t){if(t.sketch&&!t.sketchDone){const tl=t.skTiles&&t.skTiles[t.skSel];if(!tl)return [];const S=sketchSegs(t);
     return accOf(t,tl.n).map(([a,b])=>S.findIndex(([p,q])=>(p===a&&q===b)||(p===b&&q===a))).filter(j=>j>=0&&(t.skPlaced||{})[j]===undefined).map(j=>'z'+j);}
   const id=t.id||{};if(id.phase==='giv'){const G=tgSegs(t),n=t.given[t.givSel];if(n===undefined)return [];return G.map((s,j)=>accOf(t,n).some(([a,b])=>skey(a,b)===skey(s[0],s[1]))?'g'+j:null).filter(Boolean);}
-  if(id.phase==='tg'){const G=tgSegs(t),A=accOf(t,t.post?t.post[0]:t.unk);return G.map((s,j)=>A.some(([a,b])=>(a===s[0]&&b===s[1])||(a===s[1]&&b===s[0]))?'g'+j:null).filter(Boolean);}
+  if(id.phase==='tg'){const G=tgSegs(t),A=accOf(t,t.tapFor||(t.post?t.post[0]:t.unk));return G.map((s,j)=>A.some(([a,b])=>(a===s[0]&&b===s[1])||(a===s[1]&&b===s[0]))?'g'+j:null).filter(Boolean);}
   if(id.phase==='hyp')return ['H'];if(id.phase==='legs')return ['K1','K2'].filter(k=>!(id.legs&&id.legs.has(k)));
   if(id.phase==='unk'){const [R,U,V]=t.fig.tri,tri={K1:[R,U],K2:[R,V],H:[U,V]};return Object.keys(tri).filter(s=>t.names[s]===t.unk);}return [];}
 
@@ -895,7 +917,7 @@ function bindPts(t){const svg=document.querySelector('#fig svg'),r=svg&&svg.quer
 function labVis(t,p,q){if(!segVis(t,p,q))return false;if(t.auxAll||!t.fig.full)return true;const cs=new Set();outlineSegs(t).forEach(([a,b])=>{cs.add(a);cs.add(b);});
   const used=new Set();(t.drawn||[]).forEach(([a,b])=>{used.add(a);used.add(b);});const P=t.fig.P,onD=n=>(t.drawn||[]).some(([a,b])=>onSeg_(P,a,b,n));
   /* Punkte auf einer gezeichneten Hilfslinie (z. B. Schnittpunkt der Diagonalen) zählen erst, wenn die Strecke erarbeitet ist */
-  const earned=[...(t.marked||[])].some(n=>accOf(t,n).some(s=>skey(s[0],s[1])===skey(p,q)))||(t.unkShown&&accOf(t,t.post?t.post[0]:t.unk).some(s=>skey(s[0],s[1])===skey(p,q)))||t.triShown;
+  const earned=[...(t.marked||[])].some(n=>accOf(t,n).some(s=>skey(s[0],s[1])===skey(p,q)))||(t.unkShown&&[t.tapFor||(t.post?t.post[0]:t.unk)].concat(t.finalTg?[t.finalTg]:[]).some(n=>accOf(t,n).some(s=>skey(s[0],s[1])===skey(p,q))))||t.triShown;
   return [p,q].every(n=>cs.has(n)||used.has(n)||(earned&&onD(n)));}
 
 function givSeg(t,p,q){return [...(t.marked||[])].some(n=>accOf(t,n).some(([a,b])=>skey(a,b)===skey(p,q)||covers(t.fig.P,[a,b],[p,q])));}
@@ -913,7 +935,7 @@ function right(d,msg){d.classList.add('solved');const fb=d.querySelector('.fb');
 function preLetters([n,l]){if(l.includes(' = '))return l.split(' = ')[0];const pn=n.replace(/<[^>]+>/g,'');return /[−+·:]/.test(pn)?n:null;}
 function preSimple(l,n){const L=preLetters([n||'',l]);if(!L)return true;const tk=fbTokens(L,task);return tk.length<=3&&tk.includes(':')&&tk.includes('2');}
 function ensureCols(t){const W=t.wayEl;if(!W.classList.contains('twocol')){const m=document.createElement('div');m.className='wmain';while(W.firstChild)m.appendChild(W.firstChild);const s=document.createElement('div');s.className='wside';W.appendChild(m);W.appendChild(s);W.classList.add('twocol');if(!t.denkSide)t.wayTarget=s;}}
-function preLine([n,l,v,u]){const t=task;if(preSimple(l,n)){addNote(n+' = '+l+' = '+fmt(v)+(u==='sq'?'':' '+t.u));return;}
+function preLine([n,l,v,u]){const t=task;if(preSimple(l,n)){addNote(n+' = '+l.split(' = ').pop()+' = '+fmt(v)+(u==='sq'?'':' '+t.u));return;}
   ensureCols(t);let p=t.wayEl.querySelector('.wpre');if(!p){p=document.createElement('div');p.className='wpre';t.wayEl.insertBefore(p,t.wayEl.querySelector('.wside'));}
   const parts=l.split(' = '),keep=t.wayTarget;t.wayTarget=p;if(parts.length>1)addWay(n+' = '+parts[0]);addWay(n+' = '+parts.slice(parts.length>1?1:0).join(' = '));addWay(n+' = '+fmt(v)+(u==='sq'?'':' '+t.u));t.wayTarget=keep&&keep!==p?keep:t.wayEl.querySelector('.wside');}
 function addNote(html,cls){const el=document.createElement('div');el.className='nline'+(cls?' '+cls:'');el.innerHTML=html;task.notesEl.appendChild(el);sheetShow(el);}
@@ -995,17 +1017,20 @@ function stepFind(){const U=task.unk,isH=U===task.names.H;
   d.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if((b.dataset.v==='hyp')===isH)solve();else{b.classList.add('wrongb');b.disabled=true;
     wrong(d,isH?nmW(U)+' liegt gegenüber vom rechten Winkel – also ist '+nmW(U)+' die Hypotenuse.':nmW(U)+' liegt direkt am rechten Winkel – die Hypotenuse ist '+nmW(task.names.H)+'.',solve);}});}
 /* ---------- 4 Erste Zeile mit H und K ---------- */
-function stepWords(){const inp=n=>'<input class="n letter" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Feld '+n+'">';
-  const d=addStep(nextNo(),'Erste Zeile: Formel mit H und K','<p>Schreibe die Formel mit <b>H</b> für Hypotenuse und <b>K</b> für Kathete – passend dazu, was gesucht ist – und wähle das Rechenzeichen.</p><div class="eq">'+inp(1)+'<sup>2</sup><span>=</span>'+inp(2)+'<sup>2</sup><select class="n opsel" aria-label="Rechenzeichen"><option value="">?</option><option value="+">+</option><option value="−">−</option></select>'+inp(3)+'<sup>2</sup><button class="check">Prüfen</button></div>');
-  const ins=[...d.querySelectorAll('input')],isH=s=>/^(h|hypo?th?enuse)$/i.test(s.trim()),isK=s=>/^(k|kath?ete)$/i.test(s.trim());
-  const leg=task.unk!==task.names.H,sel=d.querySelector('select'),W=leg?['K','H','K']:['H','K','K'],OP=leg?'−':'+';
-  const solve=()=>{W.forEach((w,i)=>ins[i].value=w);sel.value=OP;right(d,'Richtig – das ist die erste Zeile!');addWay(W[0]+'² = '+W[1]+'² '+OP+' '+W[2]+'²');stepVars();};
-  bindCheck(d,()=>{const v=ins.map(i=>i.value);if(v.some(x=>!x.trim())){note(d,'Bitte alle drei Felder ausfüllen.');return;}if(!sel.value){note(d,'Wähle noch das Rechenzeichen (+ oder −).');return;}
-    const ok=leg?(isK(v[0])&&isH(v[1])&&isK(v[2])):(isH(v[0])&&isK(v[1])&&isK(v[2]));
-    if(ok&&sel.value===OP)solve();else if(ok)wrong(d,leg?'Die Wörter stimmen. Überlege noch einmal: Wird für eine Kathete addiert oder subtrahiert?':'Die Wörter stimmen. Überlege noch einmal: Wird für die Hypotenuse addiert oder subtrahiert?',solve);
-    else if(leg&&isH(v[0]))wrong(d,'Gesucht ist eine Kathete – also steht die Kathete allein links vom Ist-gleich.',solve);
-    else if(!leg&&isK(v[0]))wrong(d,'Gesucht ist die Hypotenuse – also steht sie allein links vom Ist-gleich.',solve);
-    else wrong(d,'Verwende H für Hypotenuse und K für Kathete. Links vom Ist-gleich steht die gesuchte Strecke.',solve);});}
+function stepWords(){const t=task,leg=t.unk!==t.names.H,OP=leg?'−':'+',W=leg?['K','H','K']:['H','K','K'],target=W[0]+'²='+W[1]+'²'+OP+W[2]+'²';
+  const d=addStep(nextNo(),'Erste Zeile: Formel mit H und K','<p>Schreibe die Formel mit <b>H</b> für Hypotenuse und <b>K</b> für Kathete – passend dazu, was gesucht ist. Tippe die Bausteine der Reihe nach an.</p><div class="eq fbline hkline"><span class="fbexpr"></span></div><div class="fbtiles">'+['H','K','²','=','+','−'].map(x=>'<button class="fbt" data-x="'+x+'">'+x+'</button>').join('')+'<button class="fbt fbdel" data-x="⌫">⌫</button></div><button class="check solo fbchk">Prüfen</button>');
+  let cur=[];const ex=d.querySelector('.fbexpr'),show=()=>{ex.innerHTML=cur.length?cur.map(x=>x==='²'?'<sup>2</sup>':' '+x+' ').join('').replace(/\s+/g,' '):'<span class="fbph">Tippe die Bausteine an …</span>';};show();
+  const lock=()=>{d.dataset.done=1;d.querySelectorAll('.fbt,.fbchk').forEach(b=>b.disabled=true);};
+  const solve=()=>{cur=[W[0],'²','=',W[1],'²',OP,W[2],'²'];show();lock();right(d,'Richtig – das ist die erste Zeile!');addWay(W[0]+'² = '+W[1]+'² '+OP+' '+W[2]+'²');stepVars();};
+  d.querySelectorAll('.fbt').forEach(b=>b.onclick=()=>{if(d.dataset.done)return;const x=b.dataset.x;if(x==='⌫')cur.pop();else cur.push(x);show();});
+  d.querySelector('.fbchk').onclick=()=>{if(d.dataset.done||!cur.length)return;const s=cur.join('');if(s===target){solve();return;}
+    const [L,R]=s.split('=');
+    if(!s.includes('=')||s.split('=').length!==2)wrong(d,'Es fehlt das Ist-gleich: links steht die gesuchte Strecke, rechts die anderen beiden.',solve);
+    else if((s.match(/²/g)||[]).length<3)wrong(d,'Denk an die Hochzahl ² – beim Pythagoras wird jede Seite quadriert.',solve);
+    else if(leg&&L.startsWith('H'))wrong(d,'Gesucht ist eine Kathete – also steht die Kathete allein links vom Ist-gleich.',solve);
+    else if(!leg&&L.startsWith('K'))wrong(d,'Gesucht ist die Hypotenuse – also steht sie allein links vom Ist-gleich.',solve);
+    else if(!R.includes(OP))wrong(d,leg?'Überlege noch einmal: Für eine Kathete wird addiert oder subtrahiert?':'Überlege noch einmal: Für die Hypotenuse wird addiert oder subtrahiert?',solve);
+    else wrong(d,'Noch nicht ganz. '+(leg?'Kathete: K² = H² − K² (die Hypotenuse steht zuerst).':'Hypotenuse: H² = K² + K².'),solve);};}
 /* ---------- 5 Variablen aus der Skizze einsetzen: selbst schreiben oder auswählen ---------- */
 function formel(){const {H,K1,K2}=task.names,U=task.unk;if(U===H)return {l:H,r:[K1,K2],op:'+'};return {l:U,r:[H,U===K1?K2:K1],op:'−'};}
 const needBr=n=>/[\/ ]/.test(n),hasBr=v=>/^\s*\(.*\)\s*$/.test(String(v||''));
@@ -1140,10 +1165,10 @@ const pieceHint=n=>PIECE[n]?' Tipp: '+PIECE[n]:'';
 /* ---------- Welche Strecke ist gesucht? (antippen, erst dann wird sie beschriftet) ---------- */
 function tgSegs(t){if(t._tg)return t._tg;const F=t.fig,S=[],has=(p,q)=>S.some(([a,b])=>(a===p&&b===q)||(a===q&&b===p));
   F.edges.forEach(([p,q])=>{if(!has(p,q)&&segVis(t,p,q))S.push([p,q]);});(t.drawn||[]).forEach(([p,q])=>{if(!has(p,q))S.push([p,q]);});const [R,U,V]=F.tri;[[R,U],[R,V],[U,V]].forEach(([p,q])=>{if(!has(p,q)&&segVis(t,p,q))S.push([p,q]);});
-  [t.post?t.post[0]:t.unk].concat(t.given||[]).forEach(n=>accOf(t,n).forEach(([p,q])=>{if(!has(p,q)&&segVis(t,p,q))S.push([p,q]);}));return t._tg=S;}
-function stepTapTarget(next){const t=task,tg=t.post?t.post[0]:t.unk;t.id={phase:'tg'};t.selecting=true;t.tapTarget=true;
+  [t.tapFor||(t.post?t.post[0]:t.unk)].concat(t.given||[]).forEach(n=>accOf(t,n).forEach(([p,q])=>{if(!has(p,q)&&segVis(t,p,q))S.push([p,q]);}));return t._tg=S;}
+function stepTapTarget(next){const t=task,tg=t.tapFor||(t.post?t.post[0]:t.unk);t.id={phase:'tg'};t.selecting=true;t.tapTarget=true;
   const Fx=t.extraQ?t.extra.find(F=>leaves(F.v).includes(tg)):null,askW=t.extraQ?(t.extraMain||t.extra).map(F=>F.what.replace(/^den /,'der ')+' <i>'+F.n+'</i>').join(' und '):'';
-  const d=addStep(nextNo(),t.extraQ?'Wo ist '+nmW(tg)+'?':'Welche Strecke ist gesucht?',t.extraQ?'<p class="idq">'+(t.chainMsg||'Dir fehlt noch '+nmW(tg)+'. Tippe '+nmW(tg)+' in der Zeichnung an – dann suchst du das rechtwinkelige Dreieck, mit dem du es berechnen kannst.')+'</p><button class="link demo">👀 Zeig mir, wie es geht</button>':'<p class="idq">Lies die Angabe: Welche Strecke sollst du berechnen? Tippe sie in der Zeichnung an.</p><button class="link demo">👀 Zeig mir, wie es geht</button>');
+  const d=addStep(nextNo(),t.extraQ?'Wo ist '+nmW(tg)+'?':'Welche Strecke ist gesucht?',t.extraQ?'<p class="idq">'+((t.chain&&!t.tapFor&&t.chainMsg)||'Dir fehlt noch '+nmW(tg)+'. Tippe '+nmW(tg)+' in der Zeichnung an – dann suchst du das rechtwinkelige Dreieck, mit dem du es berechnen kannst.')+'</p><button class="link demo">👀 Zeig mir, wie es geht</button>':'<p class="idq">Lies die Angabe: Welche Strecke sollst du berechnen? Tippe sie in der Zeichnung an.</p><button class="link demo">👀 Zeig mir, wie es geht</button>');
   d.querySelector('.demo').onclick=()=>runDemo(d);
   const solve=()=>{t.selecting=false;t.tapTarget=false;t.unkShown=true;t.tapDone=true;t.id={};addNote(nmW(tg)+' = ?','nq');draw();right(d,Fx?'Richtig – das ist '+nmW(tg)+'.':'Richtig: gesucht ist '+nmW(tg)+'.');next();};
   t.onSeg=key=>{if(!t.selecting||!t.tapTarget)return;const j=+String(key).slice(1),s=tgSegs(t)[j];
@@ -1312,7 +1337,7 @@ function stepExtra(){const t=task,F=t.extra[t.extraIdx||0],tg=t.post?t.post[0]:t
       if(!t.extraQ)addWay(F.n+' = '+corrTok.map(x=>fbIsOp(x)||fbIsNum(x)?x:nmW(x)).join(' ').replace(/\( /g,'(').replace(/ \)/g,')'));
       addWay(F.n+' = '+corrTok.map(x=>fbIsOp(x)||fbIsNum(x)?x:fmt(want[k++])).join(' ').replace(/\( /g,'(').replace(/ \)/g,')'));
       addWay(F.n+' '+(isInt(res)?'=':'≈')+' '+fmt(res)+' '+unit,'final');t.wayTarget=keep;};
-    const solve=()=>{ins.forEach((i,j)=>i.value=fmt(want[j]));ri.value=fmt(res);right(d,'Richtig – das ist '+F.what.replace(/^den /,'der ')+'!');if(F.helper)t.vals[F.n]=Math.round(res*100)/100;else (t.extraRes=t.extraRes||[]).push(F.n+' ≈ '+fmt(res)+' '+unit);way();
+    const solve=()=>{ins.forEach((i,j)=>i.value=fmt(want[j]));ri.value=fmt(res);right(d,'Richtig – das ist '+F.what.replace(/^den /,'der ')+'!');if(F.helper)t.vals[F.n]=Math.round(res*100)/100;else (t.extraRes=t.extraRes||[]).push(F.n+' ≈ '+fmt(res)+' '+unit);way();if(!F.helper)tickPlan([4]);
       t.extraIdx=(t.extraIdx||0)+1;if(t.extraIdx<t.extra.length)stepExtra();else{t.extraDone=true;afterMath();}};
     bindCheck(box,()=>{const a=ins.map(i=>parseNum(i.value)),r=parseNum(ri.value);if(a.some(isNaN)||isNaN(r)){note(d,'Bitte alle Felder ausfüllen.');return;}
       const j=a.findIndex((x,q)=>Math.abs(x-want[q])>0.011);if(j>=0){wrong(d,'Setz die richtigen Längen ein: '+F.v.map(n=>nmW(n)+' = '+fmt(valOfX(n))).join(', ')+(F.v.includes(tg)?' – '+nmW(tg)+' hast du gerade ausgerechnet':'')+'.',solve);return;}
@@ -1320,7 +1345,45 @@ function stepExtra(){const t=task,F=t.extra[t.extraIdx||0],tg=t.post?t.post[0]:t
   if(t.extraQ){d.querySelector('.fbx').remove();part2();return;}
   fbBuild(d.querySelector('.fbx'),F.n,corrTok,extra,(ok,cur,lk)=>{lock=lk;if(ok)part2();else wrong(d,F.hint?'Diese Formel stimmt noch nicht. '+F.hint:F.sq?'Diese Formel stimmt noch nicht. Wie berechnest du den Flächeninhalt '+(key_fig())+'?':'Diese Formel stimmt noch nicht. Der Umfang ist die Länge rundherum – wie viele Seiten a und b hat die Figur?',part2);});}
 function key_fig(){return CURFIG?FX[CURFIG].fig:'';}
-function afterMath(){if(task.chain&&!task.chainDone){chainNext();return;}if(task.extra&&!task.extraDone&&(!task.denk||task.backDone)){stepExtra();return;}if(task.denkSide)task.wayTarget=task.wayEl.querySelector('.wmain');if(task.denk&&!task.backDone){stepBack();return;}if(task.purpose)stepPurpose();else if(task.sach)stepCmp();else finish();}
+/* ---------- Zweimal Pythagoras (z. B. Deltoid mit a, e und f gegeben) ---------- */
+function deltoidAEF(i,lvl){let t;for(let g=0;g<80;g++){t=deltoid('x')(i,lvl);if(t.vals.y>t.vals.x&&t.vals.y-t.vals.x>=2)break;}
+  const v=t.vals;t.q=qTxt('Deltoid',{vals:v,u:t.u},['a','e','f'],'b');t.given=['a','e','f'];t.finalTg='b';t.tapFor='b';t.tri1=t.fig.tri.slice();
+  t.chain={unk:'b',names:{H:'b',K1:'y',K2:'f/2'},tri:['M','Bt','R'],tiles:tilesOf(['b','y','f/2'],['f','a','x']),pre:[[V('y'),'e − x = '+cm(v.e)+' − '+cm(v.x),v.y]]};
+  return t;}
+function tickPlan(ks){const t=task;if(!t._planEl)return;ks.forEach(k=>{const s=t._planEl.querySelector('[data-p="'+k+'"]');if(s)s.classList.add('pdone');});}
+/* 1) Geht das mit EINEM Dreieck?  2) Lösungsplan legen */
+function stepChainPlan(){const t=task,C=t.chain;t.tryTri=C.tri;draw();
+  const L=[['b','feh'],['y','feh'],['f/2','geg']];
+  const d=addStep(nextNo(),'Geht das mit einem Dreieck?','<p>'+nmW('b')+' liegt im <b>unteren</b> rechtwinkeligen Dreieck (in der Skizze hell eingefärbt). Was kennst du in diesem Dreieck schon?</p>'+L.map(([n],j)=>'<div class="clrow"><span class="clname">'+nmW(n)+'</span><div class="clopts" data-r="'+j+'"><button class="clb" data-k="geg">kenne ich</button><button class="clb" data-k="feh">fehlt noch</button></div></div>').join('')+'<button class="check solo">Prüfen</button>');
+  const pk={};d.querySelectorAll('.clopts').forEach(g=>g.querySelectorAll('.clb').forEach(b=>b.onclick=()=>{if(d.classList.contains('solved'))return;g.querySelectorAll('.clb').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');pk[g.dataset.r]=b.dataset.k;}));
+  const solve=()=>{d.querySelectorAll('.clopts').forEach(g=>{const k=L[+g.dataset.r][1];g.querySelectorAll('.clb').forEach(b=>{b.classList.toggle('sel',b.dataset.k===k);if(b.dataset.k===k)b.classList.add('good');});});
+    right(d,'Genau! In diesem Dreieck fehlen <b>zwei</b> Seiten: '+nmW('b')+' und '+nmW('y')+'. Mit dem Pythagoras kannst du aber nur <b>eine</b> fehlende Seite ausrechnen. Du brauchst zuerst '+nmW('y')+' = '+nmW('e')+' − '+nmW('x')+' – und '+nmW('x')+' bekommst du aus dem <b>oberen</b> Dreieck mit '+nmW('a')+' und '+nmW('f/2')+'. <b>Du brauchst den Pythagoras also zweimal!</b>');
+    t.tryTri=null;t.triNums=[[t.tri1,'1'],[C.tri,'2']];draw();stepOrder();};
+  bindCheck(d,()=>{if(Object.keys(pk).length<L.length){note(d,'Tippe bei jeder Strecke etwas an.');return;}
+    const bad=L.findIndex(([n,k],j)=>pk[j]!==k);if(bad<0){solve();return;}const n=L[bad][0];
+    wrong(d,n==='f/2'?nmW('f/2')+' kennst du: '+nmW('f')+' ist gegeben, '+nmW('f/2')+' = '+nmW('f')+' : 2.':n==='y'?nmW('y')+' steht nicht in der Angabe – '+nmW('y')+' fehlt noch.':nmW('b')+' willst du ja ausrechnen – das fehlt noch.',solve);});}
+function stepOrder(){const t=task,FN=(t.extraMain||t.extra||[]).map(F=>F.n).join(' und ')||'u';
+  const C=[[1,'<b>'+nmW('x')+'</b> mit dem Pythagoras ausrechnen – Dreieck ① ('+nmW('a')+', '+nmW('x')+', '+nmW('f/2')+')'],[2,'<b>'+nmW('y')+'</b> = '+nmW('e')+' − '+nmW('x')+' ausrechnen'],[3,'<b>'+nmW('b')+'</b> mit dem Pythagoras ausrechnen – Dreieck ② ('+nmW('b')+', '+nmW('y')+', '+nmW('f/2')+')'],[4,'<b>'+FN+'</b> ausrechnen (einsetzen)']];
+  const d=addStep(nextNo(),'Dein Lösungsplan','<p>Bring die Schritte in die richtige Reihenfolge: Tippe zuerst an, was du <b>als Erstes</b> rechnest, dann das Zweite …</p><ol class="plan-sel"></ol><div class="plan-cards">'+shuffle(C.slice()).map(([k,s])=>'<button class="pcard" data-k="'+k+'">'+s+'</button>').join('')+'</div>');
+  const ol=d.querySelector('.plan-sel'),HINT={1:'Was kannst du <b>sofort</b> ausrechnen? Im oberen Dreieck ① kennst du '+nmW('a')+' und '+nmW('f/2')+' – nur '+nmW('x')+' fehlt.',2:'Jetzt kennst du '+nmW('x')+'. Was kannst du damit ausrechnen?',3:'Jetzt kennst du '+nmW('y')+' und '+nmW('f/2')+' – damit geht das untere Dreieck ②.',4:'Zum Schluss setzt du alles in die Formel ein.'};
+  const put=k=>{const b=d.querySelector('.pcard[data-k="'+k+'"]');if(!b)return;const li=document.createElement('li');li.innerHTML=b.innerHTML;ol.appendChild(li);b.remove();};
+  const solve=()=>{[1,2,3,4].forEach(put);right(d,'Super – das ist dein Plan! Er steht jetzt oben im Rechenweg. Arbeite ihn Schritt für Schritt ab.');
+    const el=document.createElement('div');el.className='plan';el.innerHTML='<b>Plan:</b> <span data-p="1">① '+nmW('x')+' (Pythagoras, Dreieck ①)</span> → <span data-p="2">② '+nmW('y')+' = '+nmW('e')+' − '+nmW('x')+'</span> → <span data-p="3">③ '+nmW('b')+' (Pythagoras, Dreieck ②)</span> → <span data-p="4">④ '+FN+'</span>';
+    t.wayEl.parentNode.insertBefore(el,t.wayEl);t._planEl=el;
+    const ws=t.wayEl.querySelector('.wside');if(ws&&!ws.querySelector('.whead')){const h=document.createElement('div');h.className='whead';h.innerHTML='① 1. Pythagoras: '+nmW('x');ws.prepend(h);}
+    t.planDone=true;t.tapDone=false;t.tapFor=null;t._tgLab=null;t.chainMsg='Plan ①: Rechne zuerst '+nmW('x')+' aus. Tippe '+nmW('x')+' in der Zeichnung an – dann suchst du das rechtwinkelige Dreieck ①.';afterShape();};
+  d.querySelectorAll('.pcard').forEach(b=>b.onclick=()=>{if(d.classList.contains('solved'))return;const k=+b.dataset.k,want=ol.children.length+1;
+    if(k===want){put(k);note(d,'');if(want===4)solve();}else wrong(d,'Noch nicht. '+HINT[want],solve);});}
+function chainNext(){const t=task,C=t.chain;t.chainDone=true;tickPlan([1]);
+  [...t.wayEl.closest('.sheet').querySelectorAll('.nline')].forEach(e=>{if(/^x\s*=\s*\?$/.test(e.textContent.trim()))e.remove();});
+  addNote(nmW('x')+' = '+fmt(Math.round(t.vals.x*100)/100)+' '+t.u);
+  t.given=[...new Set(t.given.concat([t.unk,'f/2']))];t.unk=C.unk;t.names=C.names;t.tiles=C.tiles;t.pre=C.pre;t.fig.tri=C.tri;
+  Object.assign(t,{tapDone:true,unkShown:true,id:{},selecting:false,tapTarget:false,triShown:false,hypShown:false,preFDone:false,ahsF:false,mode4:t._mode40,trueSq:undefined,exactSq:undefined,sqRes:undefined,ans:undefined,again:false,afterSide:false,_tgLab:null});
+  const ws=t.wayEl.querySelector('.wside'),p=document.createElement('div');p.className='wpre';p.innerHTML='<div class="whead">② '+nmW('y')+'</div>';ws.after(p);
+  const sd=document.createElement('div');sd.className='wside';sd.innerHTML='<div class="whead">③ 2. Pythagoras: '+nmW('b')+'</div>';p.after(sd);t.wayTarget=sd;
+  const d=addStep(nextNo(),'Plan ② und ③','<p>Super – '+nmW('x')+' ist berechnet (Plan ① ✓)! Jetzt rechnest du '+nmW('y')+' = '+nmW('e')+' − '+nmW('x')+' aus und dann '+nmW('b')+' mit dem rechtwinkeligen Dreieck ②. Die Rechnung kommt in die <b>zweite Nebenrechnung</b> daneben.</p>');d.classList.add('solved');
+  draw();afterShape();}
+function afterMath(){if(task.chain&&!task.chainDone){chainNext();return;}if(task.chain)tickPlan([2,3]);if(task.extra&&!task.extraDone&&(!task.denk||task.backDone)){stepExtra();return;}if(task.denkSide)task.wayTarget=task.wayEl.querySelector('.wmain');if(task.denk&&!task.backDone){stepBack();return;}if(task.purpose)stepPurpose();else if(task.sach)stepCmp();else finish();}
 function stepPurpose(){const t=task,P=t.purpose;
   const d=addStep(nextNo(),'Jetzt die eigentliche Frage','<p>'+P.ask+'</p>'+P.fields.map(([l,val,u],j)=>'<div class="eq"><span>'+l+'</span><input class="n wide" inputmode="decimal" aria-label="Feld '+(j+1)+'"><span>'+u+'</span></div>').join('')+'<button class="check solo">Prüfen</button>');
   const ins=[...d.querySelectorAll('input')],W=P.fields.map(f=>f[1]),tol=w=>Math.max(0.06,Math.abs(w)*0.012);
@@ -1330,7 +1393,7 @@ function stepPurpose(){const t=task,P=t.purpose;
 /* ---------- Abschluss, Zusammenfassung ---------- */
 function updateScore(){const r=ROUNDS[rkey()];const n=NAME.name;if(!r||TAB==='eig'){$('#score').textContent=n?n:'';return;}const sv=r.tasks.filter(t=>t.solved),pf=sv.filter(t=>!t.errors);
   $('#score').textContent=(n?n+': ':'')+'Gelöst: '+sv.length+' von '+RN()+', davon ohne Fehler: '+pf.length;}
-function finish(){setTimeout(()=>window.__codeRefresh&&window.__codeRefresh(),0);const t=task;t.solved=true;t.ms=Date.now()-(t.t0||Date.now());const res=t.post?t.post[0]:t.unk,rv=t.post?t.post[2](t.level==='ahs'?t.ans:Math.round(t.ans*100)/100):t.ans;
+function finish(){setTimeout(()=>{window.__codeRefresh&&window.__codeRefresh();saveState();},0);const t=task;t.solved=true;t.ms=Date.now()-(t.t0||Date.now());const res=t.post?t.post[0]:t.unk,rv=t.post?t.post[2](t.level==='ahs'?t.ans:Math.round(t.ans*100)/100):t.ans;
   t.row={shape:t.figName,find:res,given:t.given.map(n=>nmW(n)+' = '+fmt(t.vals[n])+' '+t.u).join(', '),result:nmW(res)+' ≈ '+fmt(rv)+' '+t.u+(t.extraRes?'; '+t.extraRes.join('; '):''),errors:t.errors,shown:t.shown,steps:t.stepNo,errSteps:t.errSteps.size?[...t.errSteps].join(', '):'–',ms:t.ms};
   navDraw();updateScore();showDone();}
 function showDone(){const r=round(),t=task,all=r.tasks.every(x=>x.solved);
@@ -1363,7 +1426,7 @@ $('#nextBtn').onclick=()=>{const r=round(),j=r.tasks.findIndex((t,q)=>!t.solved&
 const QZ={items:null,last:-1,errors:0,cur:-1,answered:false,opts:null,sel:null};
 const PROPS=QUIZ.filter(x=>!x.g),GROUPS={};/* Sammelübung: Eigenschaften je Figur */QUIZ.filter(x=>x.g).forEach(x=>(GROUPS[x.g]=GROUPS[x.g]||[]).push(x));
 function quizInit(){QZ.items=FIG_ORDER.map(f=>({k:'p',fig:f})).concat(Object.keys(GROUPS).map(g=>({k:'g',g}))).map(x=>Object.assign(x,{c:0}));QZ.errors=0;QZ.last=-1;quizNext();}
-function quizNext(){const open=QZ.items.map((x,j)=>x.c<2?j:-1).filter(j=>j>=0);
+function quizNext(){setTimeout(saveState,0);const open=QZ.items.map((x,j)=>x.c<2?j:-1).filter(j=>j>=0);
   if(!open.length){quizDone();return;}let pool=open.filter(j=>j!==QZ.last);if(!pool.length)pool=open;QZ.cur=pick(pool);QZ.last=QZ.cur;QZ.answered=false;
   const it=QZ.items[QZ.cur];
   if(it.k==='p'){const PP=PROPS.filter(x=>x.fig===it.fig);let o;do{o=shuffle(PP.slice()).slice(0,5);}while(!o.some(x=>x.t)||o.every(x=>x.t));QZ.opts=o;QZ.q='Welche Eigenschaften hat '+PP[0].art+'? Mach bei <b>allen</b>, die stimmen, ein Kreuzchen ☒.';}
@@ -1385,7 +1448,7 @@ function quizDraw(){const it=QZ.items[QZ.cur],done=QZ.items.filter(x=>x.c>=2).le
     if(ok){it.c++;$('#qfb').className='fb ok';$('#qfb').innerHTML='✓ Alles richtig! <b style="color:#1b7a34">Grün</b> stimmt, <b style="color:#c62828">rot</b> stimmt nicht.'+(it.c<2?' Diese Frage kommt noch einmal.':' Geschafft!');}
     else{QZ.errors++;$('#qfb').className='fb bad';$('#qfb').innerHTML='Noch nicht ganz. <b style="color:#1b7a34">Grün</b> ist alles, was stimmt, <b style="color:#c62828">rot</b> alles, was nicht stimmt. Im Kästchen siehst du deine Kreuzchen. Die Frage kommt wieder.';}
     $('#qfb').insertAdjacentHTML('beforeend','<div><button class="next" id="qnext">Weiter</button></div>');$('#qnext').onclick=quizNext;$('#qnext').focus({preventScroll:true});};}
-function quizDone(){$('#quiz').innerHTML='<div class="done"><p><b>Alle Eigenschaften geschafft!</b> '+(QZ.errors?'Du hattest '+QZ.errors+' '+(QZ.errors===1?'Fehler':'Fehler')+' auf dem Weg.':'Ohne einen einzigen Fehler – super!')+'<br>Weiter geht es mit dem Reiter „Aufgaben“.</p><button class="next" id="qagain">Nochmal üben</button></div>';$('#qagain').onclick=quizInit;}
+function quizDone(){setTimeout(saveState,0);$('#quiz').innerHTML='<div class="done"><p><b>Alle Eigenschaften geschafft!</b> '+(QZ.errors?'Du hattest '+QZ.errors+' '+(QZ.errors===1?'Fehler':'Fehler')+' auf dem Weg.':'Ohne einen einzigen Fehler – super!')+'<br>Weiter geht es mit dem Reiter „Aufgaben“.</p><button class="next" id="qagain">Nochmal üben</button></div>';$('#qagain').onclick=quizInit;}
 /* ---------- Reiter, Niveau, Name ---------- */
 function setTab(t){TAB=t;document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t?'true':'false'));
   const q=t==='eig';$('#quiz').hidden=!q;$('.grid').hidden=q;$('#summary').hidden=true;$('#lvlbox').hidden=q;$('#score').hidden=false;
@@ -1395,7 +1458,8 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(b.data
 document.querySelectorAll('#lvl button').forEach(b=>b.onclick=()=>setLevel(b.dataset.l));
 function lockName(){const n=$('#name');if(NAME.locked)return;if(!n.value.trim()){n.focus();return;}
   n.value=n.value.trim();NAME.name=n.value;n.readOnly=true;n.disabled=true;n.classList.add('locked');$('#nameOk').hidden=true;NAME.locked=true;updateScore();$('#codebox').hidden=false;
-  if(TAB!=='eig'&&task&&!task.started)startSteps();if(TAB==='eig')quizDraw();}
+  if(loadState()){if(TAB==='eig'){if(QZ.items.every(x=>x.c>=2))quizDone();else quizNext();}else show(round().cur);updateScore();const w=document.createElement('div');w.className='welcome';w.textContent='✓ Willkommen zurück, '+NAME.name+'! Dein Fortschritt wurde geladen – du machst dort weiter, wo du warst.';document.querySelector('.controls').after(w);setTimeout(()=>w.remove(),9000);saveState();return;}
+  if(TAB!=='eig'&&task&&!task.started)startSteps();if(TAB==='eig')quizDraw();saveState();}
 $('#nameOk').onclick=lockName;$('#name').addEventListener('keydown',e=>{if(e.key==='Enter')lockName();});
 /* ---------- Weitermach-Code: an einem anderen Gerät weitermachen (an den Namen gebunden) ---------- */
 const CA='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';            /* 32 Zeichen, ohne 0/O und 1/I */
@@ -1417,7 +1481,7 @@ function readCode(s){const v=String(s).toUpperCase().replace(/[^0-9A-Z]/g,'').re
   let p=3;const nItems=(QZ.items||[]).length||1,nq=Math.max(1,Math.ceil(nItems/3)),cnt=[];
   for(let i=0;i<nq;i++){const x=v[p++];cnt.push(x%3,Math.floor(x/3)%3,Math.floor(x/9)%3);}
   const qErr=v[p++],mask=v[p++],rounds={};
-  for(let i=0;i<4;i++)if(mask&(1<<i)){const n=RKEYS[i].startsWith('txt')?2:ROUND;rounds[RKEYS[i]]=v.slice(p,p+n);p+=n;}
+  for(let i=0;i<4;i++)if(mask&(1<<i)){const T0=TAB;TAB=RKEYS[i].split('_')[0];const n=RN();TAB=T0;rounds[RKEYS[i]]=v.slice(p,p+n);p+=n;}
   if(p!==v.length)return {err:'Der Code passt nicht zu dieser Übung.'};
   return {cnt,qErr,rounds};}
 function applyCode(d){
@@ -1431,7 +1495,7 @@ function applyCode(d){
       t.stepsEl.innerHTML='<div class="step solved"><p>✓ Diese Aufgabe hast du schon auf einem anderen Gerät gelöst'+(e?' ('+e+' '+(e===1?'Fehlversuch':'Fehlversuche')+')':'')+'.</p></div>';});
     r.cur=Math.max(0,r.tasks.findIndex(t=>!t.solved));});
   TAB=T0;LEVEL=L0;
-  if(TAB==='eig'){if(QZ.items.every(x=>x.c>=2))quizDone();else quizNext();}else show(round().cur);updateScore();}
+  if(TAB==='eig'){if(QZ.items.every(x=>x.c>=2))quizDone();else quizNext();}else show(round().cur);updateScore();saveState();}
 /* Bedienung */
 (function(){const box=document.createElement('div');box.id='codebox';box.hidden=true;
   box.innerHTML='<button class="kp-link" id="codeBtn">🔑 Weitermach-Code</button><div id="codePanel" hidden><p class="cp-h">Dein Code (für ein anderes Gerät abschreiben):</p><p class="cp-code" id="codeShow"></p>'+
