@@ -6,7 +6,7 @@
 <title>Pythagoras – Sammelübung Vierecke</title>
 <meta name="uebersicht-kapitel" content="Pythagoräischer Lehrsatz">
 <meta name="uebersicht-thema" content="Sammelübung: Trapez, Deltoid, Parallelogramm, Raute">
-<meta name="uebersicht-info" content="Sammelübung zu gleichschenkeligem Trapez, Deltoid, Parallelogramm und Raute – pro Runde 4 Beispiele in dieser Reihenfolge, jeweils Flächeninhalt und Umfang mit Pythagoras (Formeln von der Frage aus, Angaben markieren, Dreieck selbst finden, Rechenweg nebeneinander). Deltoid auch mit a, e und f gegeben (zweimal Pythagoras). Reiter Eigenschaften, Aufgaben, Textaufgaben; Standard und Standard AHS.">
+<meta name="uebersicht-info" content="Sammelübung zu gleichschenkeligem Trapez, Deltoid, Parallelogramm und Raute – pro Runde 4 Beispiele (je eines pro Figur, Reihenfolge gemischt), jeweils Flächeninhalt und Umfang mit Pythagoras (Formeln von der Frage aus, Angaben markieren, Dreieck selbst finden, Rechenweg nebeneinander). Deltoid auch mit a, e und f gegeben (zweimal Pythagoras). Reiter Eigenschaften, Aufgaben, Textaufgaben; Standard und Standard AHS.">
 <meta name="uebersicht-gruppe" content="4. Klasse">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -691,17 +691,18 @@ function makeTask(gen,i,k){if(TAB==='txt'&&!makeTask.inner){makeTask.inner=true;
   t.stepsEl=document.createElement('div');t.stepsEl.className='steps';t.notesEl=document.createElement('div');t.notesEl.className='notes';t.wayEl=document.createElement('div');t.wayEl.className='way';return t;}
 let AEF_N=0;
 function newRound(){const k=Math.random()<.5?0:1,tasks=[];
-  /* Reihenfolge: Trapez, Deltoid, Parallelogramm, Raute – jede Aufgabe fragt nach A und u */
+  /* jede Runde: Trapez, Deltoid, Parallelogramm, Raute in gemischter Reihenfolge */
+  const ORD=shuffle(FIG_ORDER.slice());
   const auOk=(t,w)=>{const tg=tgOf(t);return extraPlan(t).some(F=>(!w||F.n===w)&&leaves(F.v).includes(tg));};
   const WANT=shuffle(['A','A','u','u']);   /* je Runde 2 × Flächeninhalt, 2 × Umfang */
-  FIG_ORDER.forEach((fk,i)=>{useFig(fk);let t;
+  ORD.forEach((fk,i)=>{useFig(fk);let t;
     if(TAB==='auf'){const aef=fk==='deltoid';   /* Deltoid mit a, e, f in jeder Runde (gleiche Aufgaben nach dem Neuladen) */if(aef&&WANT[i]!=='u'){const j=WANT.indexOf('u',i+1);if(j>0){WANT[j]='A';WANT[i]='u';}}
       if(aef){t=makeTask(deltoidAEF,i,k);t.wantF='u';}else{for(let n=0;n<240;n++){t=makeTask(pick(PLAN),i,k);if(auOk(t,n<160?WANT[i]:null))break;}t.wantF=WANT[i];}}
     else t=makeTask(pick(TAB==='txt'?TPLAN:PLAN),i,k);
     t.figKey=fk;tasks.push(t);});
   assignExtras(tasks);
   /* Standard AHS: eine der Textaufgaben gibt den Umfang an */
-  if(TAB==='txt'&&LEVEL==='ahs'){const j=rnd(0,3),fk=FIG_ORDER[j];useFig(fk);if(UMF)for(let g=0;g<60;g++){WANT_UMF=true;const t=makeTask(pick(TPLAN),j,k);WANT_UMF=false;if(t.umf){t.figKey=fk;tasks[j]=t;break;}}}
+  if(TAB==='txt'&&LEVEL==='ahs'){const j=rnd(0,3),fk=ORD[j];useFig(fk);if(UMF)for(let g=0;g<60;g++){WANT_UMF=true;const t=makeTask(pick(TPLAN),j,k);WANT_UMF=false;if(t.umf){t.figKey=fk;tasks[j]=t;break;}}}
   return {tasks,cur:0};}
 
 /* ---------- Automatisch speichern: Fortschritt bleibt auch nach einem Update der Übung ----------
@@ -709,15 +710,15 @@ function newRound(){const k=Math.random()<.5?0:1,tasks=[];
    Gelöste Aufgaben bleiben gelöst (mit Fehlern, Lösungen, Zeit). Die gerade offene Aufgabe beginnt wieder beim ersten Schritt. */
 const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};
 const _newRound=newRound;
-newRound=function(seed){if(seed===undefined)seed=Math.floor(Math.random()*2147483647);const R0=RNG,M0=Math.random,g=mulberry(seed);RNG=g;Math.random=g;let r;try{r=_newRound();}finally{RNG=R0;Math.random=M0;}r.seed=seed;setTimeout(saveState,0);return r;};
+newRound=function(seed){if(seed===undefined)seed=Math.floor(Math.random()*2147483647);const R0=RNG,M0=Math.random,g=mulberry(seed);RNG=g;Math.random=g;let r;try{r=_newRound();}finally{RNG=R0;Math.random=M0;}r.seed=seed;r.no=(ROUNDS[rkey()]&&ROUNDS[rkey()].no||0)+1;setTimeout(saveState,0);return r;};
 const SKEY=()=>'uebung:'+location.pathname.split('/').pop()+':'+String(NAME.name).trim().toLowerCase().replace(/\s+/g,' ');
-function saveState(){if(!NAME.locked||SAVE_OFF)return;try{const R={};Object.entries(ROUNDS).forEach(([k,r])=>{if(!r||r.seed===undefined)return;R[k]={seed:r.seed,cur:r.cur||0,done:r.tasks.map(t=>t.solved?{e:t.errors||0,sh:t.shown||0,ms:t.ms||null,row:t.row||null}:null)};});
+function saveState(){if(!NAME.locked||SAVE_OFF)return;try{const R={};Object.entries(ROUNDS).forEach(([k,r])=>{if(!r||r.seed===undefined)return;R[k]={seed:r.seed,no:r.no||1,cur:r.cur||0,done:r.tasks.map(t=>t.solved?{e:t.errors||0,sh:t.shown||0,ms:t.ms||null,row:t.row||null}:null)};});
   localStorage.setItem(SKEY(),JSON.stringify({v:1,tab:TAB,level:LEVEL,R,qc:(QZ.items||[]).map(x=>x.c||0),qe:QZ.errors||0,t:Date.now()}));}catch(e){}}
 let SAVE_OFF=false;
 function loadState(){let d=null;try{d=JSON.parse(localStorage.getItem(SKEY())||'null');}catch(e){}if(!d||d.v!==1)return false;
   SAVE_OFF=true;const T0=TAB,L0=LEVEL;let any=false;
   try{if(d.qc&&d.qc.length){if(!QZ.items)quizInit();if(QZ.items.length===d.qc.length){QZ.items.forEach((x,i)=>x.c=Math.max(x.c||0,d.qc[i]||0));QZ.errors=Math.max(QZ.errors||0,d.qe||0);any=any||d.qc.some(x=>x);}}
-    Object.entries(d.R||{}).forEach(([k,s])=>{const [tb,lv]=k.split('_');TAB=tb;LEVEL=lv;const r=ROUNDS[k]=newRound(s.seed);
+    Object.entries(d.R||{}).forEach(([k,s])=>{const [tb,lv]=k.split('_');TAB=tb;LEVEL=lv;const r=ROUNDS[k]=newRound(s.seed);r.no=s.no||1;
       (s.done||[]).forEach((x,j)=>{const t=r.tasks[j];if(!x||!t)return;any=true;
         Object.assign(t,{solved:true,started:true,restored:true,restoredLocal:true,errors:x.e,shown:x.sh,ms:x.ms,waiting:false});
         t.row=x.row||{shape:'schon gelöst',find:'',given:'–',result:'–',errors:x.e,shown:x.sh,errSteps:'–',ms:x.ms};
@@ -741,11 +742,11 @@ function textify(t){const tg=t.post?t.post[0]:t.unk;const fits=c=>{const vs=Obje
   t.q=('<b>'+t.figName+':</b> '+C.i+' Gegeben: '+exG.concat(t.given).map(n=>nmW(n)+' = '+fmt(t.vals[n])+' '+t.u).join(', ')+'. '+P.q).replace(/\s{2,}/g,' ');}
 /* ---------- Anzeige einer Aufgabe ---------- */
 function show(i){const r=round();r.cur=i;task=r.tasks[i];if(task.figKey)useFig(task.figKey);if(task.chain&&task._mode40===undefined)task._mode40=task.mode4;
-  $('#taskText').innerHTML='<span class="tag">Aufgabe '+(i+1)+' von '+RN()+' · '+(TAB==='txt'?'Textaufgabe':task.figName)+' · '+(LEVEL==='ahs'?'Standard AHS':'Standard')+'</span><br>'+task.q.replace(/^<b>.*?:<\/b>\s*/,'');
+  $('#taskText').innerHTML='<span class="tag">Runde '+(round().no||1)+' · Aufgabe '+(i+1)+' von '+RN()+' · '+(TAB==='txt'?'Textaufgabe':task.figName)+' · '+(LEVEL==='ahs'?'Standard AHS':'Standard')+'</span><br>'+task.q.replace(/^<b>.*?:<\/b>\s*/,'');
   $('#steps').replaceChildren(task.stepsEl);
   if(!$('#notes')){const nb=document.createElement('div');nb.id='notes';$('#fig').after(nb);}$('#notes').replaceChildren(task.notesEl);$('#way').replaceWith(task.wayEl);task.wayEl.id='way';
   draw();navDraw();updateScore();
-  if(task.restored){$('#taskText').innerHTML='<span class="tag">Aufgabe '+(i+1)+' von '+RN()+'</span><br>✓ Diese Aufgabe hast du schon '+(task.restoredLocal?'gelöst – dein Fortschritt wurde gespeichert':'auf einem anderen Gerät gelöst')+'.';$('#fig').innerHTML='';}
+  if(task.restored){$('#taskText').innerHTML='<span class="tag">Runde '+(round().no||1)+' · Aufgabe '+(i+1)+' von '+RN()+'</span><br>✓ Diese Aufgabe hast du schon '+(task.restoredLocal?'gelöst – dein Fortschritt wurde gespeichert':'auf einem anderen Gerät gelöst')+'.';$('#fig').innerHTML='';}
   if(!NAME.locked){task.stepsEl.innerHTML='<div class="step"><p>Gib oben zuerst deinen Namen ein und tippe auf „Los geht\'s“. Der Name kann danach nicht mehr geändert werden.</p></div>';task.waiting=true;}
   else if(!task.started)startSteps();
   if(task.solved)showDone();else $('#done').hidden=true;}
