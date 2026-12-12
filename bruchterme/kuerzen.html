@@ -194,6 +194,11 @@ tr.shownrow td{background:var(--badbg)}
 .later{color:var(--muted);font-size:.9rem;font-style:italic}
 .tok{font:inherit;font-size:1.15rem;padding:.12rem .45rem;margin:.1rem 0;border-radius:.4rem;border:2px solid var(--line);background:var(--field);color:var(--text);cursor:pointer;min-width:2.1rem;line-height:1.3}
 .tok.ro{cursor:default;border-color:transparent;background:transparent}
+.tok.mA,.slot.mA.tgt{border-color:#2563eb;background:#dbeafe}.tok.mB,.slot.mB.tgt{border-color:#d97706;background:#fde68a}.tok .mlab{font-size:.7rem;font-weight:700;margin-left:.25rem;color:var(--muted)}button.slot.sq,button.slot.pr,button.slot.sq:hover,button.slot.pr:hover{min-width:3.4rem;min-height:2.4rem;cursor:pointer;font:inherit;font-weight:500;color:var(--ink);background:#fff;box-shadow:none;transform:none;padding:.1rem .45rem;vertical-align:middle}
+button.slot.sq.tgt,button.slot.sq.tgt:hover{border-color:var(--ink);background:color-mix(in srgb,var(--mark) 45%,#fff)}
+button.tok.tile.op{min-width:2.2rem;background:var(--field)}
+button.slot sup,.tok sup{vertical-align:super;font-size:.72em;line-height:0}
+button.slot.mA:not(.tgt){border-color:#2563eb;background:#eff6ff}button.slot.mB:not(.tgt){border-color:#d97706;background:#fffbeb}
 .tok.sel{border-color:var(--ink);background:var(--mark)}
 .tok.cross{text-decoration:line-through;text-decoration-thickness:3px;cursor:default;opacity:.75}
 .tok.p0{text-decoration-color:#d9480f;border-color:#d9480f}.tok.p1{text-decoration-color:#0c8599;border-color:#0c8599}
@@ -505,6 +510,155 @@ function partLines(e,k,s,active){
   return h;
 }
 
+/* ===== Binomische Formel: a² und b² im Term antippen, Probe (2 · a · b) bzw. a und b mit Kärtchen legen =====
+   o = {q: Polynom der Klammer, a: Zahl vor x, b: Zahl (positiv), form: 1/2/3}            */
+const BT={
+  mono(c,e){const p=Array(e+1).fill(0);p[e]=c;return polyH(p);},
+  hash(s){let h=2166136261;for(const ch of s){h^=ch.codePointAt(0);h=Math.imul(h,16777619);}return h>>>0;},
+  gl(q){const out=[];for(let e=q.length-1;e>=0;e--)if(q[e])out.push({id:'G'+e,e,c:q[e],h:BT.mono(Math.abs(q[e]),e)});return out;},
+  aH(o){return BT.mono(o.a,1);},
+  /* Term mit antippbaren Gliedern */
+  termTap(e,o){const sq=e.v.sq||{};let h='';
+    BT.gl(o.q).forEach((g,i)=>{const sign=g.c<0?(i?' − ':MINUS):(i?' + ':'');
+      const m=sq.a===g.id?' mA':sq.b===g.id?' mB':'';
+      h+=sign+'<button type="button" class="tok'+m+'" data-tok="'+g.id+'">'+g.h+(m?'<span class="mlab">'+(m===' mA'?'a²':'b²')+'</span>':'')+'</button>';});
+    return h;},
+  sqH(e,o,act){
+    if(!act)return 'a<sup>2</sup> = '+BT.mono(o.a*o.a,2)+' &nbsp;&nbsp; b<sup>2</sup> = '+(o.b*o.b);
+    const G=BT.gl(o.q),sq=e.v.sq||{},tg=BT.tgt(e);
+    const slot=k=>{const g=G.find(x=>x.id===sq[k]);return '<button type="button" class="slot sq'+(k==='a'?' mA':' mB')+(tg===k?' tgt':'')+'" data-tok="Q'+k+'">'+(g?'<span>'+g.h+'</span>':'<span class="later">antippen</span>')+'</button>';};
+    return 'a<sup>2</sup> = '+slot('a')+' &nbsp; b<sup>2</sup> = '+slot('b');},
+  tgt(e){const sq=e.v.sq||{};if(e.v.sqt&&!sq[e.v.sqt])return e.v.sqt;return !sq.a?'a':!sq.b?'b':(e.v.sqt||'a');},
+  tapSq(e,id,step){const sq=e.v.sq=e.v.sq||{};
+    if(id==='Qa'||id==='Qb'){const k=id[1];delete sq[k];e.v.sqt=k;e.msg[step]=null;return true;}
+    if(id[0]!=='G')return false;
+    if(sq.a===id){delete sq.a;e.v.sqt='a';}else if(sq.b===id){delete sq.b;e.v.sqt='b';}
+    else{const k=BT.tgt(e);sq[k]=id;e.v.sqt=undefined;}
+    e.msg[step]=null;return true;},
+  sqCheck(e,o,step){const sq=e.v.sq||{},hi='G'+(o.q.length-1),lo='G0';
+    if(!sq.a||!sq.b){hint(e,step,'Tippe im Term an: zuerst <b>a²</b>, dann <b>b²</b>.');return;}
+    if(sq.a===hi&&sq.b===lo){advance(e,step,'Richtig! a² = '+BT.mono(o.a*o.a,2)+' und b² = '+(o.b*o.b)+'.');return;}
+    if(sq.a===lo&&sq.b===hi){fail(e,step,'Vertauscht: a² ist das Glied mit '+X+'<sup>2</sup>, b² ist die Zahl ohne '+X+'.');return;}
+    if(sq.a!==hi&&sq.a!==lo||sq.b!==hi&&sq.b!==lo){fail(e,step,'Das mittlere Glied ist kein Quadrat – es ist 2 · a · b. a² und b² sind das erste und das letzte Glied.');return;}
+    fail(e,step,'a² und b² sind das erste und das letzte Glied.');},
+  sqShow(e,o){e.v.sq={a:'G'+(o.q.length-1),b:'G0'};},
+  /* Kärtchen für die Probe (Form 1/2: 2 · a · b) bzw. a und b (Form 3) */
+  need(o){const A={key:'a',h:BT.aH(o)},B={key:'b',h:String(o.b)};return o.form<3?[{key:'2',h:'2'},A,B]:[A,B];},
+  tiles(t,o){if(t._bt)return t._bt;
+    const need=BT.need(o),labs=new Set(need.map(x=>x.h));
+    const cand=[{key:'A2',h:BT.mono(o.a*o.a,2)},{key:'B2',h:String(o.b*o.b)},{key:'b2',h:String(2*o.b)},{key:'a2',h:BT.mono(2*o.a,1)},{key:'xx',h:X},{key:'b1',h:String(o.b+1)}];
+    const R=mulberry32(BT.hash(polyPlain(o.q)+'|'+o.form)),fakes=[];
+    while(fakes.length<3&&cand.length){const c=cand.splice(Math.floor(R()*cand.length),1)[0];if(!labs.has(c.h)){labs.add(c.h);fakes.push(Object.assign({fake:true},c));}}
+    const all=need.map(x=>Object.assign({},x)).concat(fakes);
+    for(let i=all.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[all[i],all[j]]=[all[j],all[i]];}
+    all.forEach((k,i)=>{k.id='P'+i;});
+    Object.defineProperty(t,'_bt',{value:all,enumerable:false});return all;},
+  prH(e,t,o,act){
+    if(!act)return o.form<3?'Probe: 2 · '+BT.aH(o)+' · '+o.b+' = '+BT.mono(2*o.a*o.b,1)+' ✓':'a = '+BT.aH(o)+' &nbsp;&nbsp; b = '+o.b;
+    const TL=BT.tiles(t,o),n=o.form<3?3:2,pr=e.v.pr=e.v.pr||[];
+    const slot=i=>{const k=TL.find(x=>x.id===pr[i]);return '<button type="button" class="slot pr" data-tok="S'+i+'">'+(k?'<span>'+k.h+'</span>':'<span class="later">?</span>')+'</button>';};
+    let h=o.form<3?'Probe: '+[0,1,2].map(slot).join(' · ')+' = '+BT.mono(2*o.a*o.b,1):'a = '+slot(0)+' &nbsp; b = '+slot(1);
+    const bank=TL.filter(k=>!pr.includes(k.id));
+    h+='<div class="bank">'+(bank.length?bank.map(k=>'<button type="button" class="tok tile" data-tok="'+k.id+'">'+k.h+'</button>').join(' '):'')+'</div>';
+    return h;},
+  tapPr(e,t,o,id,step){const n=o.form<3?3:2,pr=e.v.pr=e.v.pr||[];
+    if(id[0]==='S'){pr[+id.slice(1)]=undefined;e.msg[step]=null;return true;}
+    if(id[0]!=='P')return false;
+    const at=pr.indexOf(id);if(at>=0){pr[at]=undefined;e.msg[step]=null;return true;}
+    for(let i=0;i<n;i++)if(!pr[i]){pr[i]=id;break;}
+    e.msg[step]=null;return true;},
+  prCheck(e,t,o,step){const TL=BT.tiles(t,o),n=o.form<3?3:2,pr=e.v.pr||[];
+    const got=[];for(let i=0;i<n;i++)got.push(TL.find(x=>x.id===pr[i]));
+    if(got.some(x=>!x)){hint(e,step,'Leg in jedes Feld ein Kärtchen.');return;}
+    const sq=got.find(x=>x.key==='A2'||x.key==='B2');
+    if(sq){fail(e,step,'<b>'+sq.h+'</b> ist '+(sq.key==='A2'?'a²':'b²')+' – du brauchst aber '+(sq.key==='A2'?'a':'b')+'. Was ergibt mal sich selbst '+sq.h+'?');return;}
+    if(o.form<3){
+      const ms=l=>l.map(x=>x.h).sort().join('|');
+      if(ms(got)===ms(BT.need(o))){advance(e,step,'Richtig! 2 · '+BT.aH(o)+' · '+o.b+' = '+BT.mono(2*o.a*o.b,1)+' – das ist das mittlere Glied. Die Formel passt!');return;}
+      if(!got.some(x=>x.key==='2')){fail(e,step,'Das mittlere Glied ist <b>2</b> · a · b – vergiss die 2 nicht.');return;}
+      fail(e,step,'Rechne nach: Das Produkt muss das mittlere Glied '+BT.mono(2*o.a*o.b,1)+' ergeben. Leg 2, a und b hin.');return;}
+    if(got[0].key==='a'&&got[1].key==='b'){advance(e,step,'Richtig! a = '+BT.aH(o)+' und b = '+o.b+'.');return;}
+    if(got[0].key==='b'&&got[1].key==='a'){fail(e,step,'Vertauscht: a gehört zum Glied mit '+X+', b ist die Zahl.');return;}
+    fail(e,step,'a ist das, was mal sich selbst a² ergibt, b das, was mal sich selbst b² ergibt.');},
+  prShow(e,t,o){const TL=BT.tiles(t,o);e.v.pr=BT.need(o).map(x=>TL.find(y=>!y.fake&&y.key===x.key).id);}
+};
+
+/* ===== Kärtchen-Baukasten: fertige Faktoren (4x, (2x − 7), ²) antippen statt eintippen =====
+   Die Kärtchen schreiben ihren Text in das normale Eingabefeld – die Prüfung bleibt gleich. */
+const KB={
+  cur:{},
+  monoT(c,k){if(c===1&&!k)return null;const neg=c<0,a=Math.abs(c);
+    const pl=(neg?'-':'')+(a!==1||!k?a:'')+(k?'x'+(k>1?'^'+k:''):''),h=(neg?MINUS:'')+(a!==1||!k?a:'')+(k?X+sup(k):'');return {t:pl,h};},
+  brT(p){return {t:'('+polyPlain(p)+')',h:'('+polyH(p)+')'};},
+  /* c,k: Faktor vor der Klammer; brs: [{p,m}] Klammern; extra: weitere richtige Klammern (Zwischenschritt) */
+  /* ein Glied als Kärtchen: erstes Glied ohne +, weitere mit Vorzeichen */
+  gT(c,e,first){const a=Math.abs(c),core=e===0?String(a):(a===1?'':a)+'x'+(e>1?'^'+e:''),coreH=e===0?String(a):(a===1?'':a)+X+sup(e);
+    const sg=first?(c<0?'-':''):(c<0?'-':'+'),sgH=first?(c<0?MINUS:''):(c<0?MINUS:'+');return {t:sg+core,h:sgH+coreH};},
+  glT(p,add,l){p=P.trim(p);let first=true;for(let e=p.length-1;e>=0;e--){if(!p[e])continue;add(l,KB.gT(p[e],e,first));first=false;}},
+  /* c,k: Faktor vor der Klammer; brs: [{p,m}] Klammern; extra: weitere richtige Klammern (Zwischenschritt)
+     Klammern werden NICHT fertig vorgegeben: Kärtchen sind „(“, „)“ und die einzelnen Glieder (z. B. x², −2x, +4) */
+  termT(a,e){return e?KB.monoT(a,e):{t:String(a),h:String(a)};},
+  /* Kärtchen = Faktor vor der Klammer, einzelne Glieder (ohne Vorzeichen) und Zeichen ( ) + − ² –
+     die Klammer bauen die Schüler selbst zusammen */
+  make(seed,c,k,brs,extra,einz){
+    const need=[],add=(l,x)=>{if(x&&!l.some(y=>y.t===x.t))l.push(x);};
+    add(need,KB.monoT(c,k));
+    const polys=brs.map(b=>P.trim(b.p)).concat((extra||[]).map(P.trim));
+    polys.forEach(p=>{for(let e=p.length-1;e>=0;e--)if(p[e])add(need,KB.termT(Math.abs(p[e]),e));});
+    if(!need.length)need.push({t:'1',h:'1'});
+    if(einz){ /* Zwischenschritt „Faktoren einzeln“: 3 · x · x − 3 · 2 · x + 3 · 4 */
+      if(Math.abs(c)>1)add(need,KB.termT(Math.abs(c),0));
+      const q=einz.q||[];for(let e=0;e<q.length;e++){const a=Math.abs(q[e]||0);if(a>1)add(need,KB.termT(a,0));}
+      if(k||q.length>1)add(need,{t:'x',h:X});}
+    const cand=[],ac=Math.abs(c);
+    if(k){if(ac!==1)add(cand,KB.monoT(c,0));add(cand,KB.monoT(1,k));add(cand,KB.monoT(c,k+1));}
+    else if(ac!==1){add(cand,KB.monoT(c*2,0));add(cand,KB.monoT(c,1));}
+    else{add(cand,{t:'2',h:'2'});add(cand,KB.monoT(1,1));}
+    polys.forEach(p=>{for(let e=p.length-1;e>=0;e--){const a=Math.abs(p[e]||0);if(!a)continue;
+      if(ac>1)add(cand,KB.termT(a*ac,e));if(e===0&&a>1)add(cand,KB.termT(a*a,0));if(e===1&&a>1)add(cand,KB.termT(a,0));if(e===0&&a>1&&a%2===0)add(cand,KB.termT(a/2,0));}});
+    const R=mulberry32(BT.hash(seed)),fakes=[];
+    const pool=cand.filter(x=>!need.some(y=>y.t===x.t));
+    while(fakes.length<2&&pool.length)fakes.push(pool.splice(Math.floor(R()*pool.length),1)[0]);
+    const all=need.concat(fakes);
+    for(let i=all.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[all[i],all[j]]=[all[j],all[i]];}
+    if(polys.length)all.push({t:'(',h:'('},{t:')',h:')'},{t:'+',h:'+'},{t:'-',h:MINUS},{t:'^2',h:'²',sq:true});
+    if(einz)all.push({t:'·',h:'·'});
+    return all;},
+  /* aus Faktorform S – bei Herausheben + Klammern kommt die Klammer nach dem Herausheben als Zwischenschritt dazu */
+  fromS(seed,s,inter){const xs=s.fs.filter(f=>f[1]===0).reduce((a,f)=>a+f[2],0),bs=s.fs.filter(f=>f[1]!==0);
+    const brs=bs.map(([a,b,m])=>({p:linP(a,b),m}));let extra=[];
+    if(inter&&(s.c!==1||xs)&&bs.reduce((a,f)=>a+f[2],0)>=2)extra=[sPoly(S(1,bs))];
+    const einz=inter&&(s.c!==1||xs)&&bs.length?{q:sPoly(S(1,bs))}:null;
+    return KB.make(seed,s.c,xs,brs,extra,einz);},
+  /* Zahlen-Kärtchen (Bedingungen, gekürzte Zahlen) */
+  nums(seed,need,cand,ops){const L=[],add=x=>{x=String(x);if(!L.some(y=>y.t===x))L.push({t:x,h:x});};
+    need.forEach(add);const n0=L.length;const R=mulberry32(BT.hash(seed)),pool=cand.map(String).filter(x=>!L.some(y=>y.t===x)&&+x>=0);
+    const P2=[...new Set(pool)];let f=0;while(f<2&&P2.length){add(P2.splice(Math.floor(R()*P2.length),1)[0]);f++;}
+    for(let i=L.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[L[i],L[j]]=[L[j],L[i]];}
+    (ops||[]).forEach(o=>L.push(o));return L;},
+  bedTiles(seed,roots,d){const need=roots.map(Math.abs),cand=[];roots.forEach(r=>{cand.push(Math.abs(r)+1,r*r,Math.abs(r)*2);});
+    sPoly(d).forEach(c=>{if(c)cand.push(Math.abs(c));});
+    return KB.nums(seed,need,cand.filter(x=>x>0),[{t:'-',h:MINUS},{t:'; ',h:';'}]);},
+  /* Kärtchen-Leiste; group: [{key,lab,tiles}] */
+  bankH(e,group){
+    group=group.filter(g=>g.tiles&&g.tiles.length);if(!group.length)return '';
+    group.forEach(g=>{KB.cur[g.key]=g.tiles;});
+    let tg=e.v._kbT;if(!group.some(g=>g.key===tg))tg=group[0].key;
+    const G=group.find(g=>g.key===tg);
+    let h='<div class="bank kb"><span class="bl">'+(group.length>1?'Kärtchen kommen in:':'Kärtchen antippen:')+'</span>';
+    if(group.length>1)h+=group.map(g=>' <button type="button" class="mini tg'+(g.key===tg?' on':'')+'" data-tok="KT|'+g.key+'">'+g.lab+'</button>').join('');
+    h+='</div><div class="bank">'+G.tiles.map((x,i)=>'<button type="button" class="tok tile'+(/^[()+\-]$|^\^2$/.test(x.t)?' op':'')+'" data-tok="K|'+G.key+'|'+i+'">'+x.h+'</button>').join(' ')+
+      ' <button type="button" class="mini" data-tok="K|'+G.key+'|del" aria-label="letztes Kärtchen löschen">⌫ zurück</button></div>';
+    return h;},
+  tap(e,id){
+    if(id.startsWith('KT|')){e.v._kbT=id.slice(3);return true;}
+    if(!id.startsWith('K|'))return false;
+    const [,key,i]=id.split('|'),hist=e.v[key+'_kh']=e.v[key+'_kh']||[];let v=e.v[key]||'';
+    if(i==='del'){const last=hist[hist.length-1];if(last&&v.endsWith(last)){v=v.slice(0,-last.length);hist.pop();}else v=v.slice(0,-1);}
+    else{const x=(KB.cur[key]||[])[+i];if(!x)return true;v+=x.t;hist.push(x.t);}
+    e.v[key]=v;e.m[key]=null;e.h[key]='';e.v._kbT=key;return true;}
+};
+
 /* ================= Übung: Bruchterme kürzen – genau wie im Heft (Hauptrechnung | Nebenrechnung) =================
 */
 const pp=()=>rnd(1,6),pm=()=>sg()*rnd(1,6);
@@ -690,6 +844,7 @@ const CFG={
     }
   ],
   onTap:(e,id)=>{
+    if(KB.tap(e,id))return;
     if(e.step===ST.EINS){tileTap(e,'E',id,2);return;}
     if(e.step===ST.ERG){tileTap(e,'R',id,4);return;}
     if(e.step!==ST.KUERZ)return;const T=tokSets(e.t),all=T.top.concat(T.bot),x=all.find(y=>y.id===id);if(!x)return;
@@ -723,8 +878,9 @@ const CFG={
     else hr+=hline('③','');
     let nr='<div class="hhead">Nebenrechnung</div>';
     t.parts.forEach(([k,lab,ps])=>{nr+=nline(lab+': '+polyH(sPoly(ps))+partLines(e,k,ps,s===ST.ZERL),s===ST.ZERL&&!e.v[k+'_ok']?'act':'');});
+    if(s===ST.ZERL)nr+=nline(KB.bankH(e,t.parts.filter(([k])=>!e.v[k+'_ok']).map(([k,lab,ps])=>({key:k,lab,tiles:KB.fromS(k+CFG.key(t),ps,true)}))),'act');
     if(s>ST.ZERL)monoLines(t).forEach(l=>{nr+=nline(l);});
-    if(s===ST.BED)nr+=nline('Nenner '+sH(t.d,true)+' = 0?<br>'+X+' ≠ <input class="pin sm'+(e.m.bed?' '+e.m.bed:'')+'" data-k="bed" data-nums value="'+esc(e.v.bed||'')+'" autocomplete="off" spellcheck="false" aria-label="Bedingungen" placeholder="z. B. 2; -2"><span class="prev" data-prev></span>','act');
+    if(s===ST.BED)nr+=nline('Nenner '+sH(t.d,true)+' = 0?<br>'+X+' ≠ <input class="pin sm'+(e.m.bed?' '+e.m.bed:'')+'" data-k="bed" data-nums value="'+esc(e.v.bed||'')+'" autocomplete="off" spellcheck="false" aria-label="Bedingungen" placeholder="z. B. 2; -2"><span class="prev" data-prev></span>'+KB.bankH(e,[{key:'bed',tiles:KB.bedTiles('bed'+CFG.key(t),t.roots,t.d)}]),'act');
     else if(s>ST.BED)nr+=nline('Bedingungen: '+condH(t));
     h+='<div class="heftgrid"><div class="hr">'+hr+'</div><div class="nr">'+nr+'</div></div>';
     h+='<p class="reihe">Reihenfolge: <b>zerlegen</b> → <b>Bedingungen</b> → kürzen: <b>Zahlen</b> → <b>x</b> → <b>Klammern</b></p>';
@@ -779,7 +935,7 @@ function showSolution(e,s){
 
 /* ================= Anzeige ================= */
 function msgHTML(e,s){const m=e.msg[s];if(!m)return '';
-  return '<p class="msg '+m.kind+'">'+m.text+(m.offer&&e.step===s?' <button type="button" class="mini" data-act="show'+s+'">Lösung zeigen</button>':'')+'</p>';}
+  return '<p class="msg '+m.kind+'"><span>'+m.text+'</span>'+(m.offer&&e.step===s?' <button type="button" class="mini" data-act="show'+s+'">Lösung zeigen</button>':'')+'</p>';}
 function inp(e,key,label,ph,cls){return '<input class="pin'+(cls?' '+cls:'')+(e.m[key]?' '+e.m[key]:'')+'" data-k="'+key+'" value="'+esc(e.v[key]||'')+'" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="'+label+'"'+(ph?' placeholder="'+ph+'"':'')+'><span class="prev" data-prev></span>';}
 function rowmsg(e,key){return '<span class="rowmsg">'+(e.h[key]||'')+'</span>';}
 /* Bruch mit zwei Eingabefeldern */
