@@ -518,6 +518,9 @@ const CFG={
         if(!hasOuter(t)){
           if(r.nterms>1){set(true,'');advance(e,0,'Richtig – hier gibt es nichts herauszuheben.');return;}
           set(false,'');hint(e,0,'Hier gibt es nichts herauszuheben. Tippe auf „Hier kann man nichts herausheben“ – die binomische Formel kommt im nächsten Schritt.');return;}
+        if(!r.hasParen&&r.nterms>1&&!/[·*]/.test(s)){e.m.h0=null;e.h.h0='';hint(e,0,'Das ist noch der Anfangsterm. Heb den gemeinsamen Faktor <b>'+sH(outS(t))+'</b> heraus: '+sH(outS(t))+'( … )');return;}
+        if(!r.hasParen&&r.nterms>1){e.m.h0=null;e.h.h0='';
+          hint(e,0,'Richtig in Faktoren zerlegt – jetzt fehlt noch das Herausheben: Schreib den gemeinsamen Faktor <b>'+sH(outS(t))+'</b> vor die Klammer, in die Klammer kommt, was von jedem Glied übrig bleibt. So: '+sH(outS(t))+'( … )');return;}
         if(!r.factors||!r.hasParen){set(false,'');fail(e,0,'Schreib das Ergebnis als Produkt: gemeinsamer Faktor · (Klammer).');return;}
         let mono=[1],rest=[];r.factors.forEach(f=>{if(P.terms(f.base)===1)mono=P.mul(mono,f.p);else rest.push(f);});
         const out=sPoly(outS(t));
