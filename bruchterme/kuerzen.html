@@ -475,9 +475,21 @@ function prettyIn(str){
 }
 const normIn=s=>String(s||'').replace(/\s+/g,'').replace(/[−–—]/g,'-').replace(/[*×•]/g,'·').toLowerCase();
 /* prüft eine Zeile einer Zerlegung; Ergebnis: 'ok' (fertig), 'inter' (richtige Zwischenzeile), 'same', 'empty' oder {fmt|text} */
-function partStep(e,k,s){
+/* Monom einzeln anschreiben: 12x² = 12 · x · x oder 4 · 3 · x · x – jeder Faktor einzeln */
+function judgeMono(s,val){
+  const r=parsePoly(val);if(r.err)return {fmt:true,text:r.err};
+  if(!P.eq(r.p,sPoly(s)))return {text:'Das ergibt multipliziert '+polyH(r.p)+', nicht '+polyH(sPoly(s))+'.'};
+  const parts=String(val).replace(/\s+/g,'').replace(/\*/g,'·').split('·');
+  if(parts.some(p=>!/^(\d+|x)$/.test(p)))return {text:'Schreib jeden Faktor einzeln mit Malpunkt: '+X+'<sup>2</sup> = '+X+' · '+X+'. Eine Zahl darfst du auch zerlegen, z. B. 12 = 4 · 3.'};
+  return {ok:true};}
+const monoPlain=s=>{const ex=s.fs.filter(f=>f[1]===0).reduce((a,f)=>a+f[2],0);return [...(s.c!==1?[s.c]:[]),...Array(ex).fill('x')].join('·');};
+const isMonoPart=s=>!sNeedsFactor(s)&&s.fs.every(f=>f[1]===0)&&s.fs.reduce((a,f)=>a+f[2],0)>=2;
+/* sinnvolle Zerlegung einer Zahl: gemeinsamer Teiler mit der Gegenseite */
+const numSplit=(c,o)=>{const g=gcd(c,o);return g>1&&g<c?[g,c/g]:null;};
+function partStep(e,k,s,mono){
   if(e.v[k+'_ok'])return 'ok';
   const val=e.v[k]||'';if(!val.trim())return 'empty';
+  if(mono){const rm=judgeMono(s,val);if(rm.ok){e.v[k+'_ok']=true;return 'ok';}return rm;}
   const res=judgeFactor(s,val);
   if(res.ok){e.v[k+'_ok']=true;return 'ok';}
   if(res.fmt)return res;
@@ -492,7 +504,7 @@ function partStep(e,k,s){
 }
 /* alle Teile einer Nebenrechnung prüfen; parts = [[key, label, S]] */
 function partsCheck(e,step,parts,okText){
-  const st=parts.map(([k,lab,s])=>({k,r:partStep(e,k,s)}));
+  const st=parts.map(([k,lab,s,mono])=>({k,r:partStep(e,k,s,mono)}));
   st.forEach(({k,r})=>{e.m[k]=r==='ok'?'ok':(r&&r.text)?'bad':null;e.h[k]=(r&&r.text)?r.text:'';});
   if(st.every(x=>x.r==='ok')){advance(e,step,okText);return;}
   const bad=st.filter(x=>x.r&&typeof x.r==='object'&&!x.r.fmt);
@@ -506,7 +518,7 @@ function partsCheck(e,step,parts,okText){
 function partLines(e,k,s,active){
   let h=(e.v[k+'_L']||[]).map(l=>'<div class="nsub">= '+prettyIn(l)+'</div>').join('');
   if(active&&!e.v[k+'_ok'])h+='<div class="nsub">= '+inp(e,k,'nächste Zeile','')+rowmsg(e,k)+'</div>';
-  else h+='<div class="nsub">= <b>'+sH(s,true)+'</b></div>';
+  else h+='<div class="nsub">= <b>'+(e.v[k+'_ok']&&(e.v[k]||'').trim()?prettyIn(e.v[k]):sH(s,true))+'</b></div>';
   return h;
 }
 
@@ -630,6 +642,13 @@ const KB={
     if(inter&&(s.c!==1||xs)&&bs.reduce((a,f)=>a+f[2],0)>=2)extra=[sPoly(S(1,bs))];
     const einz=inter&&(s.c!==1||xs)&&bs.length?{q:sPoly(S(1,bs))}:null;
     return KB.make(seed,s.c,xs,brs,extra,einz);},
+  /* Kärtchen für ein Monom: Zahl (auch zerlegt), x, · – dazu falsche */
+  monoTiles(seed,c,ex,split){const L=[],add=x=>{if(!L.some(y=>y.t===x.t))L.push(x);};
+    if(c!==1)add({t:String(c),h:String(c)});(split||[]).forEach(n=>add({t:String(n),h:String(n)}));add({t:'x',h:X});
+    const R=mulberry32(BT.hash(seed)),cand=[{t:'x^'+ex,h:X+'<sup>'+ex+'</sup>'},{t:String(c+1),h:String(c+1)},{t:String(2*c),h:String(2*c)}].filter(x=>!L.some(y=>y.t===x.t));
+    let f=0;while(f<2&&cand.length){L.push(cand.splice(Math.floor(R()*cand.length),1)[0]);f++;}
+    for(let i=L.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[L[i],L[j]]=[L[j],L[i]];}
+    return L.concat([{t:'·',h:'·'}]);},
   /* Zahlen-Kärtchen (Bedingungen, gekürzte Zahlen) */
   nums(seed,need,cand,ops){const L=[],add=x=>{x=String(x);if(!L.some(y=>y.t===x))L.push({t:x,h:x});};
     need.forEach(add);const n0=L.length;const R=mulberry32(BT.hash(seed)),pool=cand.map(String).filter(x=>!L.some(y=>y.t===x)&&+x>=0);
@@ -684,7 +703,8 @@ const GEN_B={
   ]
 };
 function buildB(r){const c=sCancel(r.n,r.d);return {n:r.n,d:r.d,rn:c.n,rd:c.d,common:c.common,roots:sRoots(r.d),N:r.n,D:r.d,
-  parts:[['zn','Zähler',r.n],['zd','Nenner',r.d]].filter(x=>sNeedsFactor(x[2]))};}
+  parts:[['zn','Zähler',r.n],['zd','Nenner',r.d]].filter(x=>sNeedsFactor(x[2])||isMonoPart(x[2])).map(x=>isMonoPart(x[2])?[...x,true]:x)};}
+const partOpp=(t,k)=>Math.abs(k==='zn'?t.d.c:t.n.c);
 function toks(s,pre,list){
   if(s.c!==1)list.push({id:pre+list.length,kind:'num',v:s.c,label:String(s.c)});
   s.fs.forEach(([a,b,m])=>{for(let k=0;k<m;k++){
@@ -693,12 +713,22 @@ function toks(s,pre,list){
   return list;
 }
 function tokSets(t){const top=[],bot=[];toks(t.n,'t',top);toks(t.d,'b',bot);return {top,bot};}
+/* Faktoren in Zeile ② so, wie die Schüler sie gelegt haben (Zahlen dürfen zerlegt sein, z. B. 12 = 4 · 3) */
+const isNumKey=k=>/^n\d+$/.test(k);
+function tokSetsE(e){const t=e.t;if(!(e.step>ST.EINS)||!e.v.place)return tokSets(t);
+  const TL=tiles(t,'E'),pl=e.v.place,ord=k=>isNumKey(k.key)?0:k.key==='x'?1:2;
+  const mk=(k,side)=>{const id=side+':'+k.id;
+    if(isNumKey(k.key))return {id,kind:'num',v:+k.key.slice(1),label:k.key.slice(1)};
+    if(k.key==='x')return {id,kind:'x',key:'x',label:'x'};
+    return {id,kind:'br',key:k.key,h:k.h,label:k.h.replace(/<[^>]+>/g,'')};};
+  const side=s=>TL.filter(k=>pl[k.id]===s).sort((a,b)=>ord(a)-ord(b)).map(k=>mk(k,s));
+  return {top:side('t'),bot:side('b')};}
+function numPairE(T,cr){cr=cr||{};for(const a of T.top)if(a.kind==='num'&&cr[a.id]===undefined)for(const b of T.bot)if(b.kind==='num'&&cr[b.id]===undefined&&gcd(a.v,b.v)>1)return [a,b];return null;}
 const prodNums=l=>l.filter(x=>x.kind==='num').reduce((a,x)=>a*x.v,1);
 const hasNums=t=>{const T=tokSets(t);return T.top.some(x=>x.kind==='num')&&T.bot.some(x=>x.kind==='num');};
 /* noch offene gleiche Faktoren (oben und unten, nicht durchgestrichen) */
-function openPairs(e){const T=tokSets(e.t),cr=e.v.cross||{},cnt={};
-  const nt=T.top.find(x=>x.kind==='num'&&cr[x.id]===undefined),nb=T.bot.find(x=>x.kind==='num'&&cr[x.id]===undefined);
-  const pre=(nt&&nb&&gcd(nt.v,nb.v)>1)?['n']:[];
+function openPairs(e){const T=tokSetsE(e),cr=e.v.cross||{},cnt={};
+  const pre=numPairE(T,cr)?['n']:[];
   T.top.forEach(x=>{if(x.kind!=='num'&&cr[x.id]===undefined)cnt[x.key]=(cnt[x.key]||0)+1;});
   const out=[];T.bot.forEach(x=>{if(x.kind!=='num'&&cr[x.id]===undefined&&cnt[x.key]>0){cnt[x.key]--;out.push(x.key);}});return pre.concat(out);}
 const hasPairs=t=>openPairs({t,v:{}}).length>0;
@@ -740,6 +770,9 @@ function tiles(t,which){
   const prop='_tiles'+which;if(t[prop])return t[prop];
   const N=needSets(t,which),need=N.top.concat(N.bot),keys=new Set(need.map(tkey));
   const L=need.map(x=>({key:tkey(x),h:tlab(x)}));
+  if(which==='E'){const pT=prodNums(N.top),pB=prodNums(N.bot);
+    N.top.concat(N.bot).forEach(x=>{if(x.kind!=='num')return;const sp=numSplit(x.v,N.top.includes(x)?pB:pT);if(sp)sp.forEach(v=>L.push({key:'n'+v,h:String(v),alt:true}));});}
+  const allNums=need.filter(x=>x.kind==='num').map(x=>x.v);
   const R=mulberry32(hashStr(which+polyPlain(sPoly(t.n))+'/'+polyPlain(sPoly(t.d))));
   const cand=[];
   if(which==='R'){ /* weggekürzte Faktoren und ungekürzte Zahlen verwirren am besten */
@@ -748,6 +781,7 @@ function tiles(t,which){
   need.filter(x=>x.kind==='num').forEach(x=>{[x.v+1,x.v*2].forEach(v=>{if(!keys.has('n'+v))cand.push({key:'n'+v,h:String(v)});});});
   if(!keys.has('x'))cand.push({key:'x',h:X});
   ['n2','n3'].forEach(k=>{if(!keys.has(k))cand.push({key:k,h:k.slice(1)});});
+  for(let i=cand.length-1;i>=0;i--){const k=cand[i].key;if(which==='E'&&isNumKey(k)&&allNums.some(v=>v%(+k.slice(1))===0))cand.splice(i,1);}
   const seen=new Set(),fakes=[];
   while(fakes.length<2&&cand.length){const c=cand.splice(Math.floor(R()*cand.length),1)[0];if(!seen.has(c.key)){seen.add(c.key);fakes.push(Object.assign({},c,{fake:true}));}}
   const all=L.concat(fakes);
@@ -760,12 +794,15 @@ const PL=w=>w==='E'?'place':'place2',TG=w=>w==='E'?'tgt':'tgt2';
 function tileCheck(e,which,step,okText){
   const t=e.t,TL=tiles(t,which),pl=e.v[PL(which)]||{},N=needSets(t,which);
   const got=side=>TL.filter(k=>pl[k.id]===side),ms=l=>l.map(k=>k.key).sort().join('|');
-  if(!Object.keys(pl).length){hint(e,step,'Tippe die Kärtchen an und lege sie in den Zähler bzw. Nenner.');return;}
+  if(!Object.keys(pl).length){hint(e,step,'Leg die Kärtchen.');return;}
   const wrong=TL.find(k=>k.fake&&pl[k.id]);
-  if(wrong&&which==='R'&&wrong.key[0]==='n'&&tokSets(t).top.concat(tokSets(t).bot).some(x=>x.kind==='num'&&'n'+x.v===wrong.key)){fail(e,step,'Die <b>'+wrong.h+'</b> ist durchgestrichen. Durch welche Zahl hast du gekürzt? Nimm das Ergebnis dieser Division.');return;}
+  if(wrong&&which==='R'&&wrong.key[0]==='n'&&tokSets(t).top.concat(tokSets(t).bot).some(x=>x.kind==='num'&&'n'+x.v===wrong.key)){fail(e,step,'Die <b>'+wrong.h+'</b> ist durchgestrichen.');return;}
   if(wrong){fail(e,step,'Das Kärtchen <b>'+wrong.h+'</b> gehört nicht dazu – '+(which==='E'?'schau genau in die Nebenrechnung.':'ist es vielleicht weggekürzt?'));return;}
-  const okT=ms(got('t'))===ms(N.top.map(x=>({key:tkey(x)}))),okB=ms(got('b'))===ms(N.bot.map(x=>({key:tkey(x)})));
+  const msF=l=>l.filter(k=>!isNumKey(k.key)).map(k=>k.key).sort().join('|'),pr=l=>l.filter(k=>isNumKey(k.key)).reduce((a,k)=>a*+k.key.slice(1),1);
+  const nT=N.top.map(x=>({key:tkey(x)})),nB=N.bot.map(x=>({key:tkey(x)}));
+  const okT=msF(got('t'))===msF(nT)&&pr(got('t'))===pr(nT),okB=msF(got('b'))===msF(nB)&&pr(got('b'))===pr(nB);
   if(okT&&okB){advance(e,step,okText);return;}
+  {const sd=!okT?'t':'b',nn=sd==='t'?nT:nB;if(msF(got(sd))===msF(nn)){fail(e,step,'Im '+(sd==='t'?'Zähler':'Nenner')+' stimmen die Zahlen nicht: Multipliziert müssen sie '+pr(nn)+' ergeben.');return;}}
   const which2=!okT?'Zähler':'Nenner',side=!okT?'t':'b',g=got(side).length,n=(side==='t'?N.top:N.bot).length;
   fail(e,step,g<n?'Im '+which2+' fehlt noch ein Faktor.'+(which==='E'?' Denk daran: '+X+'<sup>2</sup> = '+X+' · '+X+'.':' Was ist dort nicht durchgestrichen?'):g>n?'Im '+which2+' ist ein Kärtchen zu viel.':'Im '+which2+' liegt ein falsches Kärtchen.');
 }
@@ -791,15 +828,15 @@ function tileTap(e,which,id,step){
 }
 const condH=t=>X+' ≠ '+t.roots.map(numH).join('; ');
 const HELP={
-  0:'<b>Nebenrechnung (rechts):</b> Zerlege Zähler und Nenner – zuerst herausheben%BINOM%. Zwischenschritte sind erlaubt: Jede richtige Zeile bleibt stehen, darunter rechnest du weiter. Links steht nur der Bruchterm.',
-  1:'<b>Bedingungen (Nebenrechnung):</b> Für welche Zahlen wird der <b>zerlegte Nenner</b> 0? Jeder Faktor kann 0 werden. Mehrere Zahlen trennst du mit Strichpunkt ;',
-  2:'<b>Einsetzen (Hauptrechnung, Zeile ②):</b> Lege die Faktoren aus der Nebenrechnung als Kärtchen in den Bruch: Wähle „Zähler“ oder „Nenner“ und tippe die Kärtchen an. Jeder Faktor einzeln – '+X+'<sup>2</sup> = '+X+' · '+X+'. Achtung: Zwei Kärtchen gehören nicht dazu! Ein falsch gelegtes Kärtchen tippst du an, dann geht es zurück.',
-  3:'<b>Kürzen (Zeile ②):</b> Was kannst du kürzen? Tippe einen Teil <b>oben</b> und den passenden Teil <b>unten</b> an – beide werden durchgestrichen. Reihenfolge: zuerst die <b>Zahlen</b> (wenn beide durch dieselbe Zahl teilbar sind), dann alle <b>x</b>, dann die <b>Klammern</b>. Ist nichts mehr zu kürzen, tippe auf „Fertig gekürzt“.',
-  4:'<b>Ergebnis (Zeile ③):</b> Lege als Kärtchen hin, was übrig bleibt: Statt der durchgestrichenen Zahlen nimmst du die <b>gekürzten Zahlen</b> (z. B. 6 und 9, beide durch 3 → 2 und 3), dazu alle Faktoren, die <b>nicht</b> durchgestrichen sind. Bleibt oben oder unten nichts übrig, lass das Feld leer (dort steht dann 1). Achtung: Zwei Kärtchen gehören nicht dazu!'
+  0:'<b>Nebenrechnung:</b> Zähler und Nenner zerlegen. Jeden Faktor einzeln: 12'+X+'<sup>2</sup> = 12 · '+X+' · '+X+'.',
+  1:'<b>Bedingungen:</b> Wann wird der Nenner 0? Zahlen mit ; trennen.',
+  2:'<b>Zeile ②:</b> Faktoren als Kärtchen einsetzen. Zahlen darfst du zerlegen (12 = 4 · 3).',
+  3:'<b>Kürzen:</b> Gleiches oben und unten antippen. Zuerst Zahlen, dann '+X+', dann Klammern.',
+  4:'<b>Zeile ③:</b> Lege hin, was übrig bleibt. Bleibt nichts, Feld leer lassen.'
 };
 const BTN={0:'Prüfen',1:'Prüfen',2:'Prüfen',3:'Fertig gekürzt',4:'Prüfen'};
 const CFG={
-  N_EX:6,STORE:'bruchkuerzenheft2:',ABG_SALT:'bruchkuerzenheft-4kl',ABG_UEBUNG:'4. Klasse · Bruchterme kürzen',
+  N_EX:6,STORE:'bruchkuerzenheft3:',ABG_SALT:'bruchkuerzenheft-4kl',ABG_UEBUNG:'4. Klasse · Bruchterme kürzen',
   GEN:GEN_B,
   build:buildB,
   ok:t=>{const all=[...sPoly(t.n),...sPoly(t.d)].map(Math.abs);if(Math.max(...all)>150)return false;
@@ -812,7 +849,7 @@ const CFG={
   STEPS:[
     { short:'Zerlegen', applies:t=>t.parts.length>0,
       check:e=>partsCheck(e,0,e.t.parts,'Richtig zerlegt!'),
-      show:e=>{e.t.parts.forEach(([k,lab,s])=>{e.v[k]=sPlain(s);e.m[k]='ok';e.h[k]='';});}
+      show:e=>{e.t.parts.forEach(([k,lab,s,mono])=>{e.v[k]=mono?monoPlain(s):sPlain(s);e.m[k]='ok';e.h[k]='';});}
     },
     { short:'Bedingungen',
       check:e=>{const t=e.t,r=parseNums(e.v.bed||'');
@@ -828,13 +865,13 @@ const CFG={
       show:e=>{e.v.bed=e.t.roots.join('; ');e.m.bed='ok';}
     },
     { short:'Einsetzen',
-      check:e=>tileCheck(e,'E',2,'Richtig eingesetzt! Jetzt wird gekürzt.'),
+      check:e=>tileCheck(e,'E',2,'Richtig!'),
       show:e=>tileShow(e,'E')
     },
     { short:'x und Klammern kürzen', applies:t=>hasPairs(t),
-      check:e=>{if(openPairs(e).length){fail(e,3,'Oben und unten steht noch etwas Gleiches – kürze weiter.');return;}advance(e,3,'Alles gekürzt! Jetzt schreibst du in Zeile ③, was übrig bleibt.');},
-      show:e=>{const T=tokSets(e.t),cr=e.v.cross=e.v.cross||{};let n=Object.keys(cr).length/2;
-        if(openPairs(e).includes('n')){const a=T.top.find(x=>x.kind==='num'),b=T.bot.find(x=>x.kind==='num');cr[a.id]=cr[b.id]=n++;}
+      check:e=>{if(openPairs(e).length){fail(e,3,'Da kannst du noch kürzen.');return;}advance(e,3,'Alles gekürzt!');},
+      show:e=>{const T=tokSetsE(e),cr=e.v.cross=e.v.cross||{};let n=Object.keys(cr).length/2;
+        for(let pr=numPairE(T,cr);pr;pr=numPairE(T,cr)){cr[pr[0].id]=cr[pr[1].id]=n++;}
         ['x','br'].forEach(kind=>T.top.filter(x=>x.kind===kind&&cr[x.id]===undefined).forEach(x=>{
           const m=T.bot.find(y=>y.key===x.key&&cr[y.id]===undefined);if(m){cr[x.id]=cr[m.id]=n++;}}));e.v.sel='';}
     },
@@ -847,24 +884,24 @@ const CFG={
     if(KB.tap(e,id))return;
     if(e.step===ST.EINS){tileTap(e,'E',id,2);return;}
     if(e.step===ST.ERG){tileTap(e,'R',id,4);return;}
-    if(e.step!==ST.KUERZ)return;const T=tokSets(e.t),all=T.top.concat(T.bot),x=all.find(y=>y.id===id);if(!x)return;
+    if(e.step!==ST.KUERZ)return;const T=tokSetsE(e),all=T.top.concat(T.bot),x=all.find(y=>y.id===id);if(!x)return;
     const cr=e.v.cross=e.v.cross||{};if(cr[id]!==undefined)return;
     const op=openPairs(e);
-    if(x.kind!=='num'&&op.includes('n')){e.v.sel='';hint(e,3,'Halte die Reihenfolge ein: Zuerst die <b>Zahlen</b> kürzen, dann die <b>x</b>, dann die Klammern.');return;}
-    if(x.kind==='br'&&op.includes('x')){e.v.sel='';hint(e,3,'Halte die Reihenfolge ein: Zuerst alle <b>x</b> kürzen, dann die Klammern.');return;}
+    if(x.kind!=='num'&&op.includes('n')){e.v.sel='';hint(e,3,'Zuerst die Zahlen, dann '+X+', dann Klammern.');return;}
+    if(x.kind==='br'&&op.includes('x')){e.v.sel='';hint(e,3,'Zuerst '+X+', dann Klammern.');return;}
     const sel=e.v.sel?all.find(y=>y.id===e.v.sel):null;
     if(!sel||sel.id[0]===id[0]){e.v.sel=id;e.msg[3]=null;return;}
     e.v.sel='';
-    const okMsg=()=>{e.msg[3]={kind:'ok',text:'Gekürzt! '+(openPairs(e).length?'Such weiter.':'Nichts Gleiches mehr übrig? Dann tippe auf „Fertig gekürzt“.')};};
+    const okMsg=()=>{e.msg[3]={kind:'ok',text:'Gekürzt! '+(openPairs(e).length?'Such weiter.':'Fertig? Tippe auf „Fertig gekürzt“.')};};
     if(sel.kind==='num'&&x.kind==='num'){const g=gcd(sel.v,x.v);
-      if(g>1){const n=Object.keys(cr).length/2;cr[sel.id]=cr[id]=n;okMsg();e.msg[3].text='Gekürzt! '+sel.v+' und '+x.v+' kannst du durch '+g+' teilen – was übrig bleibt, schreibst du in Zeile ③. '+(openPairs(e).length?'Such weiter.':'Nichts mehr zu kürzen? Dann tippe auf „Fertig gekürzt“.');return;}
-      fail(e,3,sel.v+' und '+x.v+' haben keinen gemeinsamen Teiler – diese Zahlen kannst du nicht kürzen.');return;}
-    if(sel.kind==='num'||x.kind==='num'){fail(e,3,'Eine Zahl kannst du nur mit einer Zahl kürzen.');return;}
+      if(g>1){const n=Object.keys(cr).length/2;cr[sel.id]=cr[id]=n;okMsg();return;}
+      fail(e,3,sel.v+' und '+x.v+' kannst du nicht kürzen.');return;}
+    if(sel.kind==='num'||x.kind==='num'){fail(e,3,'Zahl nur mit Zahl kürzen.');return;}
     if(sel.key===x.key){const n=Object.keys(cr).length/2;cr[sel.id]=cr[id]=n;okMsg();return;}
-    fail(e,3,(sel.kind==='x'?'x':sel.label)+' und '+(x.kind==='x'?'x':x.label)+' sind verschieden. Kürzen darfst du nur <b>gleiche</b> Faktoren.');
+    fail(e,3,(sel.kind==='x'?'x':sel.label)+' und '+(x.kind==='x'?'x':x.label)+' sind verschieden.');
   },
   page:e=>{
-    const t=e.t,s=e.step,T=tokSets(t);let h='';
+    const t=e.t,s=e.step,T=tokSetsE(e);let h='';
     if(s<DONE){const help=HELP[s].replace('%BINOM%',level==='ahs'?', dann schauen, ob eine binomische Formel passt':'');
       h+='<div class="auftrag"><p>'+help+'</p><div class="actions"><button type="button" data-act="check'+s+'">'+BTN[s]+'</button></div>'+msgHTML(e,s)+'</div>';}
     else h+='<div class="donebox2">✓ Fertig! Schreib die Rechnung <b>genau so</b> ins Heft: links die Hauptrechnung, rechts die Nebenrechnung.</div>';
@@ -878,8 +915,8 @@ const CFG={
     else hr+=hline('③','');
     let nr='<div class="hhead">Nebenrechnung</div>';
     t.parts.forEach(([k,lab,ps])=>{nr+=nline(lab+': '+polyH(sPoly(ps))+partLines(e,k,ps,s===ST.ZERL),s===ST.ZERL&&!e.v[k+'_ok']?'act':'');});
-    if(s===ST.ZERL)nr+=nline(KB.bankH(e,t.parts.filter(([k])=>!e.v[k+'_ok']).map(([k,lab,ps])=>({key:k,lab,tiles:KB.fromS(k+CFG.key(t),ps,true)}))),'act');
-    if(s>ST.ZERL)monoLines(t).forEach(l=>{nr+=nline(l);});
+    if(s===ST.ZERL)nr+=nline(KB.bankH(e,t.parts.filter(([k])=>!e.v[k+'_ok']).map(([k,lab,ps,mono])=>({key:k,lab,tiles:mono?KB.monoTiles(k+CFG.key(t),ps.c,ps.fs.reduce((a,f)=>a+f[2],0),numSplit(ps.c,partOpp(t,k))):KB.fromS(k+CFG.key(t),ps,true)}))),'act');
+    if(s>ST.ZERL){}
     if(s===ST.BED)nr+=nline('Nenner '+sH(t.d,true)+' = 0?<br>'+X+' ≠ <input class="pin sm'+(e.m.bed?' '+e.m.bed:'')+'" data-k="bed" data-nums value="'+esc(e.v.bed||'')+'" autocomplete="off" spellcheck="false" aria-label="Bedingungen" placeholder="z. B. 2; -2"><span class="prev" data-prev></span>'+KB.bankH(e,[{key:'bed',tiles:KB.bedTiles('bed'+CFG.key(t),t.roots,t.d)}]),'act');
     else if(s>ST.BED)nr+=nline('Bedingungen: '+condH(t));
     h+='<div class="heftgrid"><div class="hr">'+hr+'</div><div class="nr">'+nr+'</div></div>';
@@ -897,7 +934,7 @@ function genRound(lvl,seed,round){
   try{
     const seen=new Set(),out=[];
     /* Aufgabenarten in jeder Runde neu durchmischen */
-    shuffle(CFG.GEN[lvl]).forEach(g=>{let t=null;
+    shuffle(CFG.GEN[lvl]).slice(0,CFG.N_EX).forEach(g=>{let t=null;
       for(let k=0;k<300;k++){const c=CFG.build(g());if(CFG.ok(c)&&!seen.has(CFG.key(c))){t=c;break;}}
       if(!t)t=CFG.build(g());seen.add(CFG.key(t));out.push(t);});
     return out;
@@ -982,7 +1019,7 @@ function updatePrev(i){
   const pv=i.nextElementSibling;
   if(i.dataset.nums!==undefined||i.closest('.noprev')){pv.innerHTML='';return;}
   const r=parsePoly(i.value);
-  pv.innerHTML=(!i.value.trim()||r.err)?'':'→ <b>'+polyH(r.p)+'</b>';
+  pv.innerHTML=(!i.value.trim()||r.err)?'':'→ '+prettyIn(i.value);
 }
 
 /* ================= Auswertung ================= */
