@@ -1577,19 +1577,19 @@ function dayTag(){if(isFree())return 'Freiwillige Übung (zählt nicht)';const k
 /* eine Aufgabe für den Tag – gleiche Zahlen beim Neuladen (Startzahl aus Name, Tag und Figur) */
 
 /* nur Flächeninhalt A oder Umfang u fragen – keine Zusatzrechnungen (Kosten, Material …), aber in eine Alltagssituation verpackt */
-const AUCTX={
- raute:[{u:'cm',i:'Mia baut einen Drachen in Rautenform.',A:'Wie viel Stoff braucht sie für die Bespannung?',U:'Rundherum klebt sie ein Band auf den Rand. Wie lang muss das Band sein?'},
-  {u:'cm',i:'Ein Kirchenfenster hat die Form einer Raute.',A:'Wie viel Glas braucht man für das Fenster?',U:'Das Fenster bekommt rundherum eine Bleieinfassung. Wie lang ist sie?'},
-  {u:'cm',i:'Ein Verkehrsschild hat die Form einer Raute.',A:'Wie viel Folie braucht man, um das Schild ganz zu bekleben?',U:'Rundherum bekommt das Schild einen Metallrand. Wie lang ist der Rand?'}],
- deltoid:[{u:'cm',i:'Lukas baut einen Drachen in Deltoid-Form.',A:'Wie viel Stoff braucht er für die Bespannung?',U:'Rundherum spannt er eine Schnur von Spitze zu Spitze. Wie lang ist die Schnur?'},
-  {u:'cm',i:'Ein Wandspiegel hat die Form eines Deltoids.',A:'Wie viel Spiegelglas braucht man?',U:'Rundherum bekommt der Spiegel einen Rahmen. Wie lang ist der Rahmen?'},
-  {u:'cm',i:'Lena bastelt für das Fenster einen Stern aus Deltoiden. Ein Deltoid ist aus Transparentpapier.',A:'Wie viel Transparentpapier braucht sie für ein Deltoid?',U:'Rundherum klebt sie einen goldenen Rand. Wie lang ist er?'}],
- trapez:[{u:'m',i:'Ein Schrebergarten hat die Form eines gleichschenkeligen Trapezes.',A:'Wie groß ist der Garten?',U:'Rundherum wird ein Zaun aufgestellt. Wie lang wird der Zaun?'},
-  {u:'cm',i:'Eine Tischplatte hat die Form eines gleichschenkeligen Trapezes.',A:'Wie viel Fläche muss lackiert werden (nur die Oberseite)?',U:'Rundherum wird ein Kantenband aufgeklebt. Wie lang ist es?'},
-  {u:'m',i:'Die Giebelwand eines Hauses hat die Form eines gleichschenkeligen Trapezes.',A:'Wie groß ist die Fläche, die gestrichen werden muss?',U:'Rundherum wird eine Zierleiste montiert. Wie lang ist sie?'}],
- parallelogramm:[{u:'m',i:'Ein Grundstück hat die Form eines Parallelogramms.',A:'Wie groß ist das Grundstück?',U:'Das Grundstück wird rundherum eingezäunt. Wie lang wird der Zaun?'},
-  {u:'m',i:'Ein Spielplatz hat die Form eines Parallelogramms.',A:'Wie viel Fläche muss mit Fallschutzmatten ausgelegt werden?',U:'Rundherum kommt eine niedrige Hecke. Wie lang ist sie?'},
-  {u:'cm',i:'Ein Teppich hat die Form eines Parallelogramms.',A:'Wie viel Bodenfläche bedeckt der Teppich?',U:'Rundherum wird eine Borte angenäht. Wie lang ist die Borte?'}]};
+const AUCTX={   /* §=Einheit (cm/m); nA/nU: Wort für die linke Seite der Formel (wie „Zaun = …“) */
+ raute:[{u:'cm',i:'Mia baut einen Drachen in Rautenform.',nA:'Stoff',A:'Wie viel §² Stoff braucht sie für die Bespannung?',nU:'Band',U:'Rundherum klebt sie ein Band auf den Rand. Wie viele § Band braucht sie?'},
+  {u:'cm',i:'Ein Kirchenfenster hat die Form einer Raute.',nA:'Glas',A:'Wie viel §² Glas braucht man für das Fenster?',nU:'Einfassung',U:'Das Fenster bekommt rundherum eine Bleieinfassung. Wie viele § Einfassung braucht man?'},
+  {u:'cm',i:'Ein Verkehrsschild hat die Form einer Raute.',nA:'Folie',A:'Wie viel §² Folie braucht man, um das Schild ganz zu bekleben?',nU:'Rand',U:'Rundherum bekommt das Schild einen Metallrand. Wie viele § ist der Rand lang?'}],
+ deltoid:[{u:'cm',i:'Lukas baut einen Drachen in Deltoid-Form.',nA:'Stoff',A:'Wie viel §² Stoff braucht er für die Bespannung?',nU:'Schnur',U:'Rundherum spannt er eine Schnur von Spitze zu Spitze. Wie viele § Schnur braucht er?'},
+  {u:'cm',i:'Ein Wandspiegel hat die Form eines Deltoids.',nA:'Glas',A:'Wie viel §² Spiegelglas braucht man?',nU:'Rahmen',U:'Rundherum bekommt der Spiegel einen Rahmen. Wie viele § ist der Rahmen lang?'},
+  {u:'cm',i:'Lena bastelt für das Fenster einen Stern aus Deltoiden aus Transparentpapier.',nA:'Papier',A:'Wie viel §² Transparentpapier braucht sie für ein Deltoid?',nU:'Goldrand',U:'Rundherum klebt sie einen goldenen Rand. Wie viele § Goldrand braucht sie für ein Deltoid?'}],
+ trapez:[{u:'m',i:'Ein Schrebergarten hat die Form eines gleichschenkeligen Trapezes.',nA:'Garten',A:'Wie viele §² ist der Garten groß?',nU:'Zaun',U:'Rundherum wird ein Zaun aufgestellt. Wie viele § Zaun braucht man?'},
+  {u:'cm',i:'Eine Tischplatte hat die Form eines gleichschenkeligen Trapezes.',nA:'Lackfläche',A:'Nur die Oberseite wird lackiert. Wie viele §² sind das?',nU:'Kantenband',U:'Rundherum wird ein Kantenband aufgeklebt. Wie viele § Kantenband braucht man?'},
+  {u:'m',i:'Die Giebelwand eines Hauses hat die Form eines gleichschenkeligen Trapezes.',nA:'Wandfläche',A:'Die Wand wird gestrichen. Wie viele §² sind zu streichen?',nU:'Zierleiste',U:'Rundherum wird eine Zierleiste montiert. Wie viele § Zierleiste braucht man?'}],
+ parallelogramm:[{u:'m',i:'Ein Grundstück hat die Form eines Parallelogramms.',nA:'Grundstück',A:'Wie viele §² ist das Grundstück groß?',nU:'Zaun',U:'Das Grundstück wird rundherum eingezäunt. Wie viele § Zaun braucht man?'},
+  {u:'m',i:'Ein Spielplatz hat die Form eines Parallelogramms.',nA:'Matten',A:'Der ganze Spielplatz wird mit Fallschutzmatten ausgelegt. Wie viele §² Matten braucht man?',nU:'Hecke',U:'Rundherum kommt eine niedrige Hecke. Wie viele § ist die Hecke lang?'},
+  {u:'cm',i:'Ein Teppich hat die Form eines Parallelogramms.',nA:'Teppich',A:'Wie viele §² Boden bedeckt der Teppich?',nU:'Borte',U:'Rundherum wird eine Borte angenäht. Wie viele § Borte braucht man?'}]};
 function auify(t,pref,ci){const tg=t.post?t.post[0]:t.unk,FXk=FX[t.figKey],CL=AUCTX[t.figKey];if(!FXk||!CL)return false;
   let E=FXk.E.filter(F=>F.v.includes(tg)&&!(t.umf&&F.n==='u'));
   E=E.map(F=>Object.assign({},F,{miss:F.v.filter(n=>n!==tg&&!t.given.includes(n))})).filter(F=>F.miss.length<=1&&F.miss.every(n=>t.vals[n]!=null));
@@ -1597,8 +1597,8 @@ function auify(t,pref,ci){const tg=t.post?t.post[0]:t.unk,FXk=FX[t.figKey],CL=AU
   F.miss.forEach(n=>{t.vals[n]=Math.round(t.vals[n]*10)/10;});t.given=t.given.concat(F.miss);
   const C=CL[(ci||0)%CL.length];t.u=C.u;
   const exG=t.umf?['u'].concat(((UMF&&UMF.giv)||[]).filter(n=>!t.given.includes(n))):[];
-  t.q=('<b>'+t.figName+':</b> '+C.i+' Gegeben: '+exG.concat(t.given).map(n=>nmW(n)+' = '+fmt(t.vals[n])+' '+t.u).join(', ')+'. '+(F.n==='A'?C.A+' Berechne den Flächeninhalt <b>A</b>.':C.U+' Berechne den Umfang <b>u</b>.')).replace(/\s{2,}/g,' ');
-  t.denk={s:F.n+' = '+F.s,v:F.v.slice()};t.purpose=null;t.sach=null;t.auU=t.u+(F.n==='A'?'²':'');t.auN=F.n;return true;}
+  t.q=('<b>'+t.figName+':</b> '+C.i+' Gegeben: '+exG.concat(t.given).map(n=>nmW(n)+' = '+fmt(t.vals[n])+' '+t.u).join(', ')+'. '+(F.n==='A'?C.A:C.U).replace(/§/g,t.u)).replace(/\s{2,}/g,' ');
+  t.denk={s:(F.n==='A'?C.nA:C.nU)+' = '+F.s,v:F.v.slice()};t.purpose=null;t.sach=null;t.auU=t.u+(F.n==='A'?'²':'');t.auN=F.n;return true;}
 function dayRound(){const k=DS.hist.length,st=Math.min(DS.stage,DSTAGES.length-1),fk=DSTAGES[st];
   const seed=(hashStr(NAME.name)*13+k*7919+st*131+(isFree()?99991+DS.freeN*17:0)+(LEVEL==='ahs'?5:0))%2147483647;
   const R0=RNG,M0=Math.random,g=mulberry(seed);RNG=g;Math.random=g;let t=null;
