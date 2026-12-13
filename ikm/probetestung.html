@@ -283,7 +283,7 @@ body.padon .wrap{padding-bottom:20rem}
       <p id="sumWho" class="who"></p>
       <p id="sumMsg" class="summsg"></p>
       <div class="tablewrap"><table>
-        <thead><tr><th>Übung</th><th class="c">beim 1. Versuch</th><th class="c">mit Fehlern</th><th class="c">Lösung angesehen</th><th class="c">offen</th></tr></thead>
+        <thead><tr><th>Übung</th><th class="c">beim 1. Versuch</th><th class="c">mit Fehlern</th><th class="c">Lösung angesehen</th><th class="c">wiederholt</th><th class="c">offen</th></tr></thead>
         <tbody id="sumBody"></tbody>
         <tfoot id="sumFoot"></tfoot>
       </table></div>
@@ -627,7 +627,7 @@ const curG=()=>G[level];
 /* ================= Anzeige ================= */
 function taskInner(k,i){
   const S=SECS[level][k],t=curG().tasks[k][i],s=curG().st[k][i];
-  let h='<div class="trow"><span class="lbl">'+LBL[i]+')</span></div>'+S.type.render(t,s,k,i);
+  let h='<div class="trow"><span class="lbl">'+(s.rep?'🔁 Noch einmal: '+LBL[s.of]:LBL[i])+')</span></div>'+S.type.render(t,s,k,i);
   if(s.msg)h+='<div class="sol '+s.msg.kind+'">'+s.msg.text+(s.msg.offer&&s.res!=='shown'&&s.res!==true?' <button type="button" class="mini" data-show="1">Lösung zeigen</button>':'')+'</div>';
   return h;
 }
@@ -647,7 +647,18 @@ function renderAll(){
   if(window.padApply)window.padApply();
   updateScores();
 }
+/* Wiederholung: Lösung angesehen oder 2+ Fehler → dieselbe Aufgabe kommt am Ende der Übung einmal wieder */
+function repKey(k,i){const g=curG();return level+'-'+g.seed+'-'+k+'-'+g.rounds[k]+'-'+i;}
+function repDone(){try{return JSON.parse(localStorage.getItem(STORE+'rep:'+normName(PUPIL||''))||'[]');}catch(x){return [];}}
+function repMark(key){try{const a=repDone();if(!a.includes(key)){a.push(key);localStorage.setItem(STORE+'rep:'+normName(PUPIL||''),JSON.stringify(a.slice(-400)));}}catch(x){}}
+function addRepeats(){const g=curG();let add=false;
+  SECS[level].forEach((S,k)=>{const st=g.st[k],ts=g.tasks[k];if(!st)return;const done=repDone();
+    for(let i=0;i<S.n&&i<st.length;i++){const s=st[i];if(s.repQ)continue;
+      if((s.res===true&&s.errs>=2)||s.res==='shown'){s.repQ=true;if(done.includes(repKey(k,i)))continue;ts.push(ts[i]);st.push({v:{},res:null,tries:0,msg:null,errs:0,rep:true,of:i});add=true;}}
+    for(let i=S.n;i<st.length;i++){const s=st[i];if(s.rep&&(s.res===true||s.res==='shown'))repMark(repKey(k,s.of));}});
+  return add;}
 function updateScores(){
+  if(addRepeats()){renderAll();return;}
   const g=curG();let ok=0,n=0;
   SECS[level].forEach((S,k)=>{const st=g.st[k],o=st.filter(s=>s.res===true).length;ok+=o;n+=st.length;
     const r=$('res'+k);if(r)r.textContent=o+' von '+st.length+' richtig'+(o===st.length?' – super!':'');
@@ -717,12 +728,12 @@ function updateSummary(){
   if(all&&!summaryRequested&&!restoring)summaryRequested=true;
   if(!summaryRequested){sum.hidden=true;return;}
   let T={first:0,later:0,shown:0,open:0,n:0},rows='';
-  SECS[level].forEach((S,k)=>{const st=g.st[k];
-    const first=st.filter(s=>s.res===true&&!s.errs).length,later=st.filter(s=>s.res===true&&s.errs).length,shown=st.filter(s=>s.res==='shown').length,open=st.length-first-later-shown;
+  SECS[level].forEach((S,k)=>{const st=g.st[k].slice(0,S.n),rp=g.st[k].slice(S.n),rpok=rp.filter(s=>s.res===true).length,rpopen=rp.filter(s=>s.res!==true&&s.res!=='shown').length;T.rp=(T.rp||0)+rp.length;T.rpok=(T.rpok||0)+rpok;
+    const first=st.filter(s=>s.res===true&&!s.errs).length,later=st.filter(s=>s.res===true&&s.errs).length,shown=st.filter(s=>s.res==='shown').length,open=st.length-first-later-shown+rpopen;
     T.first+=first;T.later+=later;T.shown+=shown;T.open+=open;T.n+=st.length;
-    rows+='<tr><td>'+(k+1)+' '+S.name+(g.rounds[k]>1?' <span class="rnote">(Runde '+g.rounds[k]+')</span>':'')+'</td><td class="c">'+first+'</td><td class="c">'+later+'</td><td class="c">'+shown+'</td><td class="c">'+open+'</td></tr>';});
+    rows+='<tr><td>'+(k+1)+' '+S.name+(g.rounds[k]>1?' <span class="rnote">(Runde '+g.rounds[k]+')</span>':'')+'</td><td class="c">'+first+'</td><td class="c">'+later+'</td><td class="c">'+shown+'</td><td class="c">'+(rp.length?rpok+' von '+rp.length+' geschafft':'–')+'</td><td class="c">'+open+'</td></tr>';});
   $('sumBody').innerHTML=rows;
-  $('sumFoot').innerHTML='<tr><td>Gesamt ('+T.n+' Aufgaben)</td><td class="c">'+T.first+'</td><td class="c">'+T.later+'</td><td class="c">'+T.shown+'</td><td class="c">'+T.open+'</td></tr>';
+  $('sumFoot').innerHTML='<tr><td>Gesamt ('+T.n+' Aufgaben)</td><td class="c">'+T.first+'</td><td class="c">'+T.later+'</td><td class="c">'+T.shown+'</td><td class="c">'+(T.rp?T.rpok+' von '+T.rp:'–')+'</td><td class="c">'+T.open+'</td></tr>';
   const ok=T.first+T.later;let msg;
   if(T.first===T.n)msg='Perfekt! Alle Aufgaben beim ersten Versuch richtig.';
   else if(ok===T.n)msg='Super, alle Aufgaben selbst gelöst!';
@@ -760,8 +771,8 @@ const stCode=s=>s.res===true?(s.errs?2:1):s.res==='shown'?3:0;
 function makeCode(lvl){
   const g=G[lvl],F=[],f=(v,r)=>F.push([v,r]);
   f(lvl==='ahs'?1:0,2);f(g.seed,65536);
-  SECS[lvl].forEach((S,k)=>{if(COMPACT){f(g.rounds[k]-1,8);const st=g.st[k];f(st.some(s=>s.res===true&&s.errs)?1:0,2);f(st.some(s=>s.res==='shown')?1:0,2);st.forEach(s=>f(s.res===true||s.res==='shown'?1:0,2));}
-    else{f(g.rounds[k]-1,32);g.st[k].forEach(s=>f(stCode(s),4));}});
+  SECS[lvl].forEach((S,k)=>{if(COMPACT){f(g.rounds[k]-1,8);const st=g.st[k].slice(0,S.n);f(st.some(s=>s.res===true&&s.errs)?1:0,2);f(st.some(s=>s.res==='shown')?1:0,2);st.forEach(s=>f(s.res===true||s.res==='shown'?1:0,2));}
+    else{f(g.rounds[k]-1,32);g.st[k].slice(0,S.n).forEach(s=>f(stCode(s),4));}});
   f(nameHash(PUPIL),1024);
   let N=0n;for(let k=F.length-1;k>=0;k--)N=N*B(F[k][1])+B(F[k][0]);
   let s='';do{s=ALPH[Number(N%AL)]+s;N/=AL;}while(N>0n);
