@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Textaufgabe des Tages – Vierecke</title>
+<meta name="uebersicht-kapitel" content="Pythagoräischer Lehrsatz">
+<meta name="uebersicht-thema" content="Textaufgabe des Tages – Pythagoras in Vierecken (Hausübung)">
+<meta name="uebersicht-info" content="Pro Hausübungstag (Mo, Di, Mi, Fr) eine Textaufgabe zu Raute, Deltoid, gleichschenkeligem Trapez oder Parallelogramm. Skizze auswählen, Hilfslinien einzeichnen, rechtwinkeliges Dreieck finden, rechnen. Eine Figur kommt so lange wieder, bis sie fehlerfrei gelöst ist; Aufgaben mit gegebenem Flächeninhalt erst am Schluss. Verpasste Tage können nachgeholt werden. Kontrollcode fürs Heft, Lehrkraft prüft unten auf der Seite.">
+<meta name="uebersicht-gruppe" content="4. Klasse">
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#1d2733;--mut:#5b6775;--acc:#2563eb;--ok:#16a34a;--bad:#dc2626;--line:#d6dde6}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+#figw{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #eef2f7}
+#figw svg.fig{max-height:270px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:18px;line-height:1.45;padding:0 16px 60px}
+body.pad-on{padding-bottom:300px}
+.wrap{max-width:880px;margin:0 auto}
+h1{font-size:25px;margin:16px 0 2px}
+.sub{color:var(--mut);margin:0 0 12px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:#fff;padding:8px 14px;color:var(--ink)}
+button.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+button.next{background:var(--ok);color:#fff;border-color:var(--ok);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:12px}
+.namebar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.namebar input{font-size:18px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;flex:1 1 220px;min-width:0}
+.namebar input.locked{background:#eef2f7;font-weight:600}
+.lvl{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.lvl button.on{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
+.small{font-size:15px;color:var(--mut)}
+.info{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:8px 12px;margin-top:10px}
+.welcome{background:#dcfce7;border-radius:10px;padding:8px 12px;margin-top:10px}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.tag{display:inline-block;font-weight:700;padding:3px 10px;border-radius:999px;font-size:15px;background:#e0e7ff;color:#3730a3}
+.angabe{font-size:19px;margin:10px 0 4px}
+.give{background:#f1f5f9;border-radius:8px;padding:6px 10px;display:inline-block;margin-top:6px;font-weight:600}
+svg.fig{width:100%;height:auto;display:block;max-height:340px;margin-top:6px;touch-action:manipulation}
+.step{border-top:1px dashed var(--line);padding-top:10px;margin-top:10px}
+.q{font-weight:600;margin-bottom:8px}
+.opts{display:flex;gap:10px;flex-wrap:wrap}
+.opts button{font-size:19px;padding:9px 14px;font-family:"Cambria Math",Georgia,serif}
+.opts button.txt{font-family:inherit;font-size:17px}
+.opts button.right{border-color:var(--ok);background:#dcfce7}
+.opts button.wrong{border-color:var(--bad);background:#fee2e2}
+.sk{display:flex;gap:10px;flex-wrap:wrap}
+.sk button{padding:6px;width:150px}
+.sk button svg{width:100%;height:86px;display:block}
+.sk button.right{border-color:var(--ok);background:#dcfce7}.sk button.wrong{border-color:var(--bad);background:#fee2e2}
+.ent{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:21px;margin-top:6px;font-family:"Cambria Math",Georgia,serif}
+.box{min-width:110px;min-height:42px;border:2px solid var(--acc);border-radius:8px;padding:3px 10px;background:#fff;display:inline-flex;align-items:center;cursor:pointer}
+.box .cur{display:inline-block;width:2px;height:22px;background:var(--acc);margin-left:2px;animation:bl 1s step-end infinite}
+@keyframes bl{50%{opacity:0}}
+.fb{margin-top:8px;padding:8px 10px;border-radius:8px;display:none}
+.fb.bad{display:block;background:#fee2e2;color:#7f1d1d}.fb.ok{display:block;background:#dcfce7;color:#14532d}.fb.tip{display:block;background:#fef9c3;color:#713f12}
+.heft{background:#fffdf3;border:1px solid #eadfb4;border-radius:10px;padding:6px 12px;margin-top:12px;font-size:19px;background-image:repeating-linear-gradient(transparent 0 31px,#e9e2c4 31px 32px);font-family:"Cambria Math",Georgia,serif}
+.heft .ln{min-height:32px;line-height:32px}.heft .ln.nr{padding-left:22px;color:#334155}
+.heft .t{font-size:14px;color:var(--mut);line-height:20px;font-family:Arial}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.strip{max-width:520px}
+.done{margin-top:12px;padding:12px;border-radius:10px}
+.done.pass{background:#dcfce7}.done.fail{background:#fef3c7}
+.code{font-size:28px;font-weight:800;letter-spacing:3px;background:#fff;border:2px dashed #64748b;border-radius:10px;padding:6px 14px;display:inline-block;margin:6px 0;font-family:Consolas,monospace}
+table.pass{border-collapse:collapse;width:100%;font-size:16px;margin-top:6px}
+table.pass td,table.pass th{border:1px solid var(--line);padding:5px 7px;text-align:left}
+table.pass th{background:#f1f5f9}
+.merke{background:#fff7e6;border:2px solid #f5c26b;border-radius:14px;padding:12px 16px;margin-top:18px}
+.merke h2{margin:0 0 6px;font-size:21px}.merke .hint{background:#fde68a;border-radius:8px;padding:4px 10px;display:inline-block;font-weight:600;margin-bottom:8px}
+.merke table{border-collapse:collapse;width:100%;font-size:16px}.merke td{border-top:1px solid #f0d9a8;padding:6px;vertical-align:top}.merke td:first-child{font-weight:700;white-space:nowrap}
+.mono{font-family:"Cambria Math",Georgia,serif}
+details.teacher{margin-top:22px;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:8px 14px}
+details.teacher summary{cursor:pointer;color:var(--mut)}
+details.teacher textarea,details.teacher input{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin:4px 0}
+#calcBtn{position:fixed;right:14px;bottom:14px;z-index:25;font-size:20px;border-radius:999px;padding:10px 16px;background:#0f172a;color:#fff;border-color:#0f172a;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+body.pad-on #calcBtn{bottom:290px}
+#calc{position:fixed;right:14px;bottom:70px;z-index:26;background:#1f2937;border-radius:14px;padding:10px;width:300px;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+body.pad-on #calc{bottom:346px}
+#calc .disp{background:#e5f3e5;border-radius:8px;padding:6px 10px;font-family:Consolas,monospace;text-align:right;margin-bottom:8px}
+#calc .expr{font-size:15px;color:#334155;min-height:20px;word-break:break-all}#calc .res{font-size:26px;font-weight:700;min-height:32px}
+#calc .g{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#calc button{font-size:19px;padding:9px 0;background:#374151;color:#fff;border-color:#4b5563}
+#calc button.op{background:#475569}#calc button.eq{background:var(--ok);border-color:var(--ok)}#calc button.cl{background:#b91c1c;border-color:#b91c1c}
+#pad{position:fixed;left:0;right:0;bottom:0;background:#1f2937;padding:10px;display:none;z-index:20}
+#pad.on{display:block}
+#pad .g{max-width:420px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#pad button{font-size:24px;padding:12px 0;background:#374151;color:#fff;border-color:#4b5563}
+#pad button.okb{background:var(--ok);border-color:var(--ok);grid-row:span 2}
+.it{font-style:italic;font-family:Georgia,serif}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Textaufgabe des Tages – Vierecke</h1>
+<p class="sub">Jeden Hausübungstag eine Textaufgabe zu Raute, Deltoid, gleichschenkeligem Trapez und Parallelogramm</p>
+
+<div class="card">
+  <div class="namebar"><label for="name"><b>Dein Name:</b></label><input id="name" autocomplete="off" placeholder="Vor- und Nachname"><button class="pri" id="nameOk">Los geht's</button></div>
+  <div id="lvlBox" class="lvl" hidden><span class="small" style="align-self:center">Deine Gruppe:</span><button data-l="std">Standard</button><button data-l="ahs">Standard AHS</button></div>
+  <div id="codeBox" style="margin-top:8px" hidden><button id="codeBtn">🔑 Weitermach-Code (anderes Gerät)</button>
+   <div id="codePanel" class="info" hidden><div><b>Dein Code</b> – auf dem anderen Gerät eingeben: <span id="codeShow" class="code" style="font-size:20px"></span></div>
+   <div style="margin-top:8px"><b>Code von einem anderen Gerät eingeben:</b><br><input id="codeIn" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. 6HN2-DJ2K-…" style="font-size:18px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;width:260px;text-transform:uppercase"> <button class="pri" id="codeGo">Übernehmen</button> <div id="codeMsg" style="margin-top:4px"></div></div></div></div>
+</div>
+<div id="main"></div>
+
+<div class="merke" id="merke">
+  <h2>Merke: Pythagoras in den besonderen Vierecken</h2>
+  <table>
+   <tr><td>Raute</td><td>Diagonalen halbieren einander und stehen normal aufeinander. Dreieck: <span class="mono">a² = (e/2)² + (f/2)²</span><br>Bsp.: e = 30 cm, f = 40 cm → e/2 = 15, f/2 = 20 → a² = 225 + 400 = 625 → a = 25 cm → u = 4 · a = 100 cm</td></tr>
+   <tr><td>Deltoid</td><td>f wird halbiert, e wird in x und y geteilt (e = x + y). Dreiecke: <span class="mono">a² = x² + (f/2)²</span> und <span class="mono">b² = y² + (f/2)²</span><br>Bsp.: f = 24, x = 5, y = 16 → a = 13 cm, b = 20 cm → u = 2 · (a + b) = 66 cm</td></tr>
+   <tr><td>Gl. Trapez</td><td>Zwei Höhen einzeichnen → links und rechts derselbe Überstand x: <span class="mono">x = (a − c) : 2</span>, <span class="mono">h² = b² − x²</span><br>Bsp.: a = 30, c = 12, b = 15 → x = 9 → h = 12 cm → A = (a + c) · h : 2 = 252 cm²</td></tr>
+   <tr><td>Parallelogramm</td><td>Eine Höhe einzeichnen → Überstand x: <span class="mono">h² = b² − x²</span>; lange Diagonale: <span class="mono">e² = (a + x)² + h²</span><br>Bsp.: a = 7, b = 5, x = 3 → h = 4 m → A = a · h = 28 m²</td></tr>
+  </table>
+</div>
+
+<details class="teacher" id="teacher"><summary>Für Lehrkräfte: Kontrollcodes prüfen</summary>
+  <p class="small"><b>Selbst ausprobieren:</b> oben als Namen <b>Lehrerin</b> (oder Lehrer / test) eingeben – dann sind alle Tage sofort freigeschaltet. Oder hier den Testmodus einschalten.</p>
+  <p class="small">Name genau so eingeben, wie das Kind ihn in der Übung eingegeben hat. Dann die Codes aus dem Heft eintippen (mehrere durch Leerzeichen oder Zeilen trennen).</p>
+  <input id="tName" placeholder="Name des Kindes"><textarea id="tCodes" rows="3" placeholder="z. B. 7KQ2  M3TA"></textarea>
+  <button class="pri" id="tGo">Prüfen</button><div id="tOut"></div>
+  <p class="small">Hausübungstage (in der Datei oben bei HUE_DATES änderbar): <span id="tDates"></span></p>
+  <p><button id="tTest"></button> <span class="small">Schaltet auf <b>diesem Gerät</b> alle Tage sofort frei – zum Ausprobieren. Bei den Kindern bleibt alles normal.</span></p>
+</details>
+</div>
+
+<button id="calcBtn">🧮 Rechner</button>
+<div id="calc" hidden><div class="disp"><div class="expr" id="cExpr"></div><div class="res" id="cRes">0</div></div><div class="g">
+ <button data-c="7">7</button><button data-c="8">8</button><button data-c="9">9</button><button class="op" data-c=":">:</button><button class="cl" data-c="C">C</button>
+ <button data-c="4">4</button><button data-c="5">5</button><button data-c="6">6</button><button class="op" data-c="·">·</button><button class="op" data-c="⌫">⌫</button>
+ <button data-c="1">1</button><button data-c="2">2</button><button data-c="3">3</button><button class="op" data-c="−">−</button><button class="op" data-c="²">x²</button>
+ <button data-c="0">0</button><button data-c=",">,</button><button class="op" data-c="(">(</button><button class="op" data-c="+">+</button><button class="op" data-c="√">√</button>
+ <button class="op" data-c=")">)</button><button class="op" data-c="Ans">Ans</button><button class="eq" data-c="=" style="grid-column:span 3">=</button>
+</div></div>
+<div id="pad"><div class="g">
+  <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="del">⌫</button>
+  <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="clr">C</button>
+  <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="ok" class="okb">OK</button>
+  <button data-k="0">0</button><button data-k=",">,</button><button data-k="hide">▾</button>
+</div></div>
+
+<script>
+'use strict';
+/* ===== Einstellungen für die Lehrkraft ===== */
+/* Hausübungstage (Mo, Di, Mi, Fr) – Weihnachtsferien 24.12.–6.1. ausgelassen. Pro Tag wird eine Aufgabe freigeschaltet. */
+const HUE_DATES=['2026-12-14','2026-12-15','2026-12-16','2026-12-18','2026-12-21','2026-12-22','2026-12-23','2027-01-08','2027-01-11','2027-01-12','2027-01-13','2027-01-15'];
+/* Bestanden = beim ersten Versuch ohne Fehler und ohne angesehene Lösung. Erlaubte Fehlversuche: */
+const PASS_MAX_ERR=0;
+/* =========================================== */
+const FILE='textaufgabe_des_tages_vierecke.html';
+const $=s=>document.querySelector(s);
+let TEST=/[?&]test/.test(location.search);try{if(localStorage.getItem('tdt-testmodus')==='1')TEST=true;}catch(e){}
+const fmt=n=>{const r=Math.round(n*100)/100;return String(r).replace('.',',');};
+const sq=n=>Math.round(n*n*10000)/10000;
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+let RND=Math.random;const ri=(a,b)=>a+Math.floor(RND()*(b-a+1));const pick=a=>a[Math.floor(RND()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const sshuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(RND()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const hashStr=s=>{let h=7;String(s).trim().toLowerCase().replace(/\s+/g,' ').split('').forEach(c=>h=(h*31+c.charCodeAt(0))%1000003);return h;};
+
+/* ---------- Stufen: leicht → schwer, Aufgaben mit gegebenem A erst am Schluss ---------- */
+const STAGES=[['R',1],['D',1],['T',1],['P',1],['R',2],['D',2],['T',2],['P',2],['R',3],['D',3],['T',3],['P',3]];
+const FIGNAME={R:'Raute',D:'Deltoid',T:'gleichschenkeliges Trapez',P:'Parallelogramm'};
+const FIGSHORT={R:'Raute',D:'Deltoid',T:'Trapez',P:'Parallelogramm'};
+/* pythagoräische Tripel (Kathete, Kathete, Hypotenuse) */
+const TRI=[[3,4,5],[6,8,10],[5,12,13],[9,12,15],[8,15,17],[12,16,20],[7,24,25],[15,20,25],[10,24,26],[20,21,29],[18,24,30],[16,30,34],[21,28,35],[12,35,37],[15,36,39],[24,32,40],[9,40,41]];
+const NICE=TRI.filter(t=>t[1]/t[0]<=2.4);
+const byLeg=L=>{const r=[];TRI.forEach(t=>{if(t[0]===L)r.push([t[1],t[2]]);if(t[1]===L)r.push([t[0],t[2]]);});return r;};
+const SHARED=[4,8,12,15,16,20,24].filter(L=>byLeg(L).length>=2);
+function U(unit,k){return {u:unit,k};}
+const UNITS=[U('cm',1),U('cm',2),U('mm',1),U('m',0.1),U('dm',1)];
+
+/* ---------- Aufgabengenerator ---------- */
+function genTask(stage,seed){RND=mulberry(seed);const [F,L]=STAGES[stage];let T;
+  try{T=({R:genR,D:genD,T:genT,P:genP})[F](L);}finally{RND=Math.random;}
+  T.F=F;T.L=L;T.stage=stage;return T;}
+const S=(v,T)=>fmt(v)+' '+T.u;
+function genR(L){const t=pick(NICE.filter(t=>t[2]<=41));const sw=RND()<.5;const p=sw?t[1]:t[0],q=sw?t[0]:t[1];
+  const ctx=pick([{n:'Das Rautenfenster',u:'cm',k:pick([1,2]),txt:(L==1?'Ein Fenster hat die Form einer Raute.':'Ein Glasfenster hat die Form einer Raute.')},{n:'Die Bodenfliese',u:'cm',k:1,txt:'Eine Bodenfliese hat die Form einer Raute.'},{n:'Das Firmenschild',u:'cm',k:pick([2,3]),txt:'Ein Firmenschild hat die Form einer Raute.'}]);
+  const k=ctx.k,v={e2:p*k,f2:q*k,a:t[2]*k};v.e=2*v.e2;v.f=2*v.f2;v.u=4*v.a;v.A=v.e*v.f/2;
+  const T={u:ctx.u,title:ctx.n,v};
+  if(L==1){T.giv=['e','f'];T.ask='u';T.text=ctx.txt+' Die Diagonalen sind e = '+S(v.e,T)+' und f = '+S(v.f,T)+' lang. Rundherum kommt eine '+(ctx.n.includes('Fliese')?'Zierleiste':ctx.n.includes('Schild')?'Lichterkette':'Dichtung')+'. Wie lang ist sie?';}
+  if(L==2){T.giv=['a','e'];T.ask='A';T.text=ctx.txt+' Die Seiten sind a = '+S(v.a,T)+' lang, die Diagonale e = '+S(v.e,T)+'. Wie groß ist die Fläche?';}
+  if(L==3){T.giv=['A','e'];T.ask='u';T.text=ctx.txt+' Es hat den Flächeninhalt A = '+fmt(v.A)+' '+T.u+'², die Diagonale e ist '+S(v.e,T)+' lang. Rundherum kommt ein Rahmen. Wie lang ist der Rahmen?';}
+  return T;}
+function genD(L){const f2=pick(SHARED);let legs;for(let n=0;n<40;n++){legs=sshuffle(byLeg(f2)).slice(0,2).sort((p,q)=>p[0]-q[0]);if(legs[1][0]/legs[0][0]<=4.5)break;}
+  const ctx=pick([{n:'Der Drachen',u:'cm',k:pick([1,2])},{n:'Das Sonnensegel',u:'dm',k:1},{n:'Der Lebkuchen',u:'mm',k:pick([2,3])}]);const k=ctx.k;
+  const v={f2:f2*k,x:legs[0][0]*k,a:legs[0][1]*k,y:legs[1][0]*k,b:legs[1][1]*k};v.f=2*v.f2;v.e=v.x+v.y;v.u=2*(v.a+v.b);v.A=v.e*v.f/2;
+  const T={u:ctx.u,title:ctx.n,v};const who=ctx.n=='Der Drachen'?pick(['Leon','Mia','Jonas','Lena'])+' baut einen Drachen in Form eines Deltoids.':ctx.n=='Das Sonnensegel'?'Ein Sonnensegel hat die Form eines Deltoids.':'Ein Lebkuchen hat die Form eines Deltoids.';
+  if(L==1){T.giv=['f','x','y'];T.ask='u';T.text=who+' Die Querdiagonale f = '+S(v.f,T)+' wird von der Längsdiagonale halbiert. Sie kreuzt die Längsdiagonale x = '+S(v.x,T)+' unter der oberen Spitze, darunter ist die Längsdiagonale noch y = '+S(v.y,T)+' lang. Rundherum kommt '+(ctx.n=='Der Lebkuchen'?'eine Zuckergussschnur':'eine Schnur')+'. Wie lang ist sie?';}
+  if(L==2){T.giv=['a','e','f'];T.ask='u';T.text=who+' Die oberen Seiten sind a = '+S(v.a,T)+' lang, die Längsdiagonale e = '+S(v.e,T)+' und die Querdiagonale f = '+S(v.f,T)+'. Rundherum kommt eine Schnur. Wie lang ist sie?';}
+  if(L==3){T.giv=['A','f','x'];T.ask='b';T.text=who+' Die Fläche ist A = '+fmt(v.A)+' '+T.u+'², die Querdiagonale f = '+S(v.f,T)+'. Die Querdiagonale kreuzt die Längsdiagonale x = '+S(v.x,T)+' unter der oberen Spitze. Für die unteren Seiten braucht man Leisten. Wie lang ist eine Leiste?';}
+  return T;}
+function genT(L){const t=pick(NICE.filter(t=>t[2]<=37));const sw=RND()<.5;const xx=sw?t[1]:t[0],hh=sw?t[0]:t[1];
+  const ctx=pick(L==2?[{n:'Der Hochwasserdamm',u:'m',k:pick([0.5,1])},{n:'Der Bahndamm',u:'m',k:pick([0.5,1])}]:[{n:'Das Dachfenster',u:'dm',k:1},{n:'Der Lampenschirm',u:'cm',k:pick([1,2])},{n:'Die Tischplatte',u:'cm',k:pick([3,4])}]);const k=ctx.k;
+  const v={x:xx*k,h:hh*k,b:t[2]*k};v.c=ri(Math.max(2,Math.round(xx*0.6)),Math.round(xx*1.8)+3)*k;v.a=v.c+2*v.x;v.A=(v.a+v.c)*v.h/2;v.u=v.a+v.c+2*v.b;
+  const T={u:ctx.u,title:ctx.n,v};const intro=ctx.n.includes('damm')?'Der Querschnitt eines Damms ist ein gleichschenkeliges Trapez.':ctx.n=='Das Dachfenster'?'Ein Dachfenster hat die Form eines gleichschenkeligen Trapezes.':ctx.n=='Der Lampenschirm'?'Ein Lampenschirm hat von der Seite gesehen die Form eines gleichschenkeligen Trapezes.':'Eine Tischplatte hat die Form eines gleichschenkeligen Trapezes.';
+  if(L==1){T.giv=['a','c','b'];T.ask='A';T.text=intro+' Die untere Seite ist a = '+S(v.a,T)+', die obere c = '+S(v.c,T)+', die schrägen Seiten sind b = '+S(v.b,T)+' lang. Wie groß ist die Fläche?';}
+  if(L==2){T.giv=['c','b','h'];T.ask='A';T.text=intro+' Die Dammkrone (oben) ist c = '+S(v.c,T)+' breit, die Böschungen sind b = '+S(v.b,T)+' lang, der Damm ist h = '+S(v.h,T)+' hoch. Wie groß ist die Querschnittsfläche?';}
+  if(L==3){T.giv=['A','a','c'];T.ask='u';T.text=intro+' Die Fläche ist A = '+fmt(v.A)+' '+T.u+'², die untere Seite a = '+S(v.a,T)+', die obere c = '+S(v.c,T)+'. Rundherum kommt eine Kante. Wie lang ist sie?';}
+  return T;}
+function genP(L){const t=pick(NICE.filter(t=>t[2]<=30));const sw=RND()<.5;const xx=sw?t[1]:t[0],hh=sw?t[0]:t[1];
+  const ctx=pick([{n:'Der schräge Parkplatz',u:'dm',k:pick([2,3])},{n:'Das Blumenbeet',u:'m',k:pick([0.5,1])},{n:'Das Hinweisschild',u:'cm',k:pick([2,3])}]);const k=ctx.k;
+  const v={x:xx*k,h:hh*k,b:t[2]*k};v.a=(ri(Math.round(xx*1.2)+2,Math.round(xx*2.5)+6))*k;v.A=v.a*v.h;v.u=2*(v.a+v.b);v.ax=v.a+v.x;v.e=Math.sqrt(v.ax*v.ax+v.h*v.h);
+  const T={u:ctx.u,title:ctx.n,v};const intro=ctx.n=='Der schräge Parkplatz'?'Ein schräger Parkplatz hat die Form eines Parallelogramms.':ctx.n=='Das Blumenbeet'?'Ein Blumenbeet hat die Form eines Parallelogramms.':'Ein Hinweisschild hat die Form eines Parallelogramms.';
+  if(L==1){T.giv=['a','b','x'];T.ask='A';T.text=intro+' Die Seite a = '+S(v.a,T)+', die schräge Seite b = '+S(v.b,T)+'. Die schräge Seite ist um x = '+S(v.x,T)+' versetzt. Wie groß ist die Fläche?';}
+  if(L==2){T.giv=['a','h','x'];T.ask='u';T.text=intro+' Die Seite a = '+S(v.a,T)+', die Höhe h = '+S(v.h,T)+', die obere Seite ist um x = '+S(v.x,T)+' versetzt. Rundherum kommt ein Rand. Wie lang ist er?';}
+  if(L==3){T.giv=['A','a','b'];T.ask='e';T.text=intro+' Die Fläche ist A = '+fmt(v.A)+' '+T.u+'², die Seite a = '+S(v.a,T)+', die schräge Seite b = '+S(v.b,T)+'. Quer von Ecke A zur gegenüberliegenden Ecke C wird eine Linie gezogen. Wie lang ist sie? (Runde auf 2 Dezimalstellen.)';}
+  return T;}
+
+/* ---------- Schritte ---------- */
+const N=(T,id)=>fmt(T.v[id]);
+function chooseNum(T,q,opts,ans,id,line,strip){return {t:'zw',q,opts,ans,id,line,strip};}
+function buildSteps(T,STD){const v=T.v,F=T.F,L=T.L,u=T.u,st=[];
+  st.push({t:'sketch'});
+  const AUX={R:{req:['e','f'],cand:['e','f','hR']},D:{req:['e','f'],cand:['e','f','hR']},T:{req:['hD','hC'],cand:['hD','hC','e','f']},P:{req:L==3?['hD','hC','e']:['hD'],cand:L==3?['hD','hC','e','f']:['hD','hC','e','f']}}[F];
+  st.push({t:'aux',req:AUX.req,cand:AUX.cand});
+  /* Frage – Formel – was fehlt */
+  const ASK={u:'Umfang u',A:'Flächeninhalt A',b:'eine Seite (b)',e:'eine Diagonale (e)'};
+  const FORM={R:{u:['u = 4 · a','u = 2 · (a + b)','u = e · f : 2'],A:['A = e · f : 2','A = a · h','A = e · f']},D:{u:['u = 2 · (a + b)','u = 4 · a','u = a + b'],A:['A = e · f : 2','A = e · f','A = a · b']},T:{A:['A = (a + c) · h : 2','A = a · h','A = (a − c) · h : 2'],u:['u = a + c + 2 · b','u = 2 · (a + b)','u = 4 · a']},P:{A:['A = a · h','A = a · b','A = (a + b) · h : 2'],u:['u = 2 · (a + b)','u = 4 · a','u = a + b + h']}};
+  const MISS={R1:['a','e','f'],R2:['f','a','e'],R3:['a','A','e'],D1:['a und b','e','f'],D2:['b','a','f'],D3:['y','x','f'],T1:['h','a','c'],T2:['a','h','c'],T3:['b','h','a'],P1:['h','a','b'],P2:['b','a','h'],P3:['h und x','a','b']}[F+L];
+  st.push({t:'ask',askOpts:shuffle(Object.keys(ASK).map(k=>[ASK[k],k===T.ask])),form:FORM[F]&&FORM[F][T.ask]?FORM[F][T.ask]:null,miss:MISS});
+  const pyth=(id,q,correct,wrong,sqv,ans,lhs,rhsNum)=>st.push({t:'pyth',id,q,opts:[[correct,1],...wrong.map(w=>[w,0])],sqv,ans,lhs,rhsNum});
+  const tri=(q,want,lab)=>st.push({t:'tri',q,want,lab});
+  const zw=(id,q,opts,ans,line,strip)=>st.push({t:'zw',id,q,opts,ans,line,strip,std:STD});
+  const inv=(id,q,opts,ans,line)=>st.push({t:'inv',id,q,opts,ans,line});
+  const fin=(id,expr,ans)=>st.push({t:'fin',id,expr,ans});
+  if(F==='R'){
+    if(L==3)inv('f','Zuerst brauchst du f. Aus A = e · f : 2 folgt:',[['f = 2 · A : e',1],['f = A : e',0],['f = 2 · e : A',0]],v.f,'f = 2 · '+fmt(v.A)+' : '+N(T,'e')+' = '+N(T,'f')+' '+u);
+    if(L!=2)zw('e2','Wie lang ist e/2?',[[N(T,'e')+' : 2',1],[N(T,'e')+' · 2',0],[N(T,'e')+' − 2',0]],v.e2,'e/2 = '+N(T,'e')+' : 2 = '+N(T,'e2')+' '+u,{parts:[['e/2',1],['e/2',1]],whole:'e = '+N(T,'e'),note:'Die Diagonalen halbieren einander.'});
+    if(L!=2)zw('f2','Wie lang ist f/2?',[[N(T,'f')+' : 2',1],[N(T,'f')+' · 2',0],[N(T,'f')+' − 2',0]],v.f2,'f/2 = '+N(T,'f')+' : 2 = '+N(T,'f2')+' '+u,{parts:[['f/2',1],['f/2',1]],whole:'f = '+N(T,'f'),note:'Die Diagonalen halbieren einander.'});
+    if(L==2)zw('e2','Wie lang ist e/2?',[[N(T,'e')+' : 2',1],[N(T,'e')+' · 2',0],[N(T,'e')+' − 2',0]],v.e2,'e/2 = '+N(T,'e')+' : 2 = '+N(T,'e2')+' '+u,{parts:[['e/2',1],['e/2',1]],whole:'e = '+N(T,'e'),note:'Die Diagonalen halbieren einander.'});
+    tri('Tippe ein rechtwinkeliges Dreieck an, in dem '+(L==2?'f/2':'a')+' liegt.',['r1','r2','r3','r4']);
+    if(L==2){pyth('f2','Welche Formel gilt in diesem Dreieck? (a ist die Hypotenuse)','(f/2)² = a² − (e/2)²',['(f/2)² = a² + (e/2)²','(f/2)² = (e/2)² − a²'],v.f2*v.f2,v.f2,'f/2',N(T,'a')+'² − '+N(T,'e2')+'²');
+      zw('f','Jetzt brauchst du die ganze Diagonale f für die Formel:',[['2 · '+N(T,'f2'),1],[N(T,'f2')+' : 2',0],[N(T,'f2')+' + 2',0]],v.f,'f = 2 · '+N(T,'f2')+' = '+N(T,'f')+' '+u,{parts:[['f/2 = '+N(T,'f2'),1],['f/2 = '+N(T,'f2'),1]],whole:'f = ?'});
+      fin('A','A = '+N(T,'e')+' · '+N(T,'f')+' : 2',v.A);}
+    else{pyth('a','Welche Formel gilt in diesem Dreieck? (a ist die Hypotenuse)','a² = (e/2)² + (f/2)²',['a² = (e/2)² − (f/2)²','(e/2)² = a² + (f/2)²'],v.a*v.a,v.a,'a',N(T,'e2')+'² + '+N(T,'f2')+'²');fin('u','u = 4 · '+N(T,'a'),v.u);}
+  }
+  if(F==='D'){
+    if(L==3)inv('e','Zuerst brauchst du e. Aus A = e · f : 2 folgt:',[['e = 2 · A : f',1],['e = A : f',0],['e = 2 · f : A',0]],v.e,'e = 2 · '+fmt(v.A)+' : '+N(T,'f')+' = '+N(T,'e')+' '+u);
+    zw('f2','Wie lang ist f/2?',[[N(T,'f')+' : 2',1],[N(T,'f')+' · 2',0],[N(T,'f')+' − 2',0]],v.f2,'f/2 = '+N(T,'f')+' : 2 = '+N(T,'f2')+' '+u,{parts:[['f/2',1],['f/2',1]],whole:'f = '+N(T,'f'),note:'Beim Deltoid wird f halbiert (e nicht!).'});
+    if(L==1){tri('Tippe ein rechtwinkeliges Dreieck an, in dem a liegt.',['u1','u2']);
+      pyth('a','Welche Formel gilt in diesem Dreieck? (a ist die Hypotenuse)','a² = x² + (f/2)²',['a² = x² − (f/2)²','x² = a² + (f/2)²'],v.a*v.a,v.a,'a',N(T,'x')+'² + '+N(T,'f2')+'²');
+      tri('Tippe ein rechtwinkeliges Dreieck an, in dem b liegt.',['l1','l2']);
+      pyth('b','Welche Formel gilt in diesem Dreieck? (b ist die Hypotenuse)','b² = y² + (f/2)²',['b² = y² − (f/2)²','y² = b² + (f/2)²'],v.b*v.b,v.b,'b',N(T,'y')+'² + '+N(T,'f2')+'²');
+      fin('u','u = 2 · ('+N(T,'a')+' + '+N(T,'b')+')',v.u);}
+    if(L==2){tri('b liegt unten – dort fehlt dir aber y. Für y brauchst du zuerst x. Tippe das Dreieck an, in dem x liegt.',['u1','u2']);
+      pyth('x','Welche Formel gilt in diesem Dreieck? (a ist die Hypotenuse)','x² = a² − (f/2)²',['x² = a² + (f/2)²','x² = (f/2)² − a²'],v.x*v.x,v.x,'x',N(T,'a')+'² − '+N(T,'f2')+'²');
+      zw('y','Wie lang ist y?',[[N(T,'e')+' − '+N(T,'x'),1],[N(T,'e')+' + '+N(T,'x'),0],[N(T,'x')+' − '+N(T,'e'),0]],v.y,'y = e − x = '+N(T,'e')+' − '+N(T,'x')+' = '+N(T,'y')+' '+u,{parts:[['x = '+N(T,'x'),v.x],['y = ?',v.y]],whole:'e = '+N(T,'e'),note:'e = x + y → y = e − x'});
+      tri('Tippe jetzt das Dreieck an, in dem b liegt.',['l1','l2']);
+      pyth('b','Welche Formel gilt in diesem Dreieck? (b ist die Hypotenuse)','b² = y² + (f/2)²',['b² = y² − (f/2)²','y² = b² + (f/2)²'],v.b*v.b,v.b,'b',N(T,'y')+'² + '+N(T,'f2')+'²');
+      fin('u','u = 2 · ('+N(T,'a')+' + '+N(T,'b')+')',v.u);}
+    if(L==3){zw('y','Wie lang ist y?',[[N(T,'e')+' − '+N(T,'x'),1],[N(T,'e')+' + '+N(T,'x'),0],[N(T,'x')+' − '+N(T,'e'),0]],v.y,'y = e − x = '+N(T,'e')+' − '+N(T,'x')+' = '+N(T,'y')+' '+u,{parts:[['x = '+N(T,'x'),v.x],['y = ?',v.y]],whole:'e = '+N(T,'e'),note:'e = x + y → y = e − x'});
+      tri('Tippe das rechtwinkelige Dreieck an, in dem b liegt.',['l1','l2']);
+      pyth('b','Welche Formel gilt in diesem Dreieck? (b ist die Hypotenuse)','b² = y² + (f/2)²',['b² = y² − (f/2)²','y² = b² + (f/2)²'],v.b*v.b,v.b,'b',N(T,'y')+'² + '+N(T,'f2')+'²');}
+  }
+  if(F==='T'){
+    if(L==3)inv('h','Zuerst brauchst du h. Aus A = (a + c) · h : 2 folgt:',[['h = 2 · A : (a + c)',1],['h = A : (a + c)',0],['h = 2 · A · (a + c)',0]],v.h,'h = 2 · '+fmt(v.A)+' : ('+N(T,'a')+' + '+N(T,'c')+') = '+N(T,'h')+' '+u);
+    if(L!=2)zw('x','Wie lang ist ein Überstand x?',[['('+N(T,'a')+' − '+N(T,'c')+') : 2',1],[N(T,'a')+' − '+N(T,'c')+' : 2',0],['('+N(T,'a')+' + '+N(T,'c')+') : 2',0]],v.x,'x = (a − c) : 2 = ('+N(T,'a')+' − '+N(T,'c')+') : 2 = '+N(T,'x')+' '+u,{parts:[['x',v.x],['c = '+N(T,'c'),v.c],['x',v.x]],whole:'a = '+N(T,'a'),note:'Nimm c weg – dann bleiben 2 gleiche Überstände. Einer ist die Hälfte: Klammer!'});
+    tri('Tippe ein rechtwinkeliges Dreieck an.',['tl','tr']);
+    if(L==1)pyth('h','Welche Formel gilt in diesem Dreieck? (b ist die Hypotenuse)','h² = b² − x²',['h² = b² + x²','h² = x² − b²'],v.h*v.h,v.h,'h',N(T,'b')+'² − '+N(T,'x')+'²');
+    if(L==2){pyth('x','Welche Formel gilt in diesem Dreieck? (b ist die Hypotenuse)','x² = b² − h²',['x² = b² + h²','x² = h² − b²'],v.x*v.x,v.x,'x',N(T,'b')+'² − '+N(T,'h')+'²');
+      zw('a','Wie breit ist der Damm unten (a)?',[[N(T,'c')+' + 2 · '+N(T,'x'),1],[N(T,'c')+' + '+N(T,'x'),0],[N(T,'c')+' − 2 · '+N(T,'x'),0]],v.a,'a = c + 2 · x = '+N(T,'c')+' + 2 · '+N(T,'x')+' = '+N(T,'a')+' '+u,{parts:[['x = '+N(T,'x'),v.x],['c = '+N(T,'c'),v.c],['x = '+N(T,'x'),v.x]],whole:'a = ?',note:'Unten liegen: x + c + x'});}
+    if(L==3)pyth('b','Welche Formel gilt in diesem Dreieck? (b ist die Hypotenuse)','b² = x² + h²',['b² = h² − x²','x² = b² + h²'],v.b*v.b,v.b,'b',N(T,'x')+'² + '+N(T,'h')+'²');
+    if(T.ask==='A')fin('A','A = ('+N(T,'a')+' + '+N(T,'c')+') · '+N(T,'h')+' : 2',v.A);else fin('u','u = '+N(T,'a')+' + '+N(T,'c')+' + 2 · '+N(T,'b'),v.u);
+  }
+  if(F==='P'){
+    if(L==3)inv('h','Zuerst brauchst du h. Aus A = a · h folgt:',[['h = A : a',1],['h = a : A',0],['h = A · a',0]],v.h,'h = '+fmt(v.A)+' : '+N(T,'a')+' = '+N(T,'h')+' '+u);
+    tri('Tippe das rechtwinkelige Dreieck an.',['tl']);
+    if(L==1)pyth('h','Welche Formel gilt in diesem Dreieck? (b ist die Hypotenuse)','h² = b² − x²',['h² = b² + x²','h² = x² − b²'],v.h*v.h,v.h,'h',N(T,'b')+'² − '+N(T,'x')+'²');
+    if(L==2)pyth('b','Welche Formel gilt in diesem Dreieck? (b ist die Hypotenuse)','b² = x² + h²',['b² = h² − x²','x² = b² + h²'],v.b*v.b,v.b,'b',N(T,'x')+'² + '+N(T,'h')+'²');
+    if(L==3){pyth('x','Welche Formel gilt in diesem Dreieck? (b ist die Hypotenuse)','x² = b² − h²',['x² = b² + h²','x² = h² − b²'],v.x*v.x,v.x,'x',N(T,'b')+'² − '+N(T,'h')+'²');
+      zw('ax','Die lange Diagonale e liegt im großen Dreieck A–G–C. Wie lang ist dort die untere Kathete?',[[N(T,'a')+' + '+N(T,'x'),1],[N(T,'a')+' − '+N(T,'x'),0],[N(T,'x')+' − '+N(T,'a'),0]],v.ax,'a + x = '+N(T,'a')+' + '+N(T,'x')+' = '+N(T,'ax')+' '+u,{parts:[['a = '+N(T,'a'),v.a],['x = '+N(T,'x'),v.x]],whole:'a + x = ?',note:'Von A bis zum Fußpunkt G: zuerst a, dann noch x.'});
+      st.push({t:'trich',q:'In welchem Dreieck liegt die Diagonale e?',opts:[['Dreieck A–G–C (Katheten a + x und h)',1],['Dreieck A–F–D (Katheten x und h)',0],['Dreieck B–G–C (Katheten x und h)',0]]});
+      pyth('e','Welche Formel gilt? (e ist die Hypotenuse)','e² = (a + x)² + h²',['e² = (a + x)² − h²','e² = a² + h²'],v.ax*v.ax+v.h*v.h,v.e,'e',N(T,'ax')+'² + '+N(T,'h')+'²');}
+    if(T.ask==='A')fin('A','A = '+N(T,'a')+' · '+N(T,'h'),v.A);if(T.ask==='u')fin('u','u = 2 · ('+N(T,'a')+' + '+N(T,'b')+')',v.u);
+  }
+  return st;}
+
+/* ---------- Geometrie ---------- */
+const pt=(x,y)=>({x,y}),mid=(p,q)=>pt((p.x+q.x)/2,(p.y+q.y)/2);
+function foot(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,t=((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy);return pt(a.x+t*dx,a.y+t*dy);}
+function geom(T){const v=T.v,F=T.F,g={};
+  if(F==='R'){const s=Math.min(440/v.e,230/v.f),cx=300,cy=150;const A=pt(cx-v.e2*s,cy),C=pt(cx+v.e2*s,cy),D=pt(cx,cy-v.f2*s),B=pt(cx,cy+v.f2*s),M=pt(cx,cy);
+    Object.assign(g,{P:{A,B,C,D,M},poly:[A,B,C,D],lines:{e:[A,C],f:[D,B],hR:[A,mid(D,C)]},reg:{r1:[A,M,D],r2:[D,M,C],r3:[C,M,B],r4:[B,M,A]},
+      lab:{a:[mid(D,A),-18,-10,'end'],e:[mid(M,C),0,22],f:[mid(M,B),10,8,'start'],e2:[mid(A,M),0,-8],f2:[mid(D,M),8,4,'start']}});}
+  if(F==='D'){const s=Math.min(250/v.e,420/v.f),cx=300,top=18;const D=pt(cx,top),M=pt(cx,top+v.x*s),B=pt(cx,top+v.e*s),A=pt(cx-v.f2*s,M.y),C=pt(cx+v.f2*s,M.y);
+    Object.assign(g,{P:{A,B,C,D,M},poly:[A,B,C,D],lines:{e:[D,B],f:[A,C],hR:[D,mid(A,B)]},reg:{u1:[A,M,D],u2:[D,M,C],l1:[A,M,B],l2:[C,M,B]},
+      lab:{a:[mid(D,A),-14,-6,'end'],b:[mid(A,B),-14,8,'end'],x:[mid(D,M),8,4,'start'],y:[mid(M,B),8,4,'start'],f:[C,10,6,'start'],f2:[mid(M,C),0,20],e:[B,0,22]}});}
+  if(F==='T'){const s=Math.min(500/v.a,230/v.h),x0=50,yb=262;const A=pt(x0,yb),B=pt(x0+v.a*s,yb),D=pt(x0+v.x*s,yb-v.h*s),C=pt(x0+(v.a-v.x)*s,yb-v.h*s),F=pt(D.x,yb),G=pt(C.x,yb);
+    Object.assign(g,{P:{A,B,C,D,F,G},poly:[A,B,C,D],lines:{hD:[D,F],hC:[C,G],e:[A,C],f:[B,D]},reg:{tl:[A,F,D],mid:[F,G,C,D],tr:[G,B,C]},
+      lab:{a:[mid(A,B),0,40],c:[mid(D,C),0,-10],b:[mid(B,C),12,0,'start'],h:[mid(D,F),8,4,'start'],x:[mid(A,F),0,20]}});}
+  if(F==='P'){const s=Math.min(470/(v.a+v.x),230/v.h),x0=40,yb=262;const A=pt(x0,yb),B=pt(x0+v.a*s,yb),D=pt(x0+v.x*s,yb-v.h*s),C=pt(x0+(v.a+v.x)*s,yb-v.h*s),F=pt(D.x,yb),G=pt(C.x,yb);
+    Object.assign(g,{P:{A,B,C,D,F,G},poly:[A,B,C,D],lines:{hD:[D,F],hC:[C,G],e:[A,C],f:[B,D]},ext:[B,G],reg:{tl:[A,F,D],rest:[F,B,C,D]},
+      lab:{a:[mid(A,B),0,40],b:[mid(A,D),-12,0,'end'],h:[mid(D,F),8,4,'start'],x:[mid(A,F),0,20],ax:[mid(A,G),0,58],e:[mid(A,C),-10,-12,'end']}});}
+  return g;}
+const LABN={e2:'e/2',f2:'f/2',ax:'a + x'};
+function figSVG(T,S){const g=geom(T),v=T.v,u=T.u;let o='';
+  const P2=p=>p.x.toFixed(1)+','+p.y.toFixed(1);
+  if(S.regOn)Object.entries(g.reg).forEach(([id,pp])=>{const f=S.found.has(id);o+='<polygon data-reg="'+id+'" points="'+pp.map(P2).join(' ')+'" fill="'+(f?'#fde68a':'rgba(0,0,0,0)')+'" stroke="none" style="cursor:pointer"/>';});
+  else S.found.forEach(id=>{o+='<polygon points="'+g.reg[id].map(P2).join(' ')+'" fill="#fde68a"/>';});
+  o+='<polygon points="'+g.poly.map(P2).join(' ')+'" fill="none" stroke="#111" stroke-width="3"/>';
+  if(g.ext&&(S.aux.has('hC')||(S.candOn&&S.cand.includes('hC'))))o+='<line x1="'+g.ext[0].x+'" y1="'+g.ext[0].y+'" x2="'+g.ext[1].x+'" y2="'+g.ext[1].y+'" stroke="#111" stroke-width="1.5" stroke-dasharray="4 4"/>';
+  Object.entries(g.lines).forEach(([id,[p,q]])=>{if(S.aux.has(id))o+='<line x1="'+p.x+'" y1="'+p.y+'" x2="'+q.x+'" y2="'+q.y+'" stroke="#2563eb" stroke-width="2.5"/>';
+    else if(S.candOn&&S.cand.includes(id))o+='<line data-aux="'+id+'" x1="'+p.x+'" y1="'+p.y+'" x2="'+q.x+'" y2="'+q.y+'" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 6"/><line data-aux="'+id+'" x1="'+p.x+'" y1="'+p.y+'" x2="'+q.x+'" y2="'+q.y+'" stroke="rgba(0,0,0,0.01)" stroke-width="22" style="cursor:pointer"/>';});
+  /* rechte Winkel bei den Hilfslinien */
+  if(S.labOn){Object.entries(g.P).forEach(([n,p])=>{if(n==='M'||n==='F'||n==='G'){if(S.aux.size)o+='<text x="'+(p.x+6)+'" y="'+(p.y+(n==='M'?-6:16))+'" font-size="14" font-family="Arial" fill="#475569">'+n+'</text>';return;}
+      const c=geom(T).poly.reduce((s,q)=>pt(s.x+q.x/4,s.y+q.y/4),pt(0,0));const dx=p.x-c.x,dy=p.y-c.y,l=Math.hypot(dx,dy)||1;o+='<text x="'+(p.x+dx/l*16)+'" y="'+(p.y+dy/l*16+5)+'" text-anchor="middle" font-size="15" font-family="Arial" fill="#475569">'+n+'</text>';});
+    Object.entries(g.lab).forEach(([id,[p,dx,dy,anc]])=>{if(!S.known.has(id))return;const nm=LABN[id]||id;o+='<text x="'+(p.x+dx)+'" y="'+(p.y+dy)+'" text-anchor="'+(anc||'middle')+'" font-size="17" font-style="italic" font-family="Georgia,serif" fill="#0f172a" paint-order="stroke" stroke="#fff" stroke-width="4">'+nm+' = '+fmt(v[id])+'</text>';});}
+  return '<svg class="fig" viewBox="0 0 600 '+(T.F==='P'&&S.known.has('ax')?330:310)+'">'+o+'</svg>';}
+function thumb(F){const sh={R:'M10,45 L70,10 L130,45 L70,80 Z',D:'M70,6 L104,26 L70,84 L36,26 Z',T:'M12,78 L128,78 L98,14 L42,14 Z',P:'M10,78 L100,78 L130,14 L40,14 Z'}[F];return '<svg viewBox="0 0 140 90"><path d="'+sh+'" fill="#f8fafc" stroke="#111" stroke-width="2.5"/></svg>';}
+function stripSVG(sp){const tot=sp.parts.reduce((s,p)=>s+p[1],0),X0=20,W=480;let x=X0,o='';
+  sp.parts.forEach((p,i)=>{const w=p[1]/tot*W,c=sp.parts.length===3&&i===1||(sp.parts.length===2&&i===1&&p[0].startsWith('y'))?['#dbe8fe','#1d4ed8']:['#fde7c2','#b45309'];
+    o+='<rect x="'+x+'" y="40" width="'+w+'" height="34" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="2"/><text x="'+(x+w/2)+'" y="62" text-anchor="middle" font-size="16" font-family="Georgia,serif" font-style="italic">'+p[0]+'</text>';x+=w;});
+  o+='<path d="M'+X0+' 34 v-8 h'+W+' v8" fill="none" stroke="#334155" stroke-width="2"/><text x="'+(X0+W/2)+'" y="20" text-anchor="middle" font-size="16" font-family="Georgia,serif" font-style="italic">'+sp.whole+'</text>';
+  if(sp.note)o+='<text x="'+(X0+W/2)+'" y="96" text-anchor="middle" font-size="14" font-family="Arial" fill="#475569">'+sp.note+'</text>';
+  return '<div class="strip"><div class="small">Streckenbild:</div><svg viewBox="0 0 520 104" style="width:100%">'+o+'</svg></div>';}
+
+/* ---------- Zustand ---------- */
+const ST={name:'',level:null,stage:0,hist:[],cur:null};
+const key=()=>'uebung:'+FILE+':'+ST.name.trim().toLowerCase();
+function save(){try{localStorage.setItem(key(),JSON.stringify(ST));}catch(e){}}
+function load(){try{const s=localStorage.getItem(key());if(!s)return false;Object.assign(ST,JSON.parse(s));return true;}catch(e){return false;}}
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const available=()=>TEST?HUE_DATES.length:HUE_DATES.filter(d=>d<=todayStr()).length;
+const WD=['So','Mo','Di','Mi','Do','Fr','Sa'];
+const dLabel=s=>{const d=new Date(s+'T12:00:00');return WD[d.getDay()]+' '+d.getDate()+'.'+(d.getMonth()+1)+'.';};
+const passed=r=>r.err<=PASS_MAX_ERR&&!r.sh;
+/* Kontrollcode (an Namen gebunden) */
+const CA='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+function ctrlCode(name,r){const bits=(r.k&31)|((r.stage&15)<<5)|(Math.min(7,r.err)<<9)|((r.sh?1:0)<<12)|((r.late?1:0)<<13);const cs=(hashStr(name)+bits*7)%64;const all=bits|(cs<<14);
+  let s='';for(let i=0;i<4;i++)s+=CA[(all>>(5*i))&31];return s;}
+function readCtrl(name,c){c=c.toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/O/g,'0').replace(/I/g,'1');if(c.length!==4)return null;let all=0;for(let i=0;i<4;i++){const x=CA.indexOf(c[i]);if(x<0)return null;all|=x<<(5*i);}
+  const bits=all&16383,cs=all>>14;if((hashStr(name)+bits*7)%64!==cs)return {bad:true};return {k:bits&31,stage:(bits>>5)&15,err:(bits>>9)&7,sh:(bits>>12)&1,late:(bits>>13)&1};}
+/* Weitermach-Code */
+function wCode(){const h=hashStr(ST.name)%1024,c=ST.cur&&ST.cur.k===ST.hist.length?ST.cur:null,v=[4,h>>5,h&31,ST.level==='ahs'?1:0,ST.stage&31,c?Math.min(30,c.err):31,c?Math.min(31,c.sh):0];ST.hist.forEach(r=>{v.push((r.stage&15)|((passed(r)?1:0)<<4));v.push(Math.min(7,r.err)|((r.sh?1:0)<<3)|((r.late?1:0)<<4));});
+  let cs=0;v.forEach((x,i)=>cs=(cs+x*(i+3))%32);v.push(cs);return v.map(x=>CA[x]).join('').replace(/(.{4})(?=.)/g,'$1-');}
+function readW(s){const v=s.toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/[O0]/g,'D').replace(/[I1]/g,'J').split('').map(c=>CA.indexOf(c));if(v.length<8||v.some(x=>x<0)||(v.length-8)%2)return 'Der Code ist unvollständig – bitte alle Zeichen abschreiben.';
+  const cs=v.pop();let c2=0;v.forEach((x,i)=>c2=(c2+x*(i+3))%32);if(cs!==c2)return 'Der Code stimmt nicht – bitte genau abschreiben.';if(v[0]!==4)return 'Dieser Code gehört zu einer anderen Übung.';
+  if(v[1]*32+v[2]!==hashStr(ST.name)%1024)return 'Der Code gehört zu einem anderen Namen.';
+  ST.level=v[3]?'ahs':'std';ST.stage=v[4];ST.hist=[];const ce=v[5],csh=v[6];for(let i=7;i<v.length;i+=2)ST.hist.push({k:ST.hist.length,stage:v[i]&15,err:v[i+1]&7,sh:(v[i+1]>>3)&1,late:(v[i+1]>>4)&1});ST.cur=ce<31?{k:ST.hist.length,err:ce,sh:csh,t0:Date.now()}:null;save();return true;}
+
+/* ---------- Name / Gruppe ---------- */
+$('#nameOk').onclick=lockName;$('#name').addEventListener('keydown',e=>{if(e.key==='Enter')lockName();});
+function lockName(){const n=$('#name');if(!n.value.trim())return n.focus();if(/^(lehrer|lehrerin|lehrkraft|test)$/i.test(n.value.trim()))setTest(true);ST.name=n.value.trim();n.value=ST.name;n.disabled=true;n.classList.add('locked');$('#nameOk').hidden=true;
+  const had=load();$('#codeBox').hidden=false;if(!ST.level){$('#lvlBox').hidden=false;$('#main').innerHTML='<div class="card">Wähle deine Gruppe: <b>Standard</b> oder <b>Standard AHS</b>.</div>';}else{if(had)note('✓ Willkommen zurück, '+ST.name+'! Dein Fortschritt wurde geladen.');render();}}
+function note(t){const w=document.createElement('div');w.className='welcome';w.textContent=t;$('#main').before(w);setTimeout(()=>w.remove(),8000);}
+document.querySelectorAll('#lvlBox button').forEach(b=>b.onclick=()=>{ST.level=b.dataset.l;save();$('#lvlBox').hidden=true;render();});
+$('#codeGo').onclick=()=>{if(!$('#codeIn').value.trim()){$('#codeMsg').textContent='Tippe zuerst den Code vom anderen Gerät ins Feld ein.';return;}const r=readW($('#codeIn').value);$('#codeMsg').textContent=r===true?'✓ Dein Fortschritt wurde übernommen. Du kannst hier weitermachen.':'⚠️ '+r;if(r===true){$('#lvlBox').hidden=true;$('#codeShow').textContent=wCode();render();}};
+$('#codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#codeGo').click();});
+$('#codeBtn').onclick=()=>{const pn=$('#codePanel');pn.hidden=!pn.hidden;$('#codeShow').textContent=ST.level?wCode():'(zuerst Gruppe wählen)';};
+
+/* ---------- Bildschirm-Tastatur ---------- */
+let PADT=null;
+function openPad(t){PADT=t;$('#pad').classList.add('on');document.body.classList.add('pad-on');}
+function closePad(){$('#pad').classList.remove('on');document.body.classList.remove('pad-on');PADT=null;}
+document.querySelectorAll('#pad button').forEach(b=>b.onclick=()=>{if(!PADT)return;const k=b.dataset.k;if(k==='hide')return closePad();if(k==='ok')return PADT.ok();
+  if(k==='del')PADT.val=PADT.val.slice(0,-1);else if(k==='clr')PADT.val='';else if(k===','){if(!PADT.val.includes(','))PADT.val+=(PADT.val?'':'0')+',';}else if(PADT.val.length<9)PADT.val+=k;PADT.draw();});
+document.addEventListener('keydown',e=>{if(!PADT)return;if(/^[0-9]$/.test(e.key)){PADT.val+=e.key;PADT.draw();}else if(e.key===','||e.key==='.'){if(!PADT.val.includes(','))PADT.val+=',';PADT.draw();}else if(e.key==='Backspace'){PADT.val=PADT.val.slice(0,-1);PADT.draw();}else if(e.key==='Enter')PADT.ok();});
+
+/* ---------- Taschenrechner ---------- */
+let CX='',CANS=0,CDONE=false;
+$('#calcBtn').onclick=()=>{$('#calc').hidden=!$('#calc').hidden;};
+function cEval(x){let s=x.replace(/Ans/g,'('+CANS+')').replace(/,/g,'.').replace(/·/g,'*').replace(/:/g,'/').replace(/−/g,'-');
+  s=s.replace(/²/g,'**2').replace(/√\(/g,'Math.sqrt(').replace(/√(\d+(?:\.\d+)?)/g,'Math.sqrt($1)');
+  if(/[^0-9+\-*/(). Mathsqrt]/.test(s))throw 0;const r=Function('return ('+s+')')();if(typeof r!=='number'||!isFinite(r))throw 0;return r;}
+document.querySelectorAll('#calc button').forEach(b=>b.onclick=()=>{const c=b.dataset.c;
+  if(c==='C'){CX='';$('#cRes').textContent='0';}else if(c==='⌫')CX=CX.replace(/(Ans|.)$/,'');
+  else if(c==='='){try{const r=cEval(CX);CANS=Math.round(r*1e8)/1e8;$('#cRes').textContent=String(CANS).replace('.',',');CDONE=true;}catch(e){$('#cRes').textContent='Fehler';}}
+  else{if(CDONE){CX=/^[+−·:²]$/.test(c)?'Ans':'';CDONE=false;}CX+=c;}$('#cExpr').textContent=CX;});
+/* ---------- Ablauf ---------- */
+let T=null,STEPS=null,SI=0,FS=null;
+function render(){closePad();if(ST.level)$('#codeShow').textContent=wCode();const m=$('#main'),av=available(),done=ST.hist.length,open=av-done;
+  if(open<=0&&!ST.free){m.innerHTML='<div class="card"><div class="big"><b>'+(av===0?'Es geht bald los!':'✓ Für heute ist alles erledigt!')+'</b></div>'+(done>=HUE_DATES.length?'<p>Du hast alle Hausübungen dieser Serie gemacht. Super!</p>':'<p>Die '+(done?'nächste':'erste')+' Aufgabe gibt es am <b>'+dLabel(HUE_DATES[done])+'</b></p>')+passTable()+'<p class="small">Weitermach-Code (für ein anderes Gerät): <b>'+wCode()+'</b></p><button id="freeB">Freiwillig noch eine üben (zählt nicht)</button></div>';
+    $('#freeB').onclick=()=>{ST.free=true;render();};return;}
+  const k=Math.min(done,HUE_DATES.length-1),free=open<=0;
+  const seed=hashStr(ST.name)*13+done*7919+ST.stage*131+(free?99991+(ST.freeN||0)*17:0);
+  T=genTask(Math.min(ST.stage,STAGES.length-1)%STAGES.length,seed);STEPS=buildSteps(T,ST.level==='std');SI=0;
+  if(!free&&(!ST.cur||ST.cur.k!==done)){ST.cur={k:done,err:0,sh:0,t0:Date.now()};save();}
+  if(free)ST.fcur={err:0,sh:0};
+  FS={aux:new Set(),cand:[],candOn:false,regOn:false,found:new Set(),known:new Set(T.giv.filter(g=>g!=='A')),labOn:false,sketchOk:false};
+  const late=!free&&!TEST&&HUE_DATES[k]<todayStr();
+  m.innerHTML='<div class="card"><div class="top"><span class="tag">'+(free?'Freiwillige Übung':'Hausübung '+(done+1)+' · '+dLabel(HUE_DATES[k])+(late?' · nachholen':''))+'</span><span class="small">'+(open>1?'Noch '+open+' Aufgaben offen':'')+'</span></div>'+
+   '<div class="angabe"><b>'+T.title+':</b> '+T.text+'</div><div class="give">Gegeben: '+T.giv.map(g=>g==='A'?'A = '+fmt(T.v.A)+' '+T.u+'²':g+' = '+fmt(T.v[g])+' '+T.u).join(',   ')+'</div>'+
+   '<div id="figw"></div><div id="steps"></div><div class="heft" id="heft"><div class="t">Dein Rechenweg:</div></div>'+
+   '<div class="tools"><button id="tipB">💡 Tipp</button><button id="solB">👁 Lösung zeigen</button></div><div id="after"></div></div>';
+  $('#tipB').onclick=tip;$('#solB').onclick=showSol;nextStep();}
+function cnt(){return ST.free&&available()<=ST.hist.length?ST.fcur:ST.cur;}
+function err(){cnt().err++;save();}
+function redraw(){$('#figw').innerHTML=FS.sketchOk?figSVG(T,FS):'';
+  $('#figw').querySelectorAll('[data-aux]').forEach(el=>el.onclick=()=>auxTap(el.dataset.aux));
+  $('#figw').querySelectorAll('[data-reg]').forEach(el=>el.onclick=()=>regTap(el.dataset.reg));}
+function fb(box,cls,html){let f=box.querySelector(':scope > .fb');if(!f){f=document.createElement('div');f.className='fb';box.appendChild(f);}f.className='fb '+cls;f.innerHTML=html;}
+function addLine(s,nr){const d=document.createElement('div');d.className='ln'+(nr?' nr':'');d.textContent=(nr?'NR:  ':'')+s;$('#heft').appendChild(d);}
+function curBox(){return $('#st'+SI);}
+function nextStep(){const s=STEPS[SI];if(!s)return finish();const box=document.createElement('div');box.className='step';box.id='st'+SI;$('#steps').appendChild(box);
+  ({sketch:dSketch,aux:dAux,ask:dAsk,zw:dZw,inv:dInv,tri:dTri,trich:dTrich,pyth:dPyth,fin:dFin})[s.t](s,box);}
+function advance(){SI++;nextStep();}
+/* Optionen */
+function choice(box,q,opts,onOk,cls){const w=document.createElement('div');w.innerHTML='<div class="q">'+q+'</div><div class="opts"></div>';box.appendChild(w);const o=w.querySelector('.opts');let lock=false;
+  shuffle(opts).forEach(([t,ok,why])=>{const b=document.createElement('button');if(cls)b.className=cls;b.textContent=t;b.onclick=()=>{if(lock)return;if(ok){lock=true;b.classList.add('right');o.querySelectorAll('button').forEach(x=>x.disabled=x!==b);fb(box,'ok','Richtig!');onOk(t);}else{err();b.classList.add('wrong');b.disabled=true;fb(box,'bad','✗ '+(why||'Noch nicht – überleg noch einmal.'));}};o.appendChild(b);});
+  w.solve=()=>{if(lock)return false;const ok=opts.find(x=>x[1]);lock=true;o.querySelectorAll('button').forEach(b=>{b.disabled=b.textContent!==ok[0];if(b.textContent===ok[0])b.classList.add('right');});fb(box,'tip','👁 Lösung: '+ok[0]);onOk(ok[0]);return true;};box.cur=w;return w;}
+function numIn(box,pre,ans,unit,onOk){const e=document.createElement('div');e.className='ent';e.innerHTML='<span>'+pre+'</span><span class="box"></span><span>'+(unit||'')+'</span>';box.appendChild(e);const B=e.querySelector('.box');
+  const P={val:'',done:false,draw(){B.innerHTML=this.val+'<span class="cur"></span>';},ok(){const x=parseFloat(this.val.replace(',','.'));if(isNaN(x))return;
+    if(Math.abs(x-ans)<=0.0051+Math.abs(ans)*1e-9){this.done=true;closePad();B.innerHTML=fmt(x);B.style.borderColor='var(--ok)';fb(box,'ok','Richtig!');onOk();}
+    else{err();fb(box,'bad','✗ '+this.val+' stimmt nicht. Rechne noch einmal'+(ans%1?' (auf 2 Dezimalstellen runden)':'')+'.');this.val='';this.draw();}},
+    solve(){if(this.done)return;this.done=true;closePad();B.innerHTML=fmt(ans);B.style.borderColor='#eab308';fb(box,'tip','👁 Lösung: '+fmt(ans));onOk();}};
+  P.draw();B.onclick=()=>openPad(P);openPad(P);box.pad=P;return P;}
+/* 1 Skizze */
+function dSketch(s,box){box.innerHTML='<div class="q">Welche Skizze passt zur Angabe?</div><div class="sk"></div>';const w=box.querySelector('.sk');let lock=false;
+  shuffle(['R','D','T','P']).forEach(F=>{const b=document.createElement('button');b.innerHTML=thumb(F)+'<div class="small">&nbsp;</div>';b.onclick=()=>{if(lock)return;if(F===T.F){lock=true;b.classList.add('right');b.querySelector('.small').textContent=FIGNAME[F];fb(box,'ok','Richtig – '+FIGNAME[F]+'!');FS.sketchOk=true;FS.labOn=true;redraw();advance();}else{err();b.classList.add('wrong');b.disabled=true;fb(box,'bad','✗ Das passt nicht. Lies noch einmal, welche Form genannt wird.');}};w.appendChild(b);});
+  box.solve=()=>{if(lock)return;lock=true;fb(box,'tip','👁 Lösung: '+FIGNAME[T.F]);FS.sketchOk=true;FS.labOn=true;redraw();advance();};}
+/* 2 Hilfslinien */
+const AUXN={e:'Diagonale e',f:'Diagonale f',hD:'Höhe',hC:'Höhe',hR:'Höhe'};
+function dAux(s,box){FS.cand=s.cand;FS.candOn=true;redraw();box.innerHTML='<div class="q">Zeichne die Hilfslinien ein, die du für die Rechnung brauchst: Tippe die strichlierten Linien an.</div><div class="small" id="auxN">Noch '+s.req.length+' Linie(n).</div>';
+  box.solve=()=>{s.req.forEach(id=>FS.aux.add(id));fb(box,'tip','👁 Lösung: '+s.req.map(r=>AUXN[r]).join(', '));auxDone(s,box);};}
+function auxTap(id){const s=STEPS[SI];if(!s||s.t!=='aux'||FS.aux.has(id))return;const box=curBox();
+  if(s.req.includes(id)){FS.aux.add(id);redraw();const left=s.req.filter(r=>!FS.aux.has(r)).length;$('#auxN').textContent=left?'Richtig! Noch '+left+' Linie(n).':'';if(!left)auxDone(s,box);}
+  else{err();fb(box,'bad','✗ Diese Linie brauchst du hier nicht.'+(T.F==='T'||T.F==='P'?' Du brauchst die Höhe – sie steht normal auf a.':' Du brauchst die beiden Diagonalen.'));}}
+function auxDone(s,box){FS.candOn=false;redraw();fb(box,'ok','Gut! Jetzt siehst du die rechtwinkeligen Dreiecke.');advance();}
+/* 3 Was ist gefragt? */
+function dAsk(s,box){
+  choice(box,'Was ist gefragt?',s.askOpts.map(([t,ok])=>[t,ok,'Lies die Frage am Ende der Angabe noch einmal.']),()=>{if(s.form)choice(box,'Welche Formel brauchst du dafür?',s.form.map((t,i)=>[t,i===0,'Das ist nicht die richtige Formel für dieses Viereck.']),t=>{addLine(t);miss();});else miss();},'txt');
+  function miss(){choice(box,'Was fehlt dir noch?',s.miss.map((t,i)=>[t,i===0,'Das ist gegeben – schau in die Angabe.']),()=>advance());}
+  box.solve=()=>box.cur&&box.cur.solve();}
+/* Zwischenstück */
+function dZw(s,box){box.innerHTML='';if(s.std&&s.strip)box.insertAdjacentHTML('beforeend',stripSVG(s.strip));
+  const c=choice(box,s.q,s.opts,t=>{numIn(box,t+' =',s.ans,T.u,()=>{addLine(s.line,1);FS.known.add(s.id);redraw();advance();});});
+  box.solve=()=>{if(!c.solve())box.pad&&box.pad.solve();};}
+function dInv(s,box){box.innerHTML='';const c=choice(box,s.q,s.opts,t=>{numIn(box,t.split('=')[0]+'=',s.ans,T.u,()=>{addLine(s.line,1);FS.known.add(s.id);redraw();advance();});});
+  box.solve=()=>{if(!c.solve())box.pad&&box.pad.solve();};}
+/* Dreieck antippen */
+function dTri(s,box){FS.regOn=true;redraw();box.innerHTML='<div class="q">'+s.q+'</div>';box.solve=()=>regTap(s.want[0],true);}
+function regTap(id,force){const s=STEPS[SI];if(!s||s.t!=='tri')return;const box=curBox();
+  if(s.want.includes(id)){FS.found.add(id);FS.lastTri=regNames(id);FS.regOn=false;redraw();fb(box,'ok','Richtig! Das ist ein rechtwinkeliges Dreieck – der rechte Winkel liegt bei der Hilfslinie.');advance();}
+  else{err();fb(box,'bad','✗ Dieses Dreieck passt nicht. Such das Dreieck mit einem rechten Winkel, in dem die gesuchte Strecke liegt.');}}
+function dTrich(s,box){const c=choice(box,s.q,s.opts,()=>{FS.lastTri=['A','G','C'];advance();},'txt');box.solve=()=>c.solve();}
+/* Pythagoras */
+const SIDE={R:{AM:'e/2',CM:'e/2',DM:'f/2',BM:'f/2',AB:'a',BC:'a',CD:'a',AD:'a'},D:{DM:'x',BM:'y',AM:'f/2',CM:'f/2',AD:'a',CD:'a',AB:'b',BC:'b'},
+  T:{AF:'x',BG:'x',DF:'h',CG:'h',AD:'b',BC:'b'},P:{AF:'x',DF:'h',AD:'b',CG:'h',AG:'a + x',AC:'e'}};
+function regNames(id){const g=geom(T);return g.reg[id].map(p=>Object.keys(g.P).find(k=>g.P[k]===p));}
+const sideName=(p,q)=>SIDE[T.F][[p,q].sort().join('')];
+const term=n=>(n.length>1?'('+n+')':n)+'²';
+function parsePy(f){const [l,r]=f.split(' = ');const strip=x=>x.trim().replace(/²$/,'').replace(/^\((.*)\)$/,'$1');const op=r.includes(' − ')?'−':'+';const [t1,t2]=r.split(' '+op+' ');
+  const L=strip(l),A=strip(t1),B=strip(t2);return op==='+'?{unk:L,hyp:L,ks:[A,B]}:{unk:L,hyp:A,ks:[L,B]};}
+function miniTri(names,state){const g=geom(T),pts=names.map(n=>g.P[n]);const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);const x0=Math.min(...xs),y0=Math.min(...ys),w=Math.max(...xs)-x0||1,h=Math.max(...ys)-y0||1;
+  const sc=Math.min(300/w,170/h),Q=pts.map(p=>pt(40+(p.x-x0)*sc+(300-w*sc)/2,30+(p.y-y0)*sc+(170-h*sc)/2));const c=pt((Q[0].x+Q[1].x+Q[2].x)/3,(Q[0].y+Q[1].y+Q[2].y)/3);let o='';
+  o+='<polygon points="'+Q.map(p=>p.x+','+p.y).join(' ')+'" fill="#fde68a" stroke="none"/>';
+  for(let i=0;i<3;i++){const a=Q[i],b=Q[(i+1)%3],nm=sideName(names[i],names[(i+1)%3]);const col=state.hyp===nm?'#dc2626':state.ks.includes(nm)?'#2563eb':'#111';
+    o+='<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="'+col+'" stroke-width="'+(col==='#111'?3:5)+'"/><line data-side="'+nm+'" x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="rgba(0,0,0,0.01)" stroke-width="26" style="cursor:pointer"/>';
+    const m=mid(a,b),dx=m.x-c.x,dy=m.y-c.y,l=Math.hypot(dx,dy)||1;const known=FS.known.has(nm==='e/2'?'e2':nm==='f/2'?'f2':nm==='a + x'?'ax':nm);
+    o+='<text x="'+(m.x+dx/l*20)+'" y="'+(m.y+dy/l*20+6)+'" text-anchor="middle" font-size="19" font-style="italic" font-family="Georgia,serif" fill="'+col+'">'+nm+(known||T.giv.includes(nm)?'':' = ?')+'</text>';}
+  /* rechter Winkel */
+  for(let i=0;i<3;i++){const v=Q[i],a=Q[(i+1)%3],b=Q[(i+2)%3];const u1=pt((a.x-v.x),(a.y-v.y)),u2=pt((b.x-v.x),(b.y-v.y));const d=(u1.x*u2.x+u1.y*u2.y)/(Math.hypot(u1.x,u1.y)*Math.hypot(u2.x,u2.y));
+    if(Math.abs(d)<0.02){const l1=Math.hypot(u1.x,u1.y),l2=Math.hypot(u2.x,u2.y),k=14;const p1=pt(v.x+u1.x/l1*k,v.y+u1.y/l1*k),p2=pt(v.x+u2.x/l2*k,v.y+u2.y/l2*k),p3=pt(p1.x+u2.x/l2*k,p1.y+u2.y/l2*k);
+      o+='<polyline points="'+p1.x+','+p1.y+' '+p3.x+','+p3.y+' '+p2.x+','+p2.y+'" fill="none" stroke="#111" stroke-width="1.6"/><circle cx="'+(v.x+(u1.x/l1+u2.x/l2)*6)+'" cy="'+(v.y+(u1.y/l1+u2.y/l2)*6)+'" r="1.8"/>';}}
+  return '<svg viewBox="0 0 380 230" style="width:100%;max-width:420px;display:block">'+o+'</svg>';}
+function dPyth(s,box){box.innerHTML='';const nm=LABN[s.id]||s.id;const PY=parsePy(s.opts.find(o=>o[1])[0]);const names=FS.lastTri;const st={hyp:null,ks:[]};let phase=0;
+  const qd=document.createElement('div');qd.className='q';const tw=document.createElement('div');box.append(qd,tw);
+  const draw=()=>{tw.innerHTML=miniTri(names,st);tw.querySelectorAll('[data-side]').forEach(el=>el.onclick=()=>tap(el.dataset.side));};
+  const ask=()=>{qd.innerHTML=phase===0?'Das ist dein rechtwinkeliges Dreieck. <b>Tippe die Hypotenuse an.</b>':'Richtig! Jetzt <b>tippe die beiden Katheten an</b>.'+(st.ks.length?' (noch eine)':'');};
+  function tap(n){if(phase===0){if(n===PY.hyp){st.hyp=n;phase=1;fb(box,'ok','Richtig – die Hypotenuse liegt gegenüber vom rechten Winkel.');}else{err();fb(box,'bad','✗ Das ist keine Hypotenuse. Die Hypotenuse liegt gegenüber vom rechten Winkel (sie ist die längste Seite).');}}
+    else if(phase===1){if(n===st.hyp||st.ks.includes(n))return;if(PY.ks.includes(n)){st.ks.push(n);if(st.ks.length===2){phase=2;fb(box,'ok','Richtig! Die Katheten bilden den rechten Winkel.');draw();ask();general();return;}}else{err();fb(box,'bad','✗ Das ist keine Kathete.');}}
+    draw();ask();}
+  draw();ask();
+  function general(){addLine('Hypotenuse: '+PY.hyp+'   Katheten: '+PY.ks.join(' und '),1);
+    qd.innerHTML='Stell zuerst den <b>allgemeinen Satz des Pythagoras</b> auf (<b>h</b> = Hypotenuse, <b>k</b> = Kathete). Gesucht ist <span class="it">'+nm+'</span>.';
+    const w=document.createElement('div');w.innerHTML='<div class="ent"><span class="box" style="min-width:220px"></span><button class="pri">Prüfen</button></div><div class="opts" style="margin-top:8px"></div>';box.appendChild(w);
+    const tok=[],out=w.querySelector('.box'),tl=w.querySelector('.opts');const dr=()=>{out.innerHTML=tok.join(' ')+'<span class="cur"></span>';};dr();let lock=false;
+    shuffle(['h²','k²','k²']).concat(['=','+','−','⌫']).forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{if(lock)return;if(t==='⌫')tok.pop();else if(tok.length<5)tok.push(t);dr();};tl.appendChild(b);});
+    const want=PY.unk===PY.hyp?['h²','=','k²','+','k²']:['k²','=','h²','−','k²'];
+    const ok=()=>{lock=true;out.innerHTML=want.join(' ');out.style.borderColor='var(--ok)';tl.remove();w.querySelector('button.pri').remove();addLine(want.join(' '),1);build();};
+    w.querySelector('button.pri').onclick=()=>{if(lock)return;const f=tok.join(' ');
+      if(f===want.join(' ')){fb(box,'ok','Richtig! Jetzt setzt du die Buchstaben aus deinem Dreieck ein.');ok();return;}
+      err();if(tok.length!==5||tok[1]!=='=')fb(box,'bad','✗ Es fehlt noch etwas: ___² = ___² + ___²  (oder mit −).');
+      else if(f==='h² = k² + k²')fb(box,'bad','✗ Der Satz stimmt – aber du suchst eine Kathete. Stell so um, dass die Kathete links allein steht.');
+      else if(tok[3]==='+'&&tok[0]!=='h²')fb(box,'bad','✗ Bei „+“ steht links immer die Hypotenuse allein.');
+      else if(tok[3]==='−'&&tok[2]!=='h²')fb(box,'bad','✗ Bei „−“ steht die Hypotenuse vorne.');
+      else fb(box,'bad','✗ Das passt noch nicht. Was ist gesucht – die Hypotenuse oder eine Kathete?');};
+    box.cur={solve:()=>{if(lock)return false;fb(box,'tip','👁 Lösung: '+want.join(' '));ok();return true;}};}
+  function build(){qd.innerHTML='Setz jetzt die <b>Buchstaben aus deinem Dreieck</b> ein: Tippe die Bausteine an.';
+    const w=document.createElement('div');w.innerHTML='<div class="ent"><span class="box" style="min-width:300px" id="bb'+SI+'"></span><button class="pri" id="bc'+SI+'">Prüfen</button></div><div class="opts" style="margin-top:8px"></div>';box.appendChild(w);
+    const tok=[],out=w.querySelector('.box'),tl=w.querySelector('.opts');const tiles=shuffle([PY.hyp,...PY.ks]).map(term).concat(['=','+','−','⌫']);
+    const dr=()=>{out.innerHTML=tok.join(' ')+'<span class="cur"></span>';};dr();let lock=false;
+    tiles.forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{if(lock)return;if(t==='⌫')tok.pop();else if(tok.length<5)tok.push(t);dr();};tl.appendChild(b);});
+    const ok=()=>{lock=true;const f=tok.join(' ');out.innerHTML=f;out.style.borderColor='var(--ok)';tl.remove();w.querySelector('button.pri').remove();addLine(f,1);step2();};
+    w.querySelector('button.pri').onclick=()=>{if(lock)return;const [X,eq,Y,op,Z]=tok;const n=x=>x&&x.replace(/²$/,'').replace(/^\((.*)\)$/,'$1');
+      if(tok.length!==5||eq!=='='){err();fb(box,'bad','✗ So sieht der Satz aus: ___² = ___² + ___²  (oder mit −). Es fehlt noch etwas.');return;}
+      const x=n(X),y=n(Y),z=n(Z);
+      if(x===PY.unk&&((PY.unk===PY.hyp&&op==='+'&&[y,z].sort().join()===PY.ks.slice().sort().join())||(PY.unk!==PY.hyp&&op==='−'&&y===PY.hyp&&z===PY.ks.find(k=>k!==PY.unk)))){fb(box,'ok','Richtig aufgestellt!');ok();return;}
+      err();if(x===PY.hyp&&op==='+'&&PY.unk!==PY.hyp)fb(box,'bad','✗ Der Satz stimmt – aber stell ihn so um, dass die gesuchte Strecke '+PY.unk+' links allein steht: Kathete² = Hypotenuse² − Kathete².');
+      else if(op==='+'&&x!==PY.hyp)fb(box,'bad','✗ Achtung: Links allein steht bei „+“ immer die Hypotenuse. Suchst du eine Kathete, rechnest du Hypotenuse² − Kathete².');
+      else if(op==='−'&&y!==PY.hyp)fb(box,'bad','✗ Bei „−“ steht die Hypotenuse vorne: Kathete² = Hypotenuse² − Kathete².');
+      else fb(box,'bad','✗ Das passt noch nicht. Hypotenuse² = Kathete² + Kathete². Was ist gesucht?');};
+    box.cur={solve:()=>{if(lock)return false;tok.length=0;(PY.unk===PY.hyp?[term(PY.hyp),'=',term(PY.ks[0]),'+',term(PY.ks[1])]:[term(PY.unk),'=',term(PY.hyp),'−',term(PY.ks.find(k=>k!==PY.unk))]).forEach(t=>tok.push(t));fb(box,'tip','👁 Lösung: '+tok.join(' '));ok();return true;}};}
+  function step2(){const op=s.rhsNum.includes(' − ')?' − ':' + ';const parts=s.rhsNum.split(op).map(x=>x.trim().replace(/²$/,'').replace(/^\((.*)\)$/,'$1'));const vals=parts.map(x=>parseFloat(x.replace(/\s/g,'').replace(',','.')));
+    qd.innerHTML='Setz jetzt die <b>Zahlen</b> ein.';
+    const e=document.createElement('div');e.className='ent';e.innerHTML='<span>'+nm+'² = </span><span class="box nb"></span><span>²'+op+'</span><span class="box nb"></span><span>²</span><button class="pri">Prüfen</button>';box.appendChild(e);
+    const B=[...e.querySelectorAll('.nb')],V=['',''];let cur=0,done=false;
+    const P={get val(){return V[cur];},set val(x){V[cur]=x;},draw(){B.forEach((b,i)=>{b.innerHTML=V[i]+(i===cur&&!done?'<span class="cur"></span>':'');b.style.outline=i===cur&&!done?'2px solid #93c5fd':'';});},
+      ok(){if(done)return;if(cur===0&&V[1]===''){cur=1;this.draw();return;}check();},solve(){if(done)return;V[0]=parts[0];V[1]=parts[1];fin(true);}};
+    const num=x=>parseFloat(String(x).replace(',','.'));
+    function check(){if(V[0]===''||V[1]===''){fb(box,'bad','✗ Trag in beide Kästchen eine Zahl ein.');return;}
+      const a=num(V[0]),b=num(V[1]),eq=(x,y)=>Math.abs(x-y)<1e-9;
+      if((eq(a,vals[0])&&eq(b,vals[1]))||(op===' + '&&eq(a,vals[1])&&eq(b,vals[0]))){fin(false);return;}
+      err();if(op===' − '&&eq(a,vals[1])&&eq(b,vals[0]))fb(box,'bad','✗ Bei „−“ kommt zuerst die Hypotenuse.');
+      else fb(box,'bad','✗ Das stimmt noch nicht. Welche Zahl gehört zu welchem Buchstaben? Schau in die Angabe und auf deine Nebenrechnungen.');}
+    function fin(sol){done=true;closePad();e.querySelector('button.pri').remove();B.forEach(b=>b.style.borderColor=sol?'#eab308':'var(--ok)');P.draw();const ex=V[0]+'²'+op+V[1]+'²';
+      fb(box,sol?'tip':'ok',sol?'👁 Lösung: '+nm+'² = '+s.rhsNum:'Richtig eingesetzt!');addLine(nm+'² = '+ex,1);
+      numIn(box,nm+'² = '+ex+' =',s.sqv,'',()=>{addLine(nm+'² = '+fmt(s.sqv),1);step3();});}
+    B.forEach((b,i)=>b.onclick=()=>{if(done)return;cur=i;P.draw();openPad(P);});e.querySelector('button.pri').onclick=()=>check();
+    P.draw();openPad(P);box.cur={solve:()=>{if(done)return false;P.solve();return true;}};}
+  function step3(){numIn(box,nm+' = √'+fmt(s.sqv)+' =',s.ans,T.u,()=>{addLine(nm+' = √'+fmt(s.sqv)+(s.ans%1?' ≈ ':' = ')+fmt(s.ans)+' '+T.u,1);FS.known.add(s.id);redraw();advance();});}
+  box.solve=()=>{if(phase===0){st.hyp=PY.hyp;phase=1;fb(box,'tip','👁 Lösung: Hypotenuse = '+PY.hyp);draw();ask();return;}
+    if(phase===1){PY.ks.forEach(k=>{if(!st.ks.includes(k))st.ks.push(k);});phase=2;fb(box,'tip','👁 Lösung: Katheten = '+PY.ks.join(' und '));draw();general();return;}
+    if(box.cur&&box.cur.solve&&box.cur.solve())return;box.pad&&box.pad.solve();};}
+function dFin(s,box){box.innerHTML='<div class="q">Jetzt hast du alles. Setze in die Formel ein:</div>';const unit=T.u+(s.id==='A'?'²':'');
+  numIn(box,s.expr+' =',s.ans,unit,()=>{addLine(s.expr+' = '+fmt(s.ans)+' '+unit);advance();});box.solve=()=>box.pad.solve();}
+/* Tipp & Lösung */
+function tip(){const s=STEPS[SI];if(!s)return;const box=curBox();const t={sketch:'Lies die Angabe: Welche Form wird genannt? Raute = 4 gleich lange Seiten; Deltoid = Drachenform; Trapez = 2 parallele Seiten; Parallelogramm = „schiefes Rechteck“.',
+  aux:T.F==='R'||T.F==='D'?'Bei Raute und Deltoid brauchst du die beiden Diagonalen – sie stehen normal aufeinander.':T.F==='T'?'Beim gleichschenkeligen Trapez zeichnest du links und rechts die Höhe ein.':'Beim Parallelogramm zeichnest du die Höhe von D aus ein'+(T.L==3?'; für die lange Diagonale auch die Höhe von C (außerhalb) und die Diagonale e.':'.'),
+  ask:'Schau auf die letzte Frage der Angabe. Dann: Formel für das Gefragte aufschreiben und schauen, was gegeben ist.',zw:'Schau auf die Skizze: Was ist das Ganze, was ist ein Teil?',inv:'Setz in die Flächenformel ein und forme um.',tri:'Das rechtwinkelige Dreieck entsteht durch deine Hilfslinie. Die gesuchte Strecke muss darin liegen.',trich:'e geht von A nach C. Ergänze das Dreieck bis zum Fußpunkt G.',pyth:'Die längste Seite (gegenüber vom rechten Winkel) ist die Hypotenuse h, die anderen beiden sind Katheten k. Allgemein: h² = k² + k². Suchst du eine Kathete: k² = h² − k².',fin:'Setz die Zahlen in die Formel ein und rechne aus.'}[s.t];fb(box,'tip','💡 '+t);}
+function showSol(){const s=STEPS[SI];if(!s)return;cnt().sh++;save();const box=curBox();box.solve&&box.solve();}
+/* Abschluss */
+function finish(){closePad();$('#solB').disabled=true;$('#tipB').disabled=true;const free=ST.free&&available()<=ST.hist.length;const c=cnt();
+  addLine('Antwortsatz: '+antwort());
+  if(free){ST.free=false;ST.freeN=(ST.freeN||0)+1;save();$('#after').innerHTML='<div class="done pass">Freiwillige Übung geschafft: '+c.err+' Fehlversuche, Lösung '+(c.sh?c.sh+'× angesehen':'nicht angesehen')+'.</div><p><button class="next" id="nx">Fertig</button></p>';$('#nx').onclick=render;return;}
+  const k=ST.hist.length,r={k,stage:ST.stage,err:c.err,sh:c.sh?1:0,late:!TEST&&HUE_DATES[Math.min(k,HUE_DATES.length-1)]<todayStr()?1:0};
+  ST.hist.push(r);const ok=passed(r);if(ok)ST.stage=Math.min(ST.stage+1,STAGES.length-1)+(ST.stage===STAGES.length-1?0:0);
+  if(ok&&r.stage===STAGES.length-1)ST.stage=8+Math.floor(Math.random()*4);/* alles geschafft: Wiederholung der schweren Stufen */
+  ST.cur=null;save();const code=ctrlCode(ST.name,r);const nxt=STAGES[ST.stage][0];
+  $('#after').innerHTML='<div class="done '+(ok?'pass':'fail')+'"><b>'+(ok?'✓ Beim ersten Mal fehlerfrei – stark!':'Geschafft – aber noch nicht fehlerfrei.')+'</b><br>Fehlversuche: <b>'+r.err+'</b> · Lösung angesehen: <b>'+(c.sh?c.sh+'×':'nein')+'</b> · Zeit: '+Math.max(1,Math.round((Date.now()-(c.t0||Date.now()))/60000))+' min'+
+   '<br>'+(ok?'Beim nächsten Mal kommt: <b>'+FIGNAME[nxt]+'</b>'+(STAGES[ST.stage][1]>STAGES[r.stage][1]?' (etwas schwieriger)':'')+'.':'🔁 Beim nächsten Mal kommt wieder ein <b>'+FIGNAME[T.F]+'</b> – so lange, bis es beim ersten Mal klappt.')+
+   '<br>✏️ <b>Schreib jetzt den ganzen Rechenweg ins Heft:</b> Skizze, alle Rechnungen aus dem gelben Feld, Antwortsatz – und darunter diesen <b>Kontrollcode</b>:<br><span class="code">'+code+'</span></div>'+passTable()+
+   '<p class="small">Weitermach-Code (für ein anderes Gerät): <b>'+wCode()+'</b></p><p><button class="next" id="nx">'+(available()>ST.hist.length?'Nächste offene Aufgabe ➜':'Fertig für heute')+'</button></p>';
+  $('#nx').onclick=()=>{render();window.scrollTo({top:0,behavior:'smooth'});};}
+function antwort(){const v=T.v,u=T.u;const q={A:'Die Fläche ist '+fmt(v.A)+' '+u+'² groß.',u:'Die Länge rundherum ist '+fmt(v.u)+' '+u+'.',b:'Eine Leiste ist '+fmt(v.b)+' '+u+' lang.',e:'Die Linie ist ≈ '+fmt(v.e)+' '+u+' lang.'};return q[T.ask];}
+function passTable(){const av=available();let rows='';HUE_DATES.forEach((d,k)=>{const r=ST.hist[k];let st;
+  if(r)st=(passed(r)?'✓ fehlerfrei':(r.sh?'👁 Lösung angesehen':'↺ '+r.err+' Fehler – kommt wieder'))+(r.late?' (nachgeholt)':'');else if(k<av)st='○ offen – bitte nachholen';else st='·';
+  rows+='<tr><td>'+dLabel(d)+'</td><td>'+(r?FIGSHORT[STAGES[r.stage][0]]+' '+STAGES[r.stage][1]:'')+'</td><td>'+st+'</td><td>'+(r?ctrlCode(ST.name,r):'')+'</td></tr>';});
+  return '<h3 style="margin:14px 0 4px">Mein Hausübungs-Pass</h3><table class="pass"><tr><th>Tag</th><th>Aufgabe</th><th>Ergebnis</th><th>Code</th></tr>'+rows+'</table>';}
+/* Lehrkraft */
+$('#tDates').textContent=HUE_DATES.map(dLabel).join(', ');
+$('#tTest').textContent=TEST?'🧪 Testmodus ausschalten':'🧪 Testmodus einschalten';
+function setTest(on){TEST=on;try{if(on)localStorage.setItem('tdt-testmodus','1');else localStorage.removeItem('tdt-testmodus');}catch(e){}
+  $('#tTest').textContent=TEST?'🧪 Testmodus ausschalten':'🧪 Testmodus einschalten';const old=$('#testBanner');if(old)old.remove();
+  if(TEST)document.querySelector('h1').insertAdjacentHTML('afterend','<div id="testBanner" class="info" style="background:#fef3c7;border-color:#fcd34d">🧪 <b>Lehrer-Ansicht / Testmodus</b>: alle Hausübungstage sind freigeschaltet (nur auf diesem Gerät).</div>');
+  if(ST.name&&ST.level)render();}
+$('#tTest').onclick=()=>setTest(!TEST);setTest(TEST);
+$('#tGo').onclick=()=>{const n=$('#tName').value.trim();if(!n){$('#tOut').textContent='Bitte Namen eingeben.';return;}
+  const cs=$('#tCodes').value.split(/[\s,;]+/).filter(Boolean);let rows='';cs.forEach(c=>{const r=readCtrl(n,c);
+   if(!r){rows+='<tr><td>'+c+'</td><td colspan="4">⚠️ kein gültiger Code</td></tr>';return;}if(r.bad){rows+='<tr><td>'+c+'</td><td colspan="4">⚠️ passt nicht zu diesem Namen (oder falsch abgeschrieben)</td></tr>';return;}
+   rows+='<tr><td>'+c+'</td><td>Hü '+(r.k+1)+' ('+(HUE_DATES[r.k]?dLabel(HUE_DATES[r.k]):'?')+')'+(r.late?' · nachgeholt':'')+'</td><td>'+FIGNAME[STAGES[r.stage][0]]+' (Stufe '+STAGES[r.stage][1]+')</td><td>'+r.err+(r.err>=7?'+':'')+' Fehler</td><td>'+(r.sh?'👁 Lösung angesehen – Figur kommt wieder':(r.err<=PASS_MAX_ERR?'✓ fehlerfrei':'↺ mit Fehlern – Figur kommt wieder'))+'</td></tr>';});
+  $('#tOut').innerHTML='<table class="pass"><tr><th>Code</th><th>Hausübung</th><th>Figur</th><th>Fehler</th><th>Ergebnis</th></tr>'+rows+'</table>';};
+$('#main').innerHTML='<div class="card">Gib zuerst deinen Namen ein und tippe auf <b>Los geht\'s</b>.</div>';
+</script>
+</body>
+</html>
