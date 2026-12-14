@@ -248,6 +248,7 @@ details.merkebox .hint{display:none}
 .welcome{margin:8px auto;max-width:900px;padding:10px 14px;border-radius:12px;background:#dcfce7;border:2px solid #16a34a;color:#14532d;font-weight:700}
 .merkebox h3.mbh{margin:14px 0 4px;font-size:18px}
 .strip{max-width:420px;margin:6px 0 12px}.striplab{font-size:14px;color:#64748b}.stripnote{font-size:15px;color:#475569;text-align:center;margin-top:2px}
+.tl-tiles{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.tl-tile{min-width:64px;padding:10px 14px;font:italic 22px Georgia,serif;border:2px solid #1e293b;border-radius:10px;background:#fff;cursor:pointer}.tl-tile.sel{background:#fde68a;border-color:#b45309;box-shadow:0 0 0 3px #fcd34d}.tl-tile.used{opacity:.35}.tl-fig{margin:6px 0}.tl-big{background:#fffdf5;border-radius:10px}
 </style>
 </head>
 <body>
@@ -1007,12 +1008,12 @@ function endSide(){const t=task,sideUnk=t.unk;const M=t.mainCtx;t.fig.tri=M.tri;
   t.exactSq=t.sq[sideUnk];delete t.sq[sideUnk];t.vals[sideUnk]=sv;t.again=true;draw();stepVars();}
 /* ---------- 2 Stück berechnen (e/2, x, a − x, a/2, d/2, d₁² …) ---------- */
 function stepPre(){const P=task.pre;
-  if(!task.preFDone){task.preFDone=true;const L=P.filter(it=>preLetters(it));if(L.length){stepPreF(L,stepPre);return;}}
+  task.preFDone=true;   /* keine Formel mit Bausteinen – gleich mit Zahlen rechnen, das Streckenbild zeigt, wie es geht */
   /* Rechnung selbst anschreiben: jede Zahl der Rechnung ist ein Kästchen (z. B. 18 : 2 = 9); man darf auch gleich nur das Ergebnis schreiben */
-  const rows=P.map(([n,l,v,u])=>{const parts=l.split(' = '),sym=parts.length>1?parts[0]:'',numx=(parts.length>1?parts.slice(1).join(' = '):l).replace(/<sup>2<\/sup>/g,'§');
-    const want=[];const html=numx.replace(/\d+(?:,\d+)?/g,m=>{want.push(parseNum(m));return '¤';}).replace(/§/g,'<sup>2</sup>');return {n,sym,html,want,v,u};});
-  const d=addStep(nextNo(),'Zuerst das Stück berechnen','<p>Dieses Stück brauchst du im Dreieck. Schreib die Rechnung mit Zahlen an – oder schreib gleich das Ergebnis hin.</p>'+rows.map((r,j)=>{let q=0;
-      return '<div class="eq">'+r.n+' = '+(r.sym?r.sym+' = ':'')+r.html.replace(/¤/g,()=>'<input class="n pre-op" data-r="'+j+'" data-q="'+(q++)+'" inputmode="decimal" aria-label="Zahl">')+' = <input class="n wide pre-res" data-r="'+j+'" inputmode="decimal" aria-label="Ergebnis"> '+(r.u==='sq'?'':task.u)+'</div>';}).join('')+'<button class="check solo">Prüfen</button>');
+  const rows=P.map((it)=>{const [n,l,v,u]=it,strip=stripFor(n,preLetters(it)||'');const parts=l.split(' = '),sym=parts.length>1?parts[0]:'',numx=(parts.length>1?parts.slice(1).join(' = '):l).replace(/<sup>2<\/sup>/g,'§');
+    const want=[];const html=numx.replace(/\d+(?:,\d+)?/g,m=>{want.push(parseNum(m));return '¤';}).replace(/§/g,'<sup>2</sup>');return {n,sym,html,want,v,u,strip};});
+  const d=addStep(nextNo(),'Zuerst das Stück berechnen','<p>Dieses Stück brauchst du im Dreieck. Schau dir das Streckenbild an und setz gleich die Zahlen ein.</p>'+rows.map((r,j)=>{let q=0;
+      return r.strip+'<div class="eq">'+r.n+' = '+r.html.replace(/¤/g,()=>'<input class="n pre-op" data-r="'+j+'" data-q="'+(q++)+'" inputmode="decimal" aria-label="Zahl">')+' = <input class="n wide pre-res" data-r="'+j+'" inputmode="decimal" aria-label="Ergebnis"> '+(r.u==='sq'?'':task.u)+'</div>';}).join('')+'<button class="check solo">Prüfen</button>');
   const solve=()=>{rows.forEach((r,j)=>{d.querySelectorAll('.pre-op[data-r="'+j+'"]').forEach((i,q)=>i.value=fmt(r.want[q]));d.querySelector('.pre-res[data-r="'+j+'"]').value=fmt(r.v);});
     right(d,'Richtig berechnet!');P.forEach(it=>preLine(it));stepFind();};
   bindCheck(d,()=>{for(let j=0;j<rows.length;j++){const r=rows[j],res=parseNum(d.querySelector('.pre-res[data-r="'+j+'"]').value),ops=[...d.querySelectorAll('.pre-op[data-r="'+j+'"]')];
@@ -1189,11 +1190,11 @@ function stepTapTarget(next){const t=task,tg=t.tapFor||(t.post?t.post[0]:t.unk);
   draw();}
 /* ---------- Textaufgaben: Skizze selbst beschriften ---------- */
 function accOf(t,n){const F=t.fig,L=(F.full&&F.full[n])||[];return L.concat((F.lab||[]).filter(x=>x[2]===n).map(x=>[x[0],x[1]]));}
-function skInit(t){if(t.skTiles)return;const tg=t.post?t.post[0]:t.unk;t.skTiles=t.given.map(n=>({n})).concat([{n:tg,unk:true}]);t.skPlaced={};t._sk=null;}
+function skInit(t){if(t.skTiles)return;const tg=t.post?t.post[0]:t.unk;t.skTiles=t.given.map(n=>({n})).concat(t.noPy?[]:[{n:tg,unk:true}]);t.skPlaced={};t._sk=null;}
 function sketchSegs(t){skInit(t);if(t._sk)return t._sk;const F=t.fig,S=[],has=(p,q)=>S.some(([a,b])=>(a===p&&b===q)||(a===q&&b===p));
   F.edges.forEach(([p,q,d])=>{if(!has(p,q)&&segVis(t,p,q))S.push([p,q,d]);});(t.drawn||[]).forEach(([p,q])=>{if(!has(p,q))S.push([p,q,0]);});t.skTiles.forEach(tl=>accOf(t,tl.n).forEach(([p,q])=>{if(!has(p,q)&&segVis(t,p,q))S.push([p,q,1]);}));return t._sk=S;}
 function stepSketch(){const t=task;skInit(t);t.id={phase:'sk'};
-  const d=addStep(nextNo(),'Skizze beschriften','<p>Lies den Text genau und beschrifte die Skizze selbst:</p><ol class="howto"><li>Tippe <b>unten</b> auf eine Länge – sie wird markiert.</li><li>Tippe dann <b>oben in der Zeichnung</b> auf die Linie, zu der sie gehört. Die Länge erscheint dort.</li><li>Zum Schluss: „? (gesuchte Länge)“ auf die Strecke, die du berechnen musst.</li></ol><div class="opts" id="sktiles"></div><button class="link demo">👀 Zeig mir, wie es geht</button>');
+  const d=addStep(nextNo(),'Skizze beschriften','<p>Lies den Text genau und beschrifte die Skizze selbst:</p><ol class="howto"><li>Tippe <b>unten</b> auf eine Länge – sie wird markiert.</li><li>Tippe dann <b>oben in der Zeichnung</b> auf die Linie, zu der sie gehört. Die Länge erscheint dort.</li>'+(t.noPy?'':'<li>Zum Schluss: „? (gesuchte Länge)“ auf die Strecke, die du berechnen musst.</li>')+'</ol><div class="opts" id="sktiles"></div><button class="link demo">👀 Zeig mir, wie es geht</button>');
   d.querySelector('.demo').onclick=()=>runDemo(d);
   const tilesDraw=()=>{const box=d.querySelector('#sktiles');if(!box)return;box.innerHTML=t.skTiles.map((tl,j)=>{const used=Object.values(t.skPlaced).includes(j);return '<button class="opt'+(t.skSel===j?' sel':'')+(used?' good':'')+'" data-j="'+j+'"'+(used?' disabled style="border-color:'+skCol(t,j)+';color:'+skCol(t,j)+';border-width:3px"':'')+'>'+(tl.unk?'? (gesuchte Länge)':fmt(t.vals[tl.n])+' '+t.u)+'</button>';}).join('');
     box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{t.skSel=+b.dataset.j;tilesDraw();});};
@@ -1209,19 +1210,19 @@ function stepSketch(){const t=task;skInit(t);t.id={phase:'sk'};
 function stepDenk(){const t=task,D=t.denk,tg=t.post?t.post[0]:t.unk;
   const [lhsT,rhsT]=D.s.split(' = '),corrTok=fbTokens(fbDisp(rhsT),t),extra=['+','−','·',':'].filter(x=>!corrTok.includes(x)).slice(0,2).concat(['2'].filter(x=>!corrTok.includes(x))).concat((t.given||[]).filter(n=>!corrTok.includes(n)).slice(0,1));
   /* Frage ist direkt eine Strecke (z. B. Leitung = e): kein Formel-Basteln, nur erkennen, was gesucht ist */
-  if(corrTok.length===1){const d=addStep(nextNo(),'Von der Frage aus denken','<p><b>Beginne bei der Frage:</b> Gefragt ist „'+lhsT+'“ – das ist in deiner Skizze die Strecke '+nmW(corrTok[0])+'. Die steht nicht in der Angabe: '+nmW(tg)+' fehlt dir noch – das rechnest du mit dem Pythagoras aus.</p>');d.classList.add('solved');
+  if(corrTok.length===1){const d=addStep(nextNo(),'Von der Frage aus denken','<p><b>Beginne bei der Frage:</b> Gefragt ist „'+lhsT+'“ – das ist in deiner Skizze die Strecke '+nmW(corrTok[0])+'. Die steht nicht in der Angabe: '+nmW(tg)+' fehlt dir noch.</p>');d.classList.add('solved');
     const W=t.wayEl;if(!W.classList.contains('twocol')){const m=document.createElement('div');m.className='wmain';while(W.firstChild)m.appendChild(W.firstChild);const s2=document.createElement('div');s2.className='wside';W.appendChild(m);if(t.post){const md=document.createElement('div');md.className='wmid';W.appendChild(md);}W.appendChild(s2);W.classList.add('twocol');}
-    t.wayTarget=W.querySelector('.wmain');addWay(D.s);t.wayTarget=W.querySelector('.wside');t.denkSide=true;stepIdentify();return;}
+    t.wayTarget=W.querySelector('.wmain');addWay(D.s);t.wayTarget=W.querySelector('.wside');t.denkSide=true;stepPyCheck(stepIdentify);return;}
   const d=addStep(nextNo(),'Von der Frage aus denken','<p><b>Beginne bei der Frage:</b> Welche Formel brauchst du, um die Frage zu beantworten? <b>Schreib sie selbst auf</b> – tippe die Bausteine der Reihe nach an.</p><div class="fbx"></div><div class="dk2"></div>');
   let lockD=null;const part2=()=>{lockD&&lockD();
     const box=d.querySelector('.dk2');box.innerHTML='<p><b>Was davon hast du schon – was fehlt dir noch?</b></p>'+D.v.map((n,j)=>'<div class="clrow"><span class="clname">'+nmW(n)+'</span><div class="clopts" data-r="'+j+'"><button class="clb" data-k="geg">gegeben</button><button class="clb" data-k="feh">fehlt noch</button></div></div>').join('')+'<button class="check solo">Prüfen</button>';
     const pk={};box.querySelectorAll('.clopts').forEach(g=>g.querySelectorAll('.clb').forEach(b=>b.onclick=()=>{if(d.classList.contains('solved'))return;g.querySelectorAll('.clb').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');pk[g.dataset.r]=b.dataset.k;}));
     const st=n=>n===tg?'feh':'geg';
     const solve=()=>{box.querySelectorAll('.clopts').forEach(g=>{const k=st(D.v[+g.dataset.r]);g.querySelectorAll('.clb').forEach(b=>{b.classList.toggle('sel',b.dataset.k===k);if(b.dataset.k===k)b.classList.add('good');});});
-      right(d,t.post?'Genau! '+nmW(tg)+' fehlt dir noch.'+(postFirst(t)?' Überleg jetzt: Wie kannst du '+nmW(tg)+' berechnen?':' Such jetzt das rechtwinkelige Dreieck, das dir dabei hilft.'):'Genau! '+nmW(tg)+' fehlt dir noch – das rechnest du jetzt <b>daneben in der Nebenrechnung</b> mit Pythagoras aus und setzt es dann ein.');
+      right(d,t.noPy?'Genau! Du hast alles, was du für die Formel brauchst.':'Genau! '+nmW(tg)+' fehlt dir noch.');
       /* Rechenweg: links die Hauptrechnung (von der Frage aus), rechts die Nebenrechnung */
       const W=t.wayEl;if(!W.classList.contains('twocol')){const m=document.createElement('div');m.className='wmain';while(W.firstChild)m.appendChild(W.firstChild);const s=document.createElement('div');s.className='wside';W.appendChild(m);if(t.post){const md=document.createElement('div');md.className='wmid';W.appendChild(md);}W.appendChild(s);W.classList.add('twocol');}
-      t.wayTarget=W.querySelector('.wmain');addWay(D.s);t.wayTarget=W.querySelector('.wside');t.denkSide=true;if(postFirst(t)){t._denkFirst=true;stepDenk2();}else stepIdentify();};
+      t.wayTarget=W.querySelector('.wmain');addWay(D.s);t.wayTarget=W.querySelector('.wside');t.denkSide=true;stepPyCheck(()=>{if(postFirst(t)){t._denkFirst=true;stepDenk2();}else stepIdentify();});};
     bindCheck(box,()=>{if(Object.keys(pk).length<D.v.length){note(d,'Tippe bei jedem Buchstaben etwas an.');return;}
       const bad=D.v.findIndex((n,j)=>pk[j]!==st(n));if(bad<0){solve();return;}const n=D.v[bad];
       wrong(d,st(n)==='feh'?nmW(n)+' steht nicht in der Angabe – das fehlt dir noch.':nmW(n)+' steht schon in der Angabe (schau in deine Skizze).',solve);});};
@@ -1265,10 +1266,13 @@ function stepDenk2(){const t=task,[n,l]=t.post,letters=l.split(' = ')[0],U=forme
 /* Formel für ein Zwischenstück (z. B. x = (a − c) : 2) selbst aufschreiben, bevor gerechnet wird */
 /* Streckenbild (wie in der ersten Tagesübung): zeigt, wie sich ein Stück aus den gegebenen Strecken zusammensetzt */
 function stripSVG(sp){const tot=sp.parts.reduce((s,p)=>s+p[1],0),X0=8,W=304;let x=X0,o='';
-  sp.parts.forEach((p,i)=>{const w=p[1]/tot*W,c=p[2]?['#dbe8fe','#1d4ed8']:['#fde7c2','#b45309'],fs=Math.min(20,Math.max(13,w/(p[0].length*0.55+0.5)));
-    o+='<rect x="'+x+'" y="38" width="'+w+'" height="40" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="2"/><text x="'+(x+w/2)+'" y="'+(58+fs*0.35)+'" text-anchor="middle" font-size="'+fs.toFixed(1)+'" font-family="Georgia,serif" font-style="italic">'+p[0]+'</text>';x+=w;});
-  o+='<path d="M'+X0+' 32 v-8 h'+W+' v8" fill="none" stroke="#334155" stroke-width="2"/><text x="'+(X0+W/2)+'" y="18" text-anchor="middle" font-size="20" font-family="Georgia,serif" font-style="italic">'+sp.whole+'</text>';
-  return '<div class="strip"><div class="striplab">Streckenbild:</div><svg viewBox="0 0 320 84" style="width:100%">'+o+'</svg>'+(sp.note?'<div class="stripnote">'+sp.note+'</div>':'')+'</div>';}
+  /* oben: die ganze Strecke als ein Balken */
+  o+='<rect x="'+X0+'" y="4" width="'+W+'" height="34" rx="2" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><text x="'+(X0+W/2)+'" y="27" text-anchor="middle" font-size="19" font-family="Georgia,serif" font-style="italic">'+sp.whole+'</text>';
+  o+='<path d="M'+X0+' 42 v6 M'+(X0+W)+' 42 v6" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="2 2"/>';
+  /* darunter: dieselbe Strecke in ihre Teile zerlegt */
+  sp.parts.forEach((p,i)=>{const w=p[1]/tot*W,c=p[2]?['#dbe8fe','#1d4ed8']:['#fde7c2','#b45309'],fs=Math.min(19,Math.max(12,w/(p[0].length*0.55+0.5)));
+    o+='<rect x="'+x+'" y="50" width="'+w+'" height="34" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="2"/><text x="'+(x+w/2)+'" y="'+(67+fs*0.35)+'" text-anchor="middle" font-size="'+fs.toFixed(1)+'" font-family="Georgia,serif" font-style="italic">'+p[0]+'</text>';x+=w;});
+  return '<div class="strip"><div class="striplab">Streckenbild:</div><svg viewBox="0 0 320 88" style="width:100%">'+o+'</svg>'+(sp.note?'<div class="stripnote">'+sp.note+'</div>':'')+'</div>';}
 function stripFor(nameH,lettersH,post){try{const t=task,cl=x=>String(x).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim(),n=cl(nameH),L=cl(lettersH);
   const V=k=>t.vals&&t.vals[k]!=null?fmt(t.vals[k]):null,num=k=>t.vals&&t.vals[k]!=null?+t.vals[k]:1,eq=k=>V(k)!=null?k+' = '+V(k):k;let m;
   if((m=L.match(/^([a-z])\s*:\s*2$/))){const X=m[1];return stripSVG({whole:eq(X),parts:[[X+'/2',1],[X+'/2',1]],note:t.figKey==='deltoid'||/Deltoid/.test(t.figName||'')?'Beim Deltoid wird f halbiert (e nicht!).':'Die Diagonalen halbieren einander.'});}
@@ -1296,7 +1300,7 @@ function stepBack(){const t=task,D=t.denk,tg=t.post?t.post[0]:t.unk;t.backDone=t
   let res;try{res=evalEx(ex);}catch(_){res=NaN;}
   if(!isFinite(res)){afterMath();return;}t.backRes=res;t.backWant=null;
   let k=0;const html=row.replace(/§([^§]+)§/g,(m,n)=>{want.push(val(n));return '<input class="n wide bk-in" inputmode="decimal" aria-label="'+n+'">';});
-  const d=addStep(nextNo(),'Zurück zur Formel von der Frage','<p>Jetzt hast du '+nmW(tg)+'. Geh zurück zu deiner Formel <b>'+D.s+'</b>, setz die Zahlen ein und rechne aus.</p><div class="eq"><span>'+lhs+' =</span>'+html+'</div><div class="eq"><span>'+lhs+' =</span><input class="n wide bk-res" inputmode="decimal" aria-label="Ergebnis"></div><button class="check solo">Prüfen</button>');
+  const d=addStep(nextNo(),'Zurück zur Formel von der Frage','<p>'+(t.noPy?'Du hast alle Strecken. Nimm deine Formel <b>'+D.s+'</b>, setz die Zahlen ein und rechne aus.':'Jetzt hast du '+nmW(tg)+'. Geh zurück zu deiner Formel <b>'+D.s+'</b>, setz die Zahlen ein und rechne aus.')+'</p><div class="eq"><span>'+lhs+' =</span>'+html+'</div><div class="eq"><span>'+lhs+' =</span><input class="n wide bk-res" inputmode="decimal" aria-label="Ergebnis"></div><button class="check solo">Prüfen</button>');
   t.backWant=want;  const ins=[...d.querySelectorAll('.bk-in')],ri=d.querySelector('.bk-res'),tol=w=>Math.max(0.011,Math.abs(w)*0.006);
   const solve=()=>{ins.forEach((i,j)=>i.value=fmt(want[j]));ri.value=fmt(res);right(d,'Richtig eingesetzt und ausgerechnet!');
     let line=rhs;vs.forEach(n=>{const re=new RegExp('(^|[^A-Za-z_ₐᵣ₀-₉])'+esc(DISP(n))+'(?![A-Za-z_ₐᵣ₀-₉])','g');line=line.replace(re,'$1'+fmt(val(n)));});
@@ -1554,9 +1558,94 @@ function applyCode(d){
   window.__codeRefresh=()=>{if(!$('#codePanel').hidden)showC();};})();
 
 
+/* ---------- Seiten des rechtwinkeligen Dreiecks beschriften (Bausteine hinlegen) ----------
+   damit die Kinder sehen: die Katheten sind nur e/2 und f/2 (bzw. x), nicht die ganze Diagonale/Seite */
+function stepTriLab(next){const t=task,F=t.fig;t.triLabDone=true;if(!F||!F.tri||!F.P||!F.edges){next();return;}
+  const [R,U,V]=F.tri,P=F.P,SIDES={K1:[R,U],K2:[R,V],H:[U,V]},want={};Object.keys(SIDES).forEach(k=>want[k]=t.names[k]);
+  const corr=Object.values(want);if(!corr.some(n=>/\//.test(n)||n==='x'||n==='y')){next();return;}   /* nur wenn ein Stück vorkommt */
+  /* Bausteine: richtige + verwechselbare (ganze Diagonale statt Hälfte, ganze Seite statt x …) */
+  let dis=[];corr.forEach(n=>{const m=n.match(/^([a-z])\/2$/);if(m)dis.push(m[1]);});
+  if(corr.includes('x')||corr.includes('y'))dis.push('a','c','e');(t.given||[]).forEach(n=>dis.push(n));
+  dis=[...new Set(dis)].filter(n=>!corr.includes(n)&&n!=='u'&&((t.vals&&t.vals[n]!=null)||(t.given||[]).includes(n))).slice(0,3);
+  const tiles=corr.concat(dis);for(let i=tiles.length-1;i>0;i--){const j=(hashStr(NAME.name+i+t.unk)%(i+1));[tiles[i],tiles[j]]=[tiles[j],tiles[i]];}
+  /* Zeichnung 1: ganze Figur klein, Dreieck eingefärbt (damit man sieht, wo es liegt) */
+  const fit=(names,W,H,m,my)=>{my=my==null?m:my;const xs=names.map(n=>P[n][0]),ys=names.map(n=>P[n][1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    const k=Math.min((W-2*m)/((x1-x0)||1),(H-2*my)/((y1-y0)||1)),ox=(W-(x1-x0)*k)/2,oy=(H-(y1-y0)*k)/2,Q={};Object.keys(P).forEach(n=>Q[n]=[ox+(P[n][0]-x0)*k,oy+(y1-P[n][1])*k]);return Q;};
+  const ks=Object.keys(P),W=360,H1=170,H2=290;let Q=fit(ks,W,H1,18);
+  let g='<polygon points="'+[R,U,V].map(n=>Q[n].join(',')).join(' ')+'" fill="#fde68a"/>';
+  F.edges.forEach(([a,b,dsh])=>{if(Q[a]&&Q[b])g+='<line x1="'+Q[a][0]+'" y1="'+Q[a][1]+'" x2="'+Q[b][0]+'" y2="'+Q[b][1]+'" stroke="#475569" stroke-width="2"'+(dsh?' stroke-dasharray="6 5"':'')+'/>';});
+  Object.keys(SIDES).forEach(sd=>{const [a,b]=SIDES[sd].map(n=>Q[n]);g+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+(sd==='H'?'#dc2626':'#2563eb')+'" stroke-width="4" stroke-linecap="round"/>';});
+  ks.forEach(n=>{if(/^[A-Z]$/.test(n)){const cx=W/2,cy=H1/2,dx=Q[n][0]-cx,dy=Q[n][1]-cy,l=Math.hypot(dx,dy)||1;g+='<text x="'+(Q[n][0]+dx/l*11)+'" y="'+(Q[n][1]+dy/l*11+4)+'" text-anchor="middle" font-size="12" fill="#64748b">'+n+'</text>';}});
+  const svg1='<svg viewBox="0 0 '+W+' '+H1+'" style="width:100%;max-width:360px;display:block;margin:auto">'+g+'</svg>';
+  /* Zeichnung 2: das Dreieck groß, mit Plätzen für die Bausteine */
+  Q=fit([R,U,V],W,H2,80,36);const c=[(Q[R][0]+Q[U][0]+Q[V][0])/3,(Q[R][1]+Q[U][1]+Q[V][1])/3];
+  g='<polygon points="'+[R,U,V].map(n=>Q[n].join(',')).join(' ')+'" fill="#fde68a"/>';
+  Object.keys(SIDES).forEach(sd=>{const [a,b]=SIDES[sd].map(n=>Q[n]);g+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+(sd==='H'?'#dc2626':'#2563eb')+'" stroke-width="5" stroke-linecap="round"/>';});
+  {const v=Q[R],ua=[Q[U][0]-v[0],Q[U][1]-v[1]],ub=[Q[V][0]-v[0],Q[V][1]-v[1]],la=Math.hypot(...ua)||1,lb=Math.hypot(...ub)||1,q=16,p1=[v[0]+ua[0]/la*q,v[1]+ua[1]/la*q],p2=[v[0]+ub[0]/lb*q,v[1]+ub[1]/lb*q],p3=[p1[0]+ub[0]/lb*q,p1[1]+ub[1]/lb*q];
+   g+='<polyline points="'+[p1,p3,p2].map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#111" stroke-width="1.5"/>';}
+  [R,U,V].forEach(n=>{const dx=Q[n][0]-c[0],dy=Q[n][1]-c[1],l=Math.hypot(dx,dy)||1;g+='<text x="'+(Q[n][0]+dx/l*14)+'" y="'+(Q[n][1]+dy/l*14+5)+'" text-anchor="middle" font-size="14" fill="#64748b">'+n+'</text>';});
+  Object.keys(SIDES).forEach(sd=>{const [a,b]=SIDES[sd].map(n=>Q[n]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;let nx=-(b[1]-a[1]),ny=b[0]-a[0];const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;
+    if((mx-c[0])*nx+(my-c[1])*ny<0){nx=-nx;ny=-ny;}   /* nach außen */
+    let px=mx+nx*(sd==='H'?52:40),py=my+ny*(sd==='H'?34:26);px=Math.max(40,Math.min(W-40,px));py=Math.max(18,Math.min(H2-18,py));
+    g+='<g class="tl-slot" data-s="'+sd+'" style="cursor:pointer"><rect x="'+(px-36)+'" y="'+(py-17)+'" width="72" height="34" rx="8" fill="#fff" stroke="'+(sd==='H'?'#dc2626':'#2563eb')+'" stroke-width="2.5" stroke-dasharray="5 4"/><text x="'+px+'" y="'+(py+7)+'" text-anchor="middle" font-size="21" font-family="Georgia,serif" font-style="italic">?</text></g>';});
+  const svg2='<svg viewBox="0 0 '+W+' '+H2+'" style="width:100%;max-width:400px;display:block;margin:auto">'+g+'</svg>';
+  const d=addStep(nextNo(),'Wie lang sind die Seiten des Dreiecks?','<p>Hier liegt dein Dreieck in der Figur:</p><div class="tl-fig">'+svg1+'</div><p>Leg die passenden <b>Bausteine</b> an die drei Seiten: zuerst Baustein antippen, dann den Platz an der Seite.</p><div class="tl-fig tl-big">'+svg2+'</div><div class="tl-tiles">'+tiles.map(n=>'<button class="tl-tile" data-n="'+n+'">'+nmS(n)+'</button>').join('')+'</div><button class="check solo">Prüfen</button>');
+  const put={};let sel=null;
+  const render=()=>{d.querySelectorAll('.tl-slot').forEach(gr=>{const sd=gr.dataset.s,tx=gr.querySelector('text'),r=gr.querySelector('rect');tx.textContent=put[sd]?nmS(put[sd]):'?';r.setAttribute('stroke-dasharray',put[sd]?'':'5 4');r.setAttribute('fill',put[sd]?(sd==='H'?'#fee2e2':'#dbeafe'):'#fff');});
+    d.querySelectorAll('.tl-tile').forEach(b=>{b.classList.toggle('sel',b.dataset.n===sel);b.classList.toggle('used',Object.values(put).includes(b.dataset.n));});};
+  d.querySelectorAll('.tl-tile').forEach(b=>b.onclick=()=>{if(d.classList.contains('solved'))return;const n=b.dataset.n;
+    if(Object.values(put).includes(n)){Object.keys(put).forEach(s2=>{if(put[s2]===n)delete put[s2];});sel=n;}else sel=sel===n?null:n;render();});
+  d.querySelectorAll('.tl-slot').forEach(gr=>gr.addEventListener('click',()=>{if(d.classList.contains('solved'))return;const sd=gr.dataset.s;
+    if(sel){Object.keys(put).forEach(s2=>{if(put[s2]===sel)delete put[s2];});put[sd]=sel;sel=null;}else if(put[sd]){sel=put[sd];delete put[sd];}render();}));
+  const solve=()=>{Object.assign(put,want);sel=null;render();right(d,'Richtig! Die Seiten des Dreiecks sind '+corr.map(nmW).join(', ')+'.');setTimeout(()=>next(),0);};
+  bindCheck(d,()=>{const miss=Object.keys(SIDES).filter(sd=>!put[sd]);if(miss.length){note(d,'Leg an jede Seite einen Baustein.');return;}
+    const bad=Object.keys(SIDES).filter(sd=>put[sd]!==want[sd]);if(!bad.length){solve();return;}
+    const sd=bad[0],gv=put[sd],ww=want[sd];let msg='An einer Seite liegt noch der falsche Baustein. Schau genau, wo das Dreieck anfängt und aufhört.';
+    if(ww===gv+'/2')msg='Schau genau: Die Seite des Dreiecks geht nur bis zur Mitte von '+nmW(gv)+' – sie ist nur halb so lang wie '+nmW(gv)+'.';
+    else if(/^[xy]$/.test(ww))msg='Schau genau: Das Dreieck hat nicht die ganze Strecke '+nmW(gv)+' – nur ein Stück davon.';
+    else if(sd==='H'||want.H===gv)msg='Die Hypotenuse (rot) liegt gegenüber vom rechten Winkel. Schau, welcher Baustein dorthin gehört.';
+    d.querySelectorAll('.tl-slot').forEach(gr=>{if(bad.includes(gr.dataset.s))gr.querySelector('rect').setAttribute('fill','#fecaca');});
+    wrong(d,msg,solve);});
+  render();}
+const _stepPreTL=stepPre;stepPre=function(){if(!task.triLabDone&&task.pre&&task.pre.length)return stepTriLab(_stepPreTL);return _stepPreTL();};
+const _stepTapUnkTL=stepTapUnk;stepTapUnk=function(){if(!task.triLabDone&&task.pre&&task.pre.length)return stepTriLab(_stepTapUnkTL);return _stepTapUnkTL();};
+const _stepResultTL=stepResult;stepResult=function(){if(!task.triLabDone&&task.pre&&task.pre.length)return stepTriLab(_stepResultTL);return _stepResultTL();};
+
+/* ---------- Pythagoras-Check: Brauche ich den Pythagoras? (immer dieselben Fragen) ---------- */
+const PY_TIP={raute:'In der Raute schneiden sich die Diagonalen im rechten Winkel.',deltoid:'Im Deltoid schneiden sich die Diagonalen im rechten Winkel.',trapez:'Im Trapez steht die Höhe senkrecht (im rechten Winkel) auf der Grundlinie.',parallelogramm:'Im Parallelogramm steht die Höhe senkrecht (im rechten Winkel) auf der Grundlinie.'};
+function rightAnglePts(F){const P=F.P,res=[];Object.keys(P).forEach(p=>{const dirs=[];F.edges.forEach(([a,b])=>{const A=P[a],B=P[b];if(!A||!B)return;const vx=B[0]-A[0],vy=B[1]-A[1],L=Math.hypot(vx,vy)||1;
+    const u=((P[p][0]-A[0])*vx+(P[p][1]-A[1])*vy)/(L*L),dist=Math.abs((P[p][0]-A[0])*vy-(P[p][1]-A[1])*vx)/L;if(dist>L*0.01||u<-0.01||u>1.01)return;
+    if(u>0.01)dirs.push([-vx/L,-vy/L]);if(u<0.99)dirs.push([vx/L,vy/L]);});
+    if(dirs.some((a,i)=>dirs.some((b,j)=>j>i&&Math.abs(a[0]*b[0]+a[1]*b[1])<0.03)))res.push(p);});return res;}
+function stepPyCheck(cont){const t=task,F=t.fig,tg=t.post?t.post[0]:t.unk,showTip=(DS.hist||[]).length<4,fk=t.figKey;
+  const d=addStep(nextNo(),'Brauche ich den Pythagoras?','<p class="tag">Merke: <b>Strecke fehlt – rechter Winkel – Dreieck mit 2 bekannten Seiten → Pythagoras</b></p><div class="pc1"><p><b>1.</b> Fehlt dir für deine Formel noch eine Strecke?</p><div class="opts"><button class="opt word" data-v="ja">Ja</button><button class="opt word" data-v="nein">Nein</button></div></div><div class="pc2"></div><div class="pc3"></div>');
+  d.classList.add('pycheck');let st=0;
+  const done=(msg)=>{right(d,msg);setTimeout(cont,0);};
+  const noPyEnd=()=>{d.querySelector('[data-v="nein"]').classList.add('good');right(d,'Richtig – es fehlt nichts. Dann brauchst du <b>keinen Pythagoras</b>. Setz gleich ein und rechne aus.');setTimeout(afterMath,0);return;done('Richtig – es fehlt nichts. Dann brauchst du <b>keinen Pythagoras</b>. Setz gleich ein und rechne aus.');};
+  const q2=()=>{d.querySelector('[data-v="ja"]').classList.add('good');d.querySelectorAll('.pc1 .opt').forEach(b=>b.disabled=true);
+    /* 2. rechten Winkel in der Zeichnung antippen */
+    const P=F.P,ks=Object.keys(P),xs=ks.map(k=>P[k][0]),ys=ks.map(k=>P[k][1]),W=360,H=200,m=26,x0=Math.min(...xs),y1=Math.max(...ys),
+      k=Math.min((W-2*m)/((Math.max(...xs)-x0)||1),(H-2*m)/((y1-Math.min(...ys))||1)),ox=(W-(Math.max(...xs)-x0)*k)/2,oy=(H-(y1-Math.min(...ys))*k)/2,Q={};
+    ks.forEach(n=>Q[n]=[ox+(P[n][0]-x0)*k,oy+(y1-P[n][1])*k]);let g='';
+    F.edges.forEach(([a,b,dsh])=>{if(Q[a]&&Q[b])g+='<line x1="'+Q[a][0]+'" y1="'+Q[a][1]+'" x2="'+Q[b][0]+'" y2="'+Q[b][1]+'" stroke="#334155" stroke-width="2.5"'+(dsh?' stroke-dasharray="6 5"':'')+'/>';});
+    ks.forEach(n=>{g+='<g class="pc-pt" data-p="'+n+'" style="cursor:pointer"><circle cx="'+Q[n][0]+'" cy="'+Q[n][1]+'" r="17" fill="transparent"/><circle class="dot" cx="'+Q[n][0]+'" cy="'+Q[n][1]+'" r="8" style="fill:#fff;stroke:#64748b;stroke-width:2"/></g>';});
+    const RA=rightAnglePts(F);
+    d.querySelector('.pc2').innerHTML='<p><b>2.</b> Wo gibt es in deiner Figur einen <b>rechten Winkel</b>? Tippe auf den Punkt.</p>'+(showTip?'<p class="tag">Tipp: '+PY_TIP[fk]+'</p>':'')+'<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;max-width:380px;display:block;margin:auto">'+g+'</svg>';
+    const q3=(pt)=>{st=3;{const fb=d.querySelector('.fb');if(fb){fb.className='fb';fb.innerHTML='';}}d.querySelectorAll('.pc-pt').forEach(e=>e.style.pointerEvents='none');if(pt){const c=d.querySelector('.pc-pt[data-p="'+pt+'"] .dot');c.style.fill='#16a34a';c.setAttribute('r','10');}
+      const RAm=RA.length?RA:[F.tri[0]];RAm.forEach(p2=>{if(p2!==pt){const c=d.querySelector('.pc-pt[data-p="'+p2+'"] .dot');if(c){c.style.fill='#86efac';}}});
+      d.querySelector('.pc3').innerHTML='<p>✓ Richtig, dort ist ein rechter Winkel.</p><p><b>3.</b> Gibt es dort ein <b>rechtwinkeliges Dreieck</b>, das dir zur fehlenden Strecke hilft – und von dem du <b>2 Seiten</b> kennst oder leicht ausrechnen kannst?</p><div class="opts"><button class="opt word" data-v="j3">Ja</button><button class="opt word" data-v="n3">Nein</button></div>';
+      const ok3=()=>{d.querySelector('[data-v="j3"]').classList.add('good');done('Genau! Strecke fehlt – rechter Winkel – Dreieck mit 2 bekannten Seiten: Dann kannst du <b>den Pythagoras</b> verwenden.');};
+      d.querySelector('[data-v="j3"]').onclick=ok3;
+      d.querySelector('[data-v="n3"]').onclick=e=>{e.target.classList.add('wrongb');e.target.disabled=true;wrong(d,'Schau noch einmal in die Skizze: Am rechten Winkel entsteht ein Dreieck. Von zwei Seiten kennst du die Länge (oder kannst sie leicht ausrechnen, z. B. die Hälfte einer Diagonale).',ok3);};};
+    d.querySelectorAll('.pc-pt').forEach(e=>e.addEventListener('click',()=>{if(st!==0&&st!==2)return;const pt=e.dataset.p;
+      if(RA.includes(pt)||(!RA.length&&pt===F.tri[0])){q3(pt);return;}st=2;const c=e.querySelector('.dot');c.style.fill='#f87171';
+      wrong(d,'Dort ist kein rechter Winkel. '+PY_TIP[fk],()=>q3(null));}));};
+  d.querySelector('[data-v="ja"]').onclick=e=>{if(t.noPy){e.target.classList.add('wrongb');e.target.disabled=true;wrong(d,'Schau noch einmal in deine Formel: Alle Buchstaben stehen schon in der Angabe.',noPyEnd);}else q2();};
+  d.querySelector('[data-v="nein"]').onclick=e=>{if(t.noPy)noPyEnd();else{e.target.classList.add('wrongb');e.target.disabled=true;wrong(d,nmW(tg)+' steht nicht in der Angabe – die Strecke fehlt dir noch.',q2);}};}
+
 /* =================== TEXTAUFGABE DES TAGES =================== */
 /* Hausübungstage – hier anpassen */
-const HUE_DATES=['2026-12-14','2026-12-15','2026-12-16','2026-12-18','2026-12-21','2026-12-22','2026-12-23','2027-01-08','2027-01-11','2027-01-12','2027-01-13','2027-01-15'];
+const HUE_DATES=['2026-12-14','2026-12-15','2026-12-16','2026-12-18','2026-12-21','2026-12-22','2026-12-23','2027-01-08','2027-01-11','2027-01-12','2027-01-13','2027-01-15','2027-01-18','2027-01-19','2027-01-20','2027-01-22','2027-01-25','2027-01-26','2027-01-27','2027-01-29'];
 /* Reihenfolge der Figuren; eine Figur kommt so lange wieder (mit neuen Zahlen), bis sie fehlerfrei gelöst ist */
 const DSTAGES=['raute','deltoid','trapez','parallelogramm','raute','deltoid','trapez','parallelogramm','raute','deltoid','trapez','parallelogramm'];
 const DFIG={raute:'Raute',deltoid:'Deltoid',trapez:'gleichschenkeliges Trapez',parallelogramm:'Parallelogramm'};
@@ -1590,15 +1679,15 @@ const AUCTX={   /* §=Einheit (cm/m); nA/nU: Wort für die linke Seite der Forme
  parallelogramm:[{u:'m',i:'Ein Grundstück hat die Form eines Parallelogramms.',nA:'Grundstück',A:'Wie viele §² ist das Grundstück groß?',nU:'Zaun',U:'Das Grundstück wird rundherum eingezäunt. Wie viele § Zaun braucht man?'},
   {u:'m',i:'Ein Spielplatz hat die Form eines Parallelogramms.',nA:'Matten',A:'Der ganze Spielplatz wird mit Fallschutzmatten ausgelegt. Wie viele §² Matten braucht man?',nU:'Hecke',U:'Rundherum kommt eine niedrige Hecke. Wie viele § ist die Hecke lang?'},
   {u:'cm',i:'Ein Teppich hat die Form eines Parallelogramms.',nA:'Teppich',A:'Wie viele §² Boden bedeckt der Teppich?',nU:'Borte',U:'Rundherum wird eine Borte angenäht. Wie viele § Borte braucht man?'}]};
-function auify(t,pref,ci){const tg=t.post?t.post[0]:t.unk,FXk=FX[t.figKey],CL=AUCTX[t.figKey];if(!FXk||!CL)return false;
-  let E=FXk.E.filter(F=>F.v.includes(tg)&&!(t.umf&&F.n==='u'));
+function auify(t,pref,ci,noPy){const tg=t.post?t.post[0]:t.unk,FXk=FX[t.figKey],CL=AUCTX[t.figKey];if(!FXk||!CL)return false;
+  let E=FXk.E.filter(F=>(noPy?!F.v.includes(tg)&&!F.v.includes(t.unk)&&F.v.every(n=>t.given.includes(n)):F.v.includes(tg))&&!(t.umf&&F.n==='u'));
   E=E.map(F=>Object.assign({},F,{miss:F.v.filter(n=>n!==tg&&!t.given.includes(n))})).filter(F=>F.miss.length<=1&&F.miss.every(n=>t.vals[n]!=null));
   if(!E.length)return false;const pr=E.filter(F=>F.n===pref);const F=(pr.length?pr:E)[0];
   F.miss.forEach(n=>{t.vals[n]=Math.round(t.vals[n]*10)/10;});t.given=t.given.concat(F.miss);
   const C=CL[(ci||0)%CL.length];t.u=C.u;
   const exG=t.umf?['u'].concat(((UMF&&UMF.giv)||[]).filter(n=>!t.given.includes(n))):[];
   t.q=('<b>'+t.figName+':</b> '+C.i+' Gegeben: '+exG.concat(t.given).map(n=>nmW(n)+' = '+fmt(t.vals[n])+' '+t.u).join(', ')+'. '+(F.n==='A'?C.A:C.U).replace(/§/g,t.u)).replace(/\s{2,}/g,' ');
-  t.denk={s:(F.n==='A'?C.nA:C.nU)+' = '+F.s,v:F.v.slice()};t.purpose=null;t.sach=null;t.auU=t.u+(F.n==='A'?'²':'');t.auN=F.n;return true;}
+  t.denk={s:(F.n==='A'?C.nA:C.nU)+' = '+F.s,v:F.v.slice()};t.purpose=null;t.sach=null;t.auU=t.u+(F.n==='A'?'²':'');t.auN=F.n;t.noPy=!!noPy;return true;}
 function dayRound(){const k=DS.hist.length,st=Math.min(DS.stage,DSTAGES.length-1),fk=DSTAGES[st];
   const seed=(hashStr(NAME.name)*13+k*7919+st*131+(isFree()?99991+DS.freeN*17:0)+(LEVEL==='ahs'?5:0))%2147483647;
   const R0=RNG,M0=Math.random,g=mulberry(seed);RNG=g;Math.random=g;let t=null;
@@ -1608,7 +1697,10 @@ function dayRound(){const k=DS.hist.length,st=Math.min(DS.stage,DSTAGES.length-1
     if(!t)t=makeTask(pick(TPLAN),k,0);}finally{RNG=R0;Math.random=M0;WANT_UMF=false;}
   t.figKey=fk;
   /* abwechselnd A und u; passt keines, eine andere Textaufgabe derselben Figur nehmen */
-  const pref=k%2?'u':'A',ci=Math.floor(k/2)+(hashStr(NAME.name)%3);let ok=auify(t,pref,ci);
+  const pref=k%2?'u':'A',ci=Math.floor(k/2)+(hashStr(NAME.name)%3);let ok=false;
+  /* jede 3. Hausübung: eine Aufgabe, die man OHNE Pythagoras lösen kann – erkennen üben */
+  if(k%3===2&&!isFree()){for(let n=0;!ok&&n<60;n++){const g2=mulberry(seed+5000+n);RNG=g2;Math.random=g2;try{useFig(fk);const x=makeTask(pick(TPLAN),k,0);x.figKey=fk;if(auify(x,'A',ci,true)||auify(x,'u',ci,true)){t=x;ok=true;}}finally{RNG=R0;Math.random=M0;}}}
+  if(!ok)ok=auify(t,pref,ci);
   for(let n=0;!ok&&n<40;n++){const g2=mulberry(seed+1000+n);RNG=g2;Math.random=g2;try{useFig(fk);const x=makeTask(pick(TPLAN),k,0);x.figKey=fk;if(auify(x,pref,ci)){t=x;ok=true;}}finally{RNG=R0;Math.random=M0;}}
   return {tasks:[t],cur:0,seed,no:1};}
 addRepeat=function(){return false;};   /* statt Wiederholung in der Runde: ähnliche Aufgabe am nächsten Tag */
