@@ -237,7 +237,7 @@ details.merkebox .rule{font-size:18px}
 details.merkebox .hint{display:none}
 .spt{fill:#1b2a4a}#fig svg{overflow:visible}.sheet .lbl.unk{fill:#c62828;font-weight:700}.tapnote.miss{color:#c62828!important}
 .step.auto{opacity:.6;padding-bottom:6px}.step.auto .body,.step.auto .fb{display:none}.autolab{margin-left:auto;font-size:13px;color:#15803d;font-weight:600;white-space:nowrap}
-.tbwrap{margin:8px 0 4px}.tb-how{font-size:16px;line-height:1.45;color:#334155;margin:4px 0 6px}.tb{border-collapse:collapse;font-family:'Patrick Hand',cursive;font-size:22px;width:auto!important;min-width:0!important;table-layout:fixed}.tb td{border-bottom:none}.tb th,.tb td{width:118px;max-width:118px;box-sizing:border-box}.tb th{border-bottom:2px solid #334155;padding:2px 6px}.tb td{padding:3px 6px}.tb th:first-child,.tb td:first-child{border-right:2px solid #334155}.tb-in{width:104px!important;max-width:104px;box-sizing:border-box;font:inherit;text-align:right;padding:4px 6px;border:1.5px solid #cbd5e1;border-radius:6px}.tb-h{width:96px;font:inherit;font-size:20px;padding:2px 4px;border:1.5px solid #cbd5e1;border-radius:6px;background:#fff}.tb .bad{border-color:#dc2626;background:#fef2f2}
+.arcrow{display:flex;align-items:flex-end;flex-wrap:nowrap;margin:6px 0}.arc-u{display:flex;flex-direction:column;align-items:center;gap:4px}.arc-un{font-family:'Patrick Hand',cursive;font-size:24px;font-weight:600}.arcwrap .arc-u .arc-v{width:66px!important;max-width:66px;font-size:18px;padding:4px 3px}.arc-b{display:flex;flex-direction:column;align-items:center;width:50px;margin-bottom:46px}.arc-svg{width:48px;height:22px}.arc-f{font-family:'Patrick Hand',cursive;font-size:19px;white-space:nowrap}.arcwrap .arc-f .arc-fi{width:42px!important;max-width:42px;font-size:17px;padding:2px 2px!important;text-align:center}.arcwrap .bad{border-color:#dc2626;background:#fef2f2}.tbwrap{margin:8px 0 4px}.tb-how{font-size:16px;line-height:1.45;color:#334155;margin:4px 0 6px}.tb{border-collapse:collapse;font-family:'Patrick Hand',cursive;font-size:22px;width:auto!important;min-width:0!important;table-layout:fixed}.tb td{border-bottom:none}.tb th,.tb td{width:104px;max-width:104px;box-sizing:border-box}.tb th{border-bottom:2px solid #334155;padding:2px 4px}.tb td{padding:3px 4px}.tb th:not(:last-child),.tb td:not(:last-child){border-right:2px solid #334155}.tb-in{width:94px!important;max-width:94px;box-sizing:border-box;font:inherit;text-align:right;padding:4px 6px;border:1.5px solid #cbd5e1;border-radius:6px}.tb-h{width:90px;font:inherit;font-size:19px;padding:2px 4px;border:1.5px solid #cbd5e1;border-radius:6px;background:#fff}.tb .bad{border-color:#dc2626;background:#fef2f2}
 .strip{max-width:420px;margin:6px 0 12px}.striplab{font-size:14px;color:#64748b}.stripnote{font-size:15px;color:#475569;text-align:center;margin-top:2px}.sp-replay{display:block;margin:2px auto 0;font-size:14px}.sp-replay:disabled{display:none}@keyframes spDrop{0%{transform:translateY(-46px);opacity:0}30%{opacity:1}100%{transform:none;opacity:1}}@keyframes spCut{0%,100%{opacity:0}20%,80%{opacity:1}}.sp-part{animation:spDrop .8s ease both}.sp-cut{opacity:0;animation:spCut 2.4s ease .4s both}@media (prefers-reduced-motion:reduce){.sp-part,.sp-cut{animation:none}}
 </style>
 </head>
@@ -1197,47 +1197,63 @@ function stepExtra(){const t=task,F=t.extra[t.extraIdx||0],tg=t.post?t.post[0]:t
   fbBuild(d.querySelector('.fbx'),F.n,corrTok,extra,(ok,cur,lk)=>{lock=lk;if(ok)part2();else wrong(d,F.hint?'Diese Formel stimmt noch nicht. '+F.hint:F.sq?'Diese Formel stimmt noch nicht. Wie berechnest du den Flächeninhalt '+(key_fig())+'?':'Diese Formel stimmt noch nicht. Der Umfang ist die Länge rundherum – wie viele Seiten a und b hat die Figur?',part2);});}
 function key_fig(){return 'einer Raute';}
 function afterMath(){if(task.extra&&!task.extraDone&&(!task.denk||task.backDone)){stepExtra();return;}if(task.denkSide)task.wayTarget=task.wayEl.querySelector('.wmain');if(task.denk&&!task.backDone){stepBack();return;}if(task.purpose)stepPurpose();else if(task.sach)stepCmp();else finish();}
-/* Standard: Umrechnen und Prozente mit einer Tabelle, die die Kinder selbst ausfüllen (wie im Heft: oben die Einheiten, dann Zeile für Zeile) */
-const TB_UNITS=['%','cm²','m²','cm','m','€'];
-function tblKind(P,j,t){if(t.level!=='std')return null;const [l,v,u]=P.fields[j],pv=j>0?P.fields[j-1]:null,L=l.replace(/<[^>]+>/g,'');
-  if(/das sind/.test(L)&&pv&&((pv[2]==='cm²'&&u==='m²')||(pv[2]==='cm'&&u==='m')))return {k:'conv',from:pv[2],to:u,f:pv[2]==='cm²'?10000:100,val:pv[1]};
-  const pm=(L.match(/(\d+)\s*%/)||(/Saum|Verschnitt/.test(L)&&(P.q||'').match(/(\d+)\s*%/)));
-  if(pm&&pv&&pv[2]===u)return {k:'pct',p:+pm[1],u,val:pv[1]};return null;}
-function tblHTML(T,j){const rows=T.k==='conv'?2:3,sel='<select class="tb-h">'+['<option value="">?</option>'].concat(TB_UNITS.map(x=>'<option>'+x+'</option>')).join('')+'</select>';
+/* Standard: Umrechnen, Prozente und Schlussrechnungen (Preis, Gewicht …) mit einer Tabelle, die die Kinder selbst ausfüllen – auch die Einheiten oben */
+const TB_POOL=['%','cm²','dm²','m²','cm','dm','m','€','g','kg','Liter','m³'];
+/* immer nur 2 Spalten: cm² → m² geht über dm² (zwei kleine Tabellen) */
+const TB_CONV={'cm²>m²':[['cm²','dm²',100],['dm²','m²',100]],'cm²>dm²':[['cm²','dm²',100]],'dm²>m²':[['dm²','m²',100]],'cm>m':[['cm','dm',10],['dm','m',10]],'cm>dm':[['cm','dm',10]],'dm>m':[['dm','m',10]],'g>kg':[['g','kg',1000]]};
+const tbNums=q=>(String(q).replace(/<[^>]+>/g,' ').match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>+x.replace(',','.'));
+function tblKind(P,j,t){if(t.level!=='std')return null;const [l,v,u]=P.fields[j],pv=j>0?P.fields[j-1]:null,L=l.replace(/<[^>]+>/g,''),Q=String(P.q||'')+' '+String(P.ask||'');
+  /* 1) Umrechnen */
+  const pvc=pv||(j===0&&/das sind/.test(L)&&TB_CONV[t.u+'>'+u]?['',v*TB_CONV[t.u+'>'+u].reduce((a,c)=>a*c[2],1),t.u]:null);
+  if(/das sind/.test(L)&&pvc&&TB_CONV[pvc[2]+'>'+u]){const C=TB_CONV[pvc[2]+'>'+u],units=[C[0][0]].concat(C.map(c=>c[1])),f=C.map(c=>c[2]),vals=[pvc[1]];f.forEach(x=>vals.push(vals[vals.length-1]/x));
+    return [{k:'arc',units,f,vals,how:'<b>So rechnest du um:</b> Schreib über jeden Bogen, durch wie viel du rechnest (: 10 oder : 100). Dann schreib unter jede Einheit deine Zahl.',
+      msgs:['Schau auf die Bögen: '+(units[0].includes('²')?'Bei Flächen (cm², dm², m²) rechnest du von einer Einheit zur nächsten : 100.':'Bei Längen (cm, dm, m) rechnest du von einer Einheit zur nächsten : 10.'),'Schau auf die Zahlen unter den Einheiten: zuerst deine Zahl in '+units[0]+', dann bei jedem Bogen weiterrechnen.']}];}
+  /* 2) Prozent */
+  const pm=(L.match(/(\d+)\s*%/)||(/Saum|Verschnitt/.test(L)&&Q.match(/(\d+)\s*%/)));
+  if(pm&&pv&&pv[2]===u){const p=+pm[1],val=pv[1],o=(a,b)=>({'%':a,[u]:b});
+    return [{k:'pct',cols:['%',u],rows:[[o(100,val)],[o(1,val/100)],[o(p,val*p/100),o(100+p,val*(100+p)/100)]],
+      how:'<b>So rechnest du mit Prozent:</b> Mach eine Tabelle. Oben stehen % und die Einheit. 1. Zeile: <b>100 %</b> – das ist das Ganze. 2. Zeile: <b>1 %</b> (durch 100). 3. Zeile: <b>'+p+' %</b> (mal '+p+').',
+      msgs:['1. Zeile: 100 % – das ist das Ganze ('+u+' von vorher).','2. Zeile: 1 % – rechne beide Seiten : 100.','3. Zeile: Wie viel Prozent brauchst du? Schau in den Text – und rechne die 1 % mal diese Zahl.']}];}
+  /* 3) Schlussrechnung: 1 m² kostet …, für 1 m² braucht man … */
+  if(!/Stück/.test(u)&&(/\b1\s*(m²|m|cm²|cm|Liter|kg|g)\b/.test(Q)||/pro Meter/.test(Q))){const prevU=pv?pv[2]:t.u,nums=tbNums(Q);let prevV=pv?pv[1]:null;
+    for(const n of nums){if(!n)continue;const pV=prevV!=null?prevV:v/n,r=v/pV;
+      if(prevU!==u&&Math.abs(r-n)<1e-9*Math.max(1,n)&&(new RegExp('\\b1\\s*'+prevU+'(?![²³a-z])').test(Q)||(prevU==='m'&&/pro Meter/.test(Q)))){const o=(a,b)=>({[prevU]:a,[u]:b});
+        return [{k:'prop',cols:[prevU,u],rows:[[o(1,n)],[o(pV,v)]],how:'<b>So rechnest du:</b> Mach eine Tabelle (Schlussrechnung). Oben stehen die beiden Einheiten. 1. Zeile: was im Text steht (<b>1 '+prevU+'</b> → …). 2. Zeile: deine Menge → das Ergebnis.',
+          msgs:['1. Zeile: Was steht im Text über 1 '+prevU+'?','2. Zeile: Schreib deine Menge in '+prevU+' hin und rechne mit der 1. Zeile weiter.'],first:j===0}];}}}
+  return null;}
+function tblHTML(T,j){/* j = 'Feld-Teil' */
+  if(T.k==='arc'){const arc='<svg viewBox="0 0 90 34" class="arc-svg"><path d="M8 30 Q45 -6 82 30" fill="none" stroke="#1d4ed8" stroke-width="2.5"/><path d="M82 30 l-9 -3 M82 30 l-2 -9" stroke="#1d4ed8" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>';
+    let h='<div class="tbwrap arcwrap" data-f="'+j+'"><p class="tb-how">'+T.how+'</p><div class="arcrow">';
+    T.units.forEach((u,q)=>{h+='<div class="arc-u"><span class="arc-un">'+u+'</span><input class="tb-in arc-v" inputmode="decimal" aria-label="Zahl in '+u+'"></div>';
+      if(q<T.f.length)h+='<div class="arc-b"><span class="arc-f">: <input class="tb-in arc-fi" inputmode="decimal" aria-label="Durch wie viel?"></span>'+arc+'</div>';});
+    return h+'</div></div>';}const jn=String(j).split('-').reduce((a,x)=>a*5+(+x||0),0),pool=TB_POOL.filter(x=>!T.cols.includes(x));const dis=pool.filter((x,q)=>(q*7+jn*3)%4===0).slice(0,3);const opts=TB_POOL.filter(x=>T.cols.includes(x)||dis.includes(x));
+  const sel='<select class="tb-h"><option value="">?</option>'+opts.map(x=>'<option>'+x+'</option>').join('')+'</select>';
   const cell=(r,c)=>'<td><input class="tb-in" data-r="'+r+'" data-c="'+c+'" inputmode="decimal" aria-label="Zeile '+(r+1)+', Spalte '+(c+1)+'"></td>';
-  let h='<div class="tbwrap" data-f="'+j+'"><p class="tb-how">'+(T.k==='conv'
-    ?'<b>So rechnest du um:</b> Mach eine Tabelle. Oben stehen die beiden Einheiten. In die 1. Zeile kommt, wie viel '+T.from+' <b>1 '+T.to+'</b> sind. In die 2. Zeile kommt deine Zahl in '+T.from+' – daneben das Ergebnis in '+T.to+'.'
-    :'<b>So rechnest du mit Prozent:</b> Mach eine Tabelle. Oben stehen % und die Einheit. 1. Zeile: <b>100 %</b> – das ist das Ganze. 2. Zeile: <b>1 %</b> (durch 100). 3. Zeile: <b>'+T.p+' %</b> (mal '+T.p+').')+'</p>';
-  h+='<table class="tb"><thead><tr><th>'+sel+'</th><th>'+sel+'</th></tr></thead><tbody>';for(let r=0;r<rows;r++)h+='<tr>'+cell(r,0)+cell(r,1)+'</tr>';return h+'</tbody></table></div>';}
-function tblCheck(T,box,tol){const H=[...box.querySelectorAll('.tb-h')].map(x=>x.value),V=[...box.querySelectorAll('tbody tr')].map(tr=>[...tr.querySelectorAll('input')].map(i=>parseNum(i.value)));
+  let h='<div class="tbwrap" data-f="'+j+'"><p class="tb-how">'+T.how+'</p><table class="tb"><thead><tr>'+T.cols.map(()=>'<th>'+sel+'</th>').join('')+'</tr></thead><tbody>';
+  T.rows.forEach((_,r)=>{h+='<tr>'+T.cols.map((_,c)=>cell(r,c)).join('')+'</tr>';});return h+'</tbody></table></div>';}
+function tblCheck(T,box,tol){
+  if(T.k==='arc'){const F=[...box.querySelectorAll('.arc-fi')].map(i=>parseNum(i.value)),V=[...box.querySelectorAll('.arc-v')].map(i=>parseNum(i.value));
+    if(F.some(isNaN)||V.some(isNaN))return {miss:true};const near=(a,b)=>Math.abs(a-b)<=tol(b);
+    if(F.some((x,q)=>x!==T.f[q]))return {msg:T.msgs[0],bad:'f'};
+    if(V.some((x,q)=>!near(x,T.vals[q])))return {msg:T.msgs[1],bad:'v'};return {ok:true};}const H=[...box.querySelectorAll('.tb-h')].map(x=>x.value),V=[...box.querySelectorAll('tbody tr')].map(tr=>[...tr.querySelectorAll('input')].map(i=>parseNum(i.value)));
   if(H.some(x=>!x)||V.some(r=>r.some(isNaN)))return {miss:true};
+  if(new Set(H).size!==H.length||!T.cols.every(c=>H.includes(c)))return {msg:'Schau oben in die Tabelle: Welche Einheiten brauchst du? ('+(T.k==='pct'?'Prozent und die Einheit':T.k==='conv'?'von '+T.cols[0]+' bis '+T.cols[T.cols.length-1]:'die Einheit aus dem Text und die vom Ergebnis')+')',bad:'h'};
   const near=(a,b)=>Math.abs(a-b)<=tol(b);
-  if(T.k==='conv'){const iF=H.indexOf(T.from),iT=H.indexOf(T.to);if(iF<0||iT<0||iF===iT)return {msg:'Schau oben in die Tabelle: Du rechnest von '+T.from+' in '+T.to+' um – diese beiden Einheiten kommen oben hin.',bad:'h'};
-    if(!(near(V[0][iF],T.f)&&near(V[0][iT],1)))return {msg:'1. Zeile: Wie viel '+T.from+' sind 1 '+T.to+'? ('+(T.f===100?'1 m = 100 cm':'1 m² = 10 000 cm², weil 100 · 100')+')',bad:0};
-    if(!near(V[1][iF],T.val))return {msg:'2. Zeile: Schreib deine Zahl in '+T.from+' hin.',bad:1};
-    if(!near(V[1][iT],T.val/T.f))return {msg:'2. Zeile: Wie oft passen '+T.f+' '+T.from+' hinein? Rechne : '+T.f+'.',bad:1};return {ok:true,res:V[1][iT]};}
-  const iP=H.indexOf('%'),iU=H.indexOf(T.u);if(iP<0||iU<0||iP===iU)return {msg:'Schau oben in die Tabelle: % und '+T.u+' kommen oben hin.',bad:'h'};
-  if(!(near(V[0][iP],100)&&near(V[0][iU],T.val)))return {msg:'1. Zeile: 100 % – das ist das Ganze ('+T.u+' von vorher).',bad:0};
-  if(!(near(V[1][iP],1)&&near(V[1][iU],T.val/100)))return {msg:'2. Zeile: 1 % – rechne beide Seiten : 100.',bad:1};
-  const p3=V[2][iP];if(!(near(p3,T.p)||near(p3,100+T.p)))return {msg:'3. Zeile: Wie viel Prozent brauchst du? Schau in den Text.',bad:2};
-  if(!near(V[2][iU],T.val*p3/100))return {msg:'3. Zeile: Rechne die 1 % mal '+fmt(p3)+'.',bad:2};return {ok:true};}
+  for(let r=0;r<T.rows.length;r++){if(!T.rows[r].some(exp=>H.every((c,ci)=>near(V[r][ci],exp[c]))))return {msg:T.msgs[r],bad:r};}
+  return {ok:true};}
 function stepPurpose(){const t=task,P=t.purpose,TB=P.fields.map((f,j)=>tblKind(P,j,t));
-  const d=addStep(nextNo(),'Jetzt die eigentliche Frage','<p>'+P.ask+'</p>'+P.fields.map(([l,val,u],j)=>{const T=TB[j];
-      if(T&&T.k==='conv')return tblHTML(T,j)+'<div class="eq"><span>'+l+'</span><input class="n wide" inputmode="decimal" aria-label="Feld '+(j+1)+'"><span>'+u+'</span></div>';
-      if(T&&T.k==='pct')return tblHTML(T,j)+'<div class="eq"><span>'+l+'</span><input class="n wide" inputmode="decimal" aria-label="Feld '+(j+1)+'"><span>'+u+'</span></div>';
-      return '<div class="eq"><span>'+l+'</span><input class="n wide" inputmode="decimal" aria-label="Feld '+(j+1)+'"><span>'+u+'</span></div>';}).join('')+'<button class="check solo">Prüfen</button>');
+  const d=addStep(nextNo(),'Jetzt die eigentliche Frage','<p>'+P.ask+'</p>'+P.fields.map(([l,val,u],j)=>(TB[j]?TB[j].map((T,k)=>tblHTML(T,j+'-'+k)).join(''):'')+'<div class="eq"><span>'+l+'</span><input class="n wide" inputmode="decimal" aria-label="Feld '+(j+1)+'"><span>'+u+'</span></div>').join('')+'<button class="check solo">Prüfen</button>');
   const ins=[...d.querySelectorAll('.eq input')],W=P.fields.map(f=>f[1]),tol=w=>Math.max(0.06,Math.abs(w)*0.012),tolT=w=>Math.max(0.0006,Math.abs(w)*0.012);
-  const fillTbl=(T,box)=>{const H=box.querySelectorAll('.tb-h'),I=[...box.querySelectorAll('tbody input')];
-    if(T.k==='conv'){H[0].value=T.from;H[1].value=T.to;[T.f,1,T.val,T.val/T.f].forEach((v,q)=>I[q].value=fmt(v));}
-    else{H[0].value='%';H[1].value=T.u;[100,T.val,1,T.val/100,T.p,T.val*T.p/100].forEach((v,q)=>I[q].value=fmt(v));}};
-  const solve=d.__solve=()=>{TB.forEach((T,j)=>{if(T)fillTbl(T,d.querySelector('.tbwrap[data-f="'+j+'"]'));});ins.forEach((i,j)=>i.value=fmt(W[j]));right(d,'Super, Aufgabe gelöst!');
+  const fillTbl=(T,box)=>{if(T.k==='arc'){box.querySelectorAll('.arc-fi').forEach((i,q)=>i.value=T.f[q]);box.querySelectorAll('.arc-v').forEach((i,q)=>i.value=fmt(Math.round(T.vals[q]*1e6)/1e6));return;}const H=[...box.querySelectorAll('.tb-h')],I=[...box.querySelectorAll('tbody tr')];T.cols.forEach((c,ci)=>H[ci].value=c);
+    T.rows.forEach((alts,r)=>{const ex=alts[0];T.cols.forEach((c,ci)=>I[r].querySelectorAll('input')[ci].value=fmt(Math.round(ex[c]*1e6)/1e6));});};
+  const solve=d.__solve=()=>{TB.forEach((L,j)=>{if(L)L.forEach((T,k)=>fillTbl(T,d.querySelector('.tbwrap[data-f="'+j+'-'+k+'"]')));});ins.forEach((i,j)=>i.value=fmt(W[j]));right(d,'Super, Aufgabe gelöst!');
     P.fields.forEach(([l,val,u],j)=>addWay(l.replace(/<[^>]+>/g,'')+' '+fmt(val)+' '+u,j===P.fields.length-1?'final':''));finish();};
   bindCheck(d,()=>{d.querySelectorAll('.tb-in,.tb-h').forEach(x=>x.classList.remove('bad'));
-    /* Feld für Feld von oben: erst die Tabelle, dann die Zeile darunter */
+    /* von oben nach unten: erst die Tabelle, dann die Zeile darunter */
     for(let j=0;j<P.fields.length;j++){const T=TB[j];
-      if(T){const box=d.querySelector('.tbwrap[data-f="'+j+'"]'),r=tblCheck(T,box,tolT);
-        if(r.miss){note(d,'Füll zuerst die ganze Tabelle aus – auch die Einheiten oben.');box.scrollIntoView({block:'nearest'});return;}
-        if(!r.ok){if(r.bad==='h')box.querySelectorAll('.tb-h').forEach(x=>x.classList.add('bad'));else box.querySelectorAll('tbody tr')[r.bad].querySelectorAll('input').forEach(x=>x.classList.add('bad'));wrong(d,r.msg,solve);return;}}
+      if(T)for(let k=0;k<T.length;k++){const box=d.querySelector('.tbwrap[data-f="'+j+'-'+k+'"]'),r=tblCheck(T[k],box,tolT);
+        if(r.miss){note(d,T[k].k==='arc'?'Füll zuerst alle Felder bei den Bögen aus.':'Füll zuerst die ganze Tabelle aus – auch die Einheiten oben.');box.scrollIntoView({block:'nearest'});return;}
+        if(!r.ok){if(r.bad==='f')box.querySelectorAll('.arc-fi').forEach(x=>x.classList.add('bad'));else if(r.bad==='v')box.querySelectorAll('.arc-v').forEach(x=>x.classList.add('bad'));else if(r.bad==='h')box.querySelectorAll('.tb-h').forEach(x=>x.classList.add('bad'));else box.querySelectorAll('tbody tr')[r.bad].querySelectorAll('input').forEach(x=>x.classList.add('bad'));wrong(d,r.msg,solve);return;}}
       const a=parseNum(ins[j].value);if(isNaN(a)){note(d,'Bitte alle Felder ausfüllen.');return;}
       if(Math.abs(a-W[j])>tol(W[j])){wrong(d,P.fields[j][3]||'Rechne die Zeile „'+P.fields[j][0].replace(/<[^>]+>/g,'')+'“ noch einmal nach.',solve);return;}}
     solve();});}
