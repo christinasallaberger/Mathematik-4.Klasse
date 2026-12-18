@@ -247,7 +247,7 @@ details.merkebox .hint{display:none}
 .hkline .fbexpr sup{font-size:.6em}
 .welcome{margin:8px auto;max-width:900px;padding:10px 14px;border-radius:12px;background:#dcfce7;border:2px solid #16a34a;color:#14532d;font-weight:700}
 .merkebox h3.mbh{margin:14px 0 4px;font-size:18px}
-.strip{max-width:420px;margin:6px 0 12px}.striplab{font-size:14px;color:#64748b}.stripnote{font-size:15px;color:#475569;text-align:center;margin-top:2px}
+.strip{max-width:420px;margin:6px 0 12px}.striplab{font-size:14px;color:#64748b}.stripnote{font-size:15px;color:#475569;text-align:center;margin-top:2px}.sp-replay{display:block;margin:2px auto 0;font-size:14px}.sp-replay:disabled{display:none}@keyframes spDrop{0%{transform:translateY(-46px);opacity:0}30%{opacity:1}100%{transform:none;opacity:1}}@keyframes spCut{0%,100%{opacity:0}20%,80%{opacity:1}}.sp-part{animation:spDrop .8s ease both}.sp-cut{opacity:0;animation:spCut 2.4s ease .4s both}@media (prefers-reduced-motion:reduce){.sp-part,.sp-cut{animation:none}}
 .tl-tiles{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.tl-tile{min-width:64px;padding:10px 14px;font:italic 22px Georgia,serif;border:2px solid #1e293b;border-radius:10px;background:#fff;cursor:pointer}.tl-tile.sel{background:#fde68a;border-color:#b45309;box-shadow:0 0 0 3px #fcd34d}.tl-tile.used{opacity:.35}.tl-fig{margin:6px 0}.tl-big{background:#fffdf5;border-radius:10px}
 </style>
 </head>
@@ -1242,37 +1242,20 @@ function fbBuild(box,lhs,corrTok,extra,onCheck){const t=task;let cur=[];
   box.querySelectorAll('.fbt').forEach(b=>b.onclick=()=>{if(box.dataset.done)return;const x=b.dataset.x;if(x==='⌫')cur.pop();else cur.push(x);draw_();});
   box.querySelector('.fbchk').onclick=()=>{if(box.dataset.done)return;if(!cur.length)return;onCheck(fbSame(cur,corrTok),cur,()=>{box.dataset.done=1;cur=corrTok.slice();draw_();box.querySelectorAll('button').forEach(b=>b.disabled=true);});};}
 /* ---------- Denkweg Stufe 2: das Gesuchte (c, e …) über ein Zwischenstück (x, e/2 …) ---------- */
-function stepDenk2(){const t=task,[n,l]=t.post,letters=l.split(' = ')[0],U=formel().l,corr=nmW(n)+' = '+letters;
-  const plain=s=>s.replace(/<[^>]+>/g,'');
-  /* nur verdoppeln (e = 2 · e/2): kein eigener Schritt – das Verdoppeln kommt am Ende beim Ausrechnen */
-  const dbl=t.post[2];if(typeof dbl==='function'&&Math.abs(dbl(1)-2)<1e-9&&Math.abs(dbl(7)-14)<1e-9){t.midDone=true;t.wayTarget=t.wayEl.querySelector('.wside');(task.level==='ahs'?(task.tapDone?stepResult:stepTapUnk):window.CLASSIFY&&task.given&&task.given.length?stepClassify:task.pre&&task.pre.length?stepPre:stepFind)();return;}
-  let ds=[letters.replace(/−/g,'§').replace(/\+/g,'−').replace(/§/g,'+'),letters.replace(/2 · /g,''),letters.replace(/ · /g,' : ')].map(x=>nmW(n)+' = '+x).filter((x,i,a)=>plain(x)!==plain(corr)&&a.findIndex(y=>plain(y)===plain(x))===i);
-  const corrTok=fbTokens(letters,t),extra=['+','·',':'].filter(x=>!corrTok.includes(x)).slice(0,2).concat((t.given||[]).filter(n=>!corrTok.includes(n)).slice(0,1));
-  /* Buchstaben in der Formel: das Pythagoras-Stück fehlt, der Rest ist gegeben */
-  const names=Object.keys(t.vals).filter(k=>k!==n&&(letters.includes(nmH(k))||new RegExp('(^|[^A-Za-z_/])'+k.replace(/[/]/g,'\\/')+'(?![A-Za-z_/])').test(plain(letters)))).sort((a,b)=>plain(letters).indexOf(a)-plain(letters).indexOf(b));
-  const vs=names.includes(U)?names:names.concat([U]);
-  const d=addStep(nextNo(),'Wie berechnest du '+plain(nmW(n))+'?','<p>Wie berechnest du '+nmW(n)+'? <b>Schreib die Formel selbst auf</b> – tippe dazu die Bausteine der Reihe nach an.</p><div class="fbx"></div><div class="dk2"></div>');
-  let lockFb=null;const part2=()=>{lockFb&&lockFb();
-    const box=d.querySelector('.dk2');box.innerHTML='<p><b>Was davon hast du schon – was fehlt dir noch?</b></p>'+vs.map((v,j)=>'<div class="clrow"><span class="clname">'+nmW(v)+'</span><div class="clopts" data-r="'+j+'"><button class="clb" data-k="geg">gegeben</button><button class="clb" data-k="feh">fehlt noch</button></div></div>').join('')+'<button class="check solo">Prüfen</button>';
-    const pk={};box.querySelectorAll('.clopts').forEach(g=>g.querySelectorAll('.clb').forEach(b=>b.onclick=()=>{if(d.classList.contains('solved'))return;g.querySelectorAll('.clb').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');pk[g.dataset.r]=b.dataset.k;}));
-    const st=v=>v===U?'feh':'geg';
-    const solve=()=>{box.querySelectorAll('.clopts').forEach(g=>{const k=st(vs[+g.dataset.r]);g.querySelectorAll('.clb').forEach(b=>{b.classList.toggle('sel',b.dataset.k===k);if(b.dataset.k===k)b.classList.add('good');});});
-      right(d,'Genau! '+nmW(U)+' fehlt dir noch – das rechnest du jetzt <b>daneben in der Nebenrechnung</b> mit Pythagoras aus und setzt es dann links ein.');
-      t.wayTarget=t.wayEl.querySelector('.wmid')||t.wayEl.querySelector('.wmain');addWay(corr);t.midDone=true;t.wayTarget=t.wayEl.querySelector('.wside');draw();(t._denkFirst?stepIdentify:task.level==='ahs'?(task.tapDone?stepResult:stepTapUnk):window.CLASSIFY&&task.given&&task.given.length?stepClassify:task.pre&&task.pre.length?stepPre:stepFind)();};
-    bindCheck(box,()=>{if(Object.keys(pk).length<vs.length){note(d,'Tippe bei jedem Buchstaben etwas an.');return;}
-      const bad=vs.findIndex((v,j)=>pk[j]!==st(v));if(bad<0){solve();return;}const v=vs[bad];
-      wrong(d,st(v)==='feh'?nmW(v)+' hast du noch nicht – das musst du mit Pythagoras ausrechnen.':nmW(v)+' steht schon in deiner Skizze.',solve);});};
-  fbBuild(d.querySelector('.fbx'),nmW(n),corrTok,extra,(ok,cur,lock)=>{lockFb=lock;if(ok){lock();part2();}else wrong(d,'Diese Formel stimmt noch nicht. Schau in deine Skizze: Wie setzt sich '+nmW(n)+' zusammen?',part2);});}
+function stepDenk2(){/* kein Formel-Basteln („Wie berechnest du f?“): die Formel kommt nur in den Rechenweg, gerechnet wird später gleich mit Zahlen */
+  const t=task,[n,l]=t.post,letters=l.split(' = ')[0],corr=nmW(n)+' = '+letters;
+  t.wayTarget=t.wayEl.querySelector('.wmid')||t.wayEl.querySelector('.wmain');addWay(corr);t.midDone=true;t.wayTarget=t.wayEl.querySelector('.wside');draw();(t._denkFirst?stepIdentify:task.level==='ahs'?(task.tapDone?stepResult:stepTapUnk):window.CLASSIFY&&task.given&&task.given.length?stepClassify:task.pre&&task.pre.length?stepPre:stepFind)();}
 /* Formel für ein Zwischenstück (z. B. x = (a − c) : 2) selbst aufschreiben, bevor gerechnet wird */
 /* Streckenbild (wie in der ersten Tagesübung): zeigt, wie sich ein Stück aus den gegebenen Strecken zusammensetzt */
-function stripSVG(sp){const tot=sp.parts.reduce((s,p)=>s+p[1],0),X0=8,W=304;let x=X0,o='';
-  /* oben: die ganze Strecke als ein Balken */
-  o+='<rect x="'+X0+'" y="4" width="'+W+'" height="34" rx="2" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><text x="'+(X0+W/2)+'" y="27" text-anchor="middle" font-size="19" font-family="Georgia,serif" font-style="italic">'+sp.whole+'</text>';
-  o+='<path d="M'+X0+' 42 v6 M'+(X0+W)+' 42 v6" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="2 2"/>';
-  /* darunter: dieselbe Strecke in ihre Teile zerlegt */
+function stripSVG(sp){const tot=sp.parts.reduce((s,p)=>s+p[1],0),X0=8,W=304;let x=X0,o='',cuts='';
+  /* oben: die ganze Strecke als ein Balken – dann wird sie (animiert) in ihre Teile zerlegt */
+  o+='<g class="sp-whole"><rect x="'+X0+'" y="4" width="'+W+'" height="34" rx="2" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><text x="'+(X0+W/2)+'" y="27" text-anchor="middle" font-size="19" font-family="Georgia,serif" font-style="italic">'+sp.whole+'</text></g>';
   sp.parts.forEach((p,i)=>{const w=p[1]/tot*W,c=p[2]?['#dbe8fe','#1d4ed8']:['#fde7c2','#b45309'],fs=Math.min(19,Math.max(12,w/(p[0].length*0.55+0.5)));
-    o+='<rect x="'+x+'" y="50" width="'+w+'" height="34" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="2"/><text x="'+(x+w/2)+'" y="'+(67+fs*0.35)+'" text-anchor="middle" font-size="'+fs.toFixed(1)+'" font-family="Georgia,serif" font-style="italic">'+p[0]+'</text>';x+=w;});
-  return '<div class="strip"><div class="striplab">Streckenbild:</div><svg viewBox="0 0 320 88" style="width:100%">'+o+'</svg>'+(sp.note?'<div class="stripnote">'+sp.note+'</div>':'')+'</div>';}
+    if(i>0)cuts+='<line class="sp-cut" x1="'+x+'" y1="1" x2="'+x+'" y2="41" stroke="#dc2626" stroke-width="3" stroke-dasharray="4 3"/>';
+    o+='<g class="sp-part" style="animation-delay:'+(1.3+i*0.5).toFixed(2)+'s"><rect x="'+x+'" y="50" width="'+w+'" height="34" fill="'+c[0]+'" stroke="'+c[1]+'" stroke-width="2"/><text x="'+(x+w/2)+'" y="'+(67+fs*0.35)+'" text-anchor="middle" font-size="'+fs.toFixed(1)+'" font-family="Georgia,serif" font-style="italic">'+p[0]+'</text></g>';x+=w;});
+  o+=cuts;
+  return '<div class="strip"><div class="striplab">Streckenbild:</div><svg viewBox="0 0 320 88" style="width:100%">'+o+'</svg>'+(sp.note?'<div class="stripnote">'+sp.note+'</div>':'')+'<button type="button" class="link sp-replay" onclick="spReplay(this)">▶ Nochmal ansehen</button></div>';}
+function spReplay(b){const s=b.closest('.strip').querySelector('svg'),c=s.cloneNode(true);s.replaceWith(c);}
 function stripFor(nameH,lettersH,post){try{const t=task,cl=x=>String(x).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim(),n=cl(nameH),L=cl(lettersH);
   const V=k=>t.vals&&t.vals[k]!=null?fmt(t.vals[k]):null,num=k=>t.vals&&t.vals[k]!=null?+t.vals[k]:1,eq=k=>V(k)!=null?k+' = '+V(k):k;let m;
   if((m=L.match(/^([a-z])\s*:\s*2$/))){const X=m[1];return stripSVG({whole:eq(X),parts:[[X+'/2',1],[X+'/2',1]],note:t.figKey==='deltoid'||/Deltoid/.test(t.figName||'')?'Beim Deltoid wird f halbiert (e nicht!).':'Die Diagonalen halbieren einander.'});}
