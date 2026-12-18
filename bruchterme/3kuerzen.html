@@ -438,9 +438,9 @@ function factorIssue(f){
   if(d<=0||P.terms(b)===1)return null;
   if(f.exp>1&&d>1)return '('+polyH(b)+') kannst du noch weiter zerlegen.';
   const ct=P.content(b);
-  if(d===1)return ct>1?'Bei ('+polyH(b)+') kannst du noch '+ct+' herausheben.':null;
+  if(d===1)return ct>1?'Bei ('+polyH(b)+') kannst du noch herausheben.':null;
   if(!b[0])return 'Bei ('+polyH(b)+') kannst du noch '+X+' herausheben.';
-  if(ct>1)return 'Bei ('+polyH(b)+') kannst du noch '+ct+' herausheben – danach brauchst du eine binomische Formel.';
+  if(ct>1)return 'Bei ('+polyH(b)+') kannst du noch herausheben.';
   return '('+polyH(b)+') kannst du noch mit einer binomischen Formel zerlegen.';
 }
 function judgeFactor(d,s){
@@ -499,22 +499,25 @@ function partStep(e,k,s,mono){
   const r=parsePoly(val);
   if(!r.err&&P.eq(r.p,sPoly(s))){
     const L=e.v[k+'_L']=e.v[k+'_L']||[];
-    const orig=normIn(polyPlain(sPoly(s)));
-    if(normIn(val)===orig||L.some(l=>normIn(l)===normIn(val)))return 'same';
-    L.push(val.trim());e.v[k]='';return 'inter';
+    /* gleiche Zeile = gleiche Faktoren, egal in welcher Reihenfolge */
+    const fkeyOf=v=>{const q=parsePoly(v);if(q.err)return normIn(v);if(!q.factors)return 'S:'+polyPlain(q.p);
+      return q.factors.map(f=>polyPlain(f.base||f.p)+'^'+(f.exp||1)).sort().join('*');};
+    const me=fkeyOf(val);
+    if(me===fkeyOf(polyPlain(sPoly(s)))||L.some(l=>fkeyOf(l)===me))return 'same';
+    L.push(val.trim());e.v[k]='';return {inter:true,text:res.text||''};
   }
   return res;
 }
 /* alle Teile einer Nebenrechnung prüfen; parts = [[key, label, S]] */
 function partsCheck(e,step,parts,okText){
   const st=parts.map(([k,lab,s,mono])=>({k,r:partStep(e,k,s,mono)}));
-  st.forEach(({k,r})=>{e.m[k]=r==='ok'?'ok':(r&&r.text)?'bad':null;e.h[k]=(r&&r.text)?r.text:'';});
+  st.forEach(({k,r})=>{const it=r&&r.inter;e.m[k]=r==='ok'?'ok':(!it&&r&&r.text)?'bad':null;e.h[k]=(!it&&r&&r.text)?r.text:'';});
   if(st.every(x=>x.r==='ok')){advance(e,step,okText);return;}
-  const bad=st.filter(x=>x.r&&typeof x.r==='object'&&!x.r.fmt);
+  const bad=st.filter(x=>x.r&&typeof x.r==='object'&&!x.r.fmt&&!x.r.inter);
   if(bad.length){fail(e,step,'Da stimmt etwas nicht – schau dir die rot markierte Zeile an.');return;}
   if(st.some(x=>x.r&&x.r.fmt)){hint(e,step,'Kontrolliere die Schreibweise in der markierten Zeile.');return;}
-  if(st.some(x=>x.r==='inter')){hint(e,step,'✓ Richtig! Rechne in der nächsten Zeile weiter, bis alles in Faktoren zerlegt ist.');e.msg[step].kind='ok';return;}
-  if(st.some(x=>x.r==='same')){hint(e,step,'Das steht schon da – mach den nächsten Schritt: herausheben oder binomische Formel.');return;}
+  {const it=st.find(x=>x.r&&x.r.inter);if(it){hint(e,step,'✓ Richtig gerechnet – aber noch nicht fertig. '+(it.r.text||'Zerlege weiter.'));e.msg[step].kind='ok';return;}}
+  if(st.some(x=>x.r==='same')){hint(e,step,'Das steht schon da (nur anders geordnet). Was kannst du noch zerlegen?');return;}
   hint(e,step,'Schreib die nächste Zeile in das leere Feld.');
 }
 /* Zeilen eines Teils anzeigen: Zwischenzeilen + aktives Feld bzw. Endergebnis */
