@@ -211,7 +211,8 @@ button.slot.mA:not(.tgt){border-color:#2563eb;background:#eff6ff}button.slot.mB:
 .heftgrid .fr{font-size:1.15rem}
 @media (max-width:700px){.heftgrid{grid-template-columns:1fr}.heftgrid .nr{border-left:0;border-top:3px solid var(--bad)}}
 .repnote{font-size:.85rem;font-weight:600;color:var(--warn,#b45309)}
-.kbhint{display:block;font-size:.85rem;color:#5a6577;margin:.15rem 0 .25rem}
+.modesw{display:inline-flex;gap:.25rem;margin-left:auto}.modesw .mini.on{background:var(--navy,#1b2f6b);color:#fff}
+.quick .qtask{font-size:1.25rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.6rem 0}.quick .qbed{margin:.4rem 0 .6rem}
 </style>
 </head>
 <body>
@@ -667,7 +668,7 @@ const KB={
     group.forEach(g=>{KB.cur[g.key]=g.tiles;});
     let tg=e.v._kbT;if(!group.some(g=>g.key===tg))tg=group[0].key;
     const G=group.find(g=>g.key===tg);
-    let h='<div class="bank kb"><span class="bl">'+(group.length>1?'Kärtchen kommen in:':'Kärtchen antippen:')+'</span><span class="kbhint">Etwas vergessen? Tipp ins Feld an die Stelle – das Kärtchen kommt dorthin.</span>';
+    let h='<div class="bank kb"><span class="bl">'+(group.length>1?'Kärtchen kommen in:':'Kärtchen antippen:')+'</span>';
     if(group.length>1)h+=group.map(g=>' <button type="button" class="mini tg'+(g.key===tg?' on':'')+'" data-tok="KT|'+g.key+'">'+g.lab+'</button>').join('');
     h+='</div><div class="bank">'+G.tiles.map((x,i)=>'<button type="button" class="tok tile'+(/^[()+\-]$|^\^2$/.test(x.t)?' op':'')+'" data-tok="K|'+G.key+'|'+i+'">'+x.h+'</button>').join(' ')+
       ' <button type="button" class="mini" data-tok="K|'+G.key+'|del" aria-label="letztes Kärtchen löschen">⌫ zurück</button></div>';
@@ -676,14 +677,22 @@ const KB={
     if(id.startsWith('KT|')){e.v._kbT=id.slice(3);return true;}
     if(!id.startsWith('K|'))return false;
     const [,key,i]=id.split('|'),hist=e.v[key+'_kh']=e.v[key+'_kh']||[];let v=e.v[key]||'';
-    /* Einfügen/Löschen an der Stelle, an die man ins Feld getippt hat (sonst am Ende) */
-    let p=KBC[key];if(p==null||p>v.length)p=v.length;
-    if(i==='del'){if(p>0){const toks=(KB.cur[key]||[]).map(x=>x.t).filter(t=>t&&p>=t.length&&v.slice(p-t.length,p)===t).sort((a,b)=>b.length-a.length);
-        const n=toks.length?toks[0].length:1;v=v.slice(0,p-n)+v.slice(p);p-=n;if(hist.length)hist.pop();}}
-    else{const x=(KB.cur[key]||[])[+i];if(!x)return true;v=v.slice(0,p)+x.t+v.slice(p);p+=x.t.length;hist.push(x.t);}
-    KBC[key]=p;
+    if(i==='del'){const last=hist[hist.length-1];if(last&&v.endsWith(last)){v=v.slice(0,-last.length);hist.pop();}else v=v.slice(0,-1);}
+    else{const x=(KB.cur[key]||[])[+i];if(!x)return true;v+=x.t;hist.push(x.t);}
     e.v[key]=v;e.m[key]=null;e.h[key]='';e.v._kbT=key;return true;}
 };
+
+/* Schnellmodus (Standard AHS „Nur Ergebnis“): Bruch-Ergebnis + Bedingungen prüfen */
+function qFrac(rn,rd,v,on,od,roots){
+  const r=judgeReduced(rn,rd,v.qn||'',v.qd||'',on,od);
+  if(r.empty)return {fmt:true,text:'Schreib das Ergebnis in die Felder.'};
+  if(r.fmt)return {fmt:true,text:r.text};
+  if(!r.ok)return {text:r.text||'Das Ergebnis stimmt nicht.',bad:['qn','qd']};
+  if(roots){const b=parseNums(v.qb||'');
+    if(b.empty)return {fmt:true,text:'Gib auch die Bedingungen an.'};
+    if(b.err)return {fmt:true,text:b.err};
+    if(roots.some(x=>!b.nums.includes(x))||b.nums.some(x=>!roots.includes(x)))return {text:'Ergebnis richtig – die Bedingungen stimmen nicht.',bad:['qb']};}
+  return {ok:true};}
 
 /* ================= Übung: Zerlegen in Faktoren (Herausheben + binomische Formeln) ================= */
 /* Aufgabe: Term = außen · q ; außen = c·x^k ; q = Klammer ; fs = Zerlegung von q (null = nicht zerlegbar) ; form = 0 keine, 1/2/3 binomische Formel */
@@ -724,6 +733,12 @@ const oA=t=>({q:t.q,a:t.fs[0][0],b:Math.abs(t.fs[0][1]),form:t.form});
 const finalH=t=>t.fs&&t.form>0?sH(fullS(t),true):step1H(t);
 
 const CFG={
+  quick:t=>({expr:true}),
+  quickCheck:(t,v)=>{const val=v.qr||'';if(!val.trim())return {fmt:true,text:'Schreib das Ergebnis in das Feld.'};
+    if(t.form>0){const res=judgeFactor(fullS(t),val);return res.ok?{ok:true}:res.fmt?{fmt:true,text:res.text}:{text:res.text||'Das stimmt nicht.',bad:['qr']};}
+    if(hasOuter(t)){const e=newEx(t);e.v.h0=val;CFG.STEPS[0].check(e);if(e.step>0)return {ok:true};const m=e.msg[0]||{};return m.kind==='hint'?{fmt:true,text:m.text}:{text:m.text||'Das stimmt nicht.',bad:['qr']};}
+    const r=parsePoly(val);if(r.err)return {fmt:true,text:r.err};
+    return P.eq(r.p,origP(t))?{ok:true}:{text:'Das stimmt nicht.',bad:['qr']};},
   N_EX:8,STORE:'zerlegen2:',ABG_SALT:'zerlegen-4kl',ABG_UEBUNG:'4. Klasse · Zerlegen in Faktoren',
   GEN:GEN_A,
   build:g=>g,
@@ -918,19 +933,37 @@ function card(e,s){
   const st=STEPS[s];
   return '<div class="stepcard '+(e.step===s?'active':'done')+'"><h3>'+stepNo(e,s)+'. '+st.title(e)+'</h3>'+(e.step===s?st.body(e):'<div class="donetxt">✓ '+st.done(e)+'</div>')+msgHTML(e,s)+'</div>';
 }
+/* ================= Standard AHS: „Nur Ergebnis“ – ohne Anleitung nur das Ergebnis eingeben ================= */
+let QMODE='g';try{QMODE=localStorage.getItem(CFG.STORE+'qmode')||'g';}catch(_){}
+const quickOn=e=>!!CFG.quick&&level==='ahs'&&QMODE==='q'&&e.step<DONE;
+function quickHTML(e){const t=e.t,q=CFG.quick(t),fm=e.qm||{};let h='<div class="auftrag"><p><b>Nur Ergebnis:</b> Rechne im Heft und gib nur das Ergebnis ein.</p></div>';
+  h+='<div class="quick"><div class="qtask">'+CFG.taskH(t)+' = '+(q.frac?frInp(e,'qn','qd','',''):inp(e,'qr','Ergebnis',''))+'</div>';
+  if(q.bed)h+='<div class="qbed">'+X+' ≠ <input class="pin sm'+(fm.qb?' '+fm.qb:'')+'" data-k="qb" data-nums value="'+esc(e.v.qb||'')+'" autocomplete="off" spellcheck="false" aria-label="Bedingungen" placeholder="z. B. 2; -2"><span class="prev" data-prev></span></div>';
+  h+='<div class="actions"><button type="button" data-act="qcheck">Prüfen</button>'+((e.qtries||0)>=2?' <button type="button" class="ghost" data-act="qshow">Lösung zeigen</button>':'')+'</div>';
+  if(e.qmsg)h+='<p class="msg '+e.qmsg.kind+'"><span>'+e.qmsg.text+'</span></p>';
+  return h+'</div>';}
+function quickCheck(e){const g=curG(),res=CFG.quickCheck(e.t,e.v);
+  ['qn','qd','qr','qb'].forEach(k=>{e.m[k]=null;});
+  if(res.ok){for(let s=0;s<DONE;s++)if(applies(e,s)&&s>=e.step)STEPS[s].show(e);
+    e.step=DONE;e.msg={};e.qmsg=null;e.quickDone=true;tTick();addRepeat(g,e);return;}
+  e.qmsg={kind:res.fmt?'hint':'bad',text:res.text};
+  if(!res.fmt){e.err++;e.qtries=(e.qtries||0)+1;(res.bad||[]).forEach(k=>{e.m[k]='bad';});}}
+function quickShow(e){const g=curG();for(let s=e.step;s<DONE;s++)if(applies(e,s))showSolution(e,s);e.step=DONE;e.qmsg=null;tTick();addRepeat(g,e);}
 function renderEx(focus){
   const g=curG(),e=curEx(),t=e.t,cur=g.cur;
   let h='<div class="nav"><button type="button" class="ghost" data-act="prev" aria-label="Vorheriges Beispiel"'+(cur===0?' disabled':'')+'>◀</button>'+
     '<div class="dots" role="group" aria-label="Beispiele">'+g.ex.map((x,k)=>'<button type="button" class="dot '+exStatus(x)+(k===cur?' cur':'')+'" data-go="'+k+'" aria-label="Beispiel '+(k+1)+(x.rep!==undefined?' (Wiederholung)':'')+'"'+(k===cur?' aria-current="true"':'')+'>'+(k+1)+(x.rep!==undefined?'↻':'')+'</button>').join('')+'</div>'+
     '<button type="button" class="ghost" data-act="next" aria-label="Nächstes Beispiel"'+(cur===g.ex.length-1?' disabled':'')+'>▶</button>'+
+    (CFG.quick&&level==='ahs'?'<span class="modesw" role="group" aria-label="Arbeitsweise"><button type="button" class="mini'+(QMODE==='g'?' on':'')+'" data-act="mode-g">Mit Anleitung</button><button type="button" class="mini'+(QMODE==='q'?' on':'')+'" data-act="mode-q">Nur Ergebnis</button></span>':'')+
     '<span class="round">Runde '+g.round+'</span><button type="button" class="mini" data-act="newround">'+(Date.now()-nrArm<5000?'Sicher? Nochmal tippen':'Neue Runde')+'</button></div>';
   h+='<div class="head"><span class="num">'+(cur+1)+'</span><h2>'+(e.rep!==undefined?'<span class="repnote">↻ Noch einmal: Beispiel '+(e.rep+1)+'</span> ':'')+CFG.question(t)+'</h2></div>';
-  if(CFG.page)h+=CFG.page(e);
+  if(quickOn(e))h+=quickHTML(e);
+  else if(CFG.page)h+=CFG.page(e);
   else{h+='<div class="task-expr">'+CFG.taskH(t)+'</div>';
   for(let s=0;s<DONE;s++)h+=card(e,s);}
   if(e.step===DONE){
     const nextOpen=g.ex.findIndex((x,k)=>k>cur&&x.step<DONE),anyOpen=g.ex.findIndex(x=>x.step<DONE);
-    h+='<div class="donebox"><b>Beispiel '+(cur+1)+' geschafft!</b>'+(e.repAdded?' <span class="repnote">Noch nicht ganz sicher – dieses Beispiel kommt am Schluss noch einmal.</span>':'')+
+    h+='<div class="donebox"><b>Beispiel '+(cur+1)+' geschafft!</b>'+(e.repAdded?' <span class="repnote">Mehr als 2 Fehler – dieses Beispiel kommt am Schluss noch einmal.</span>':'')+
       (nextOpen>=0?'<button type="button" data-act="go" data-to="'+nextOpen+'">Weiter zu Beispiel '+(nextOpen+1)+' ▶</button>'
       :anyOpen>=0?'<button type="button" data-act="go" data-to="'+anyOpen+'">Noch offen: Beispiel '+(anyOpen+1)+' ▶</button>'
       :'<button type="button" data-act="sum">Zur Auswertung</button>')+'</div>';
@@ -971,7 +1004,7 @@ function updateSummary(){
   who.querySelector('b').textContent=PUPIL||'(kein Name)';
   const wasHidden=sum.hidden;sum.hidden=false;
   /* mehr als die Hälfte der Lösungen angesehen → keine Auswertung, von vorne beginnen */
-  if(false){
+  if(T.shown>NE/2){
     $('sumTitle').textContent='Keine Auswertung'+(PUPIL?' für '+PUPIL:'')+' ('+LEVELS[level]+', Runde '+g.round+')';
     $('sumMsg').textContent='Du hast dir bei '+T.shown+' von '+NE+' Beispielen die Lösung angesehen – das ist mehr als die Hälfte.';
     $('sumRestart').hidden=false;$('sumData').hidden=true;
@@ -995,7 +1028,7 @@ function updateSummary(){
 }
 
 /* ================= Wiederholung: mehr als 2 Fehler → dasselbe Beispiel am Schluss noch einmal ================= */
-function addRepeat(g,e){if((e.err<2&&!e.shown)||e.rep!==undefined||e.repAdded)return;e.repAdded=true;
+function addRepeat(g,e){if(e.err<=2||e.rep!==undefined||e.repAdded)return;e.repAdded=true;
   const r=newEx(e.t);r.rep=g.ex.indexOf(e);g.ex.push(r);}
 /* ================= Bedienung ================= */
 function goTo(k){tTick();const g=curG();g.cur=Math.max(0,Math.min(g.ex.length-1,k));renderEx();$('exCard').scrollIntoView({behavior:'smooth',block:'start'});}
@@ -1009,25 +1042,19 @@ function newRound(){
   $('exCard').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function runCheck(s){const e=curEx();if(e.step!==s)return;STEPS[s].check(e);if(e.step===DONE){tTick();addRepeat(curG(),e);}renderEx(e.step===DONE?null:'step');}
-/* Cursor-Stelle in den Kärtchen-Feldern merken */
-const KBC={};let KBF=null;
-['click','keyup','input','select','focusin'].forEach(tp=>document.addEventListener(tp,ev=>{const t=ev.target;if(t&&t.tagName==='INPUT'&&t.classList.contains('pin')&&t.dataset.k)setTimeout(()=>{if(t.isConnected)KBC[t.dataset.k]=t.selectionStart;},0);}));
-document.addEventListener('selectionchange',()=>{const t=document.activeElement;if(t&&t.tagName==='INPUT'&&t.classList.contains('pin')&&t.dataset.k)KBC[t.dataset.k]=t.selectionStart;});
-$('exCard').addEventListener('pointerdown',ev=>{const b=ev.target.closest('button[data-tok^="K|"]');if(!b)return;const a=document.activeElement;
-  KBF=(a&&a.tagName==='INPUT'&&a.classList.contains('pin'))?a.dataset.k:null;if(KBF)ev.preventDefault();});
 $('exCard').addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;const e=curEx();
   if(b.dataset.go!==undefined){goTo(+b.dataset.go);return;}
-  if(b.dataset.tok!==undefined){CFG.onTap(e,b.dataset.tok);renderEx();
-    const k=b.dataset.tok.startsWith('K|')?b.dataset.tok.split('|')[1]:null;
-    if(k&&KBF===k){const inp=document.querySelector('#exCard input.pin[data-k="'+k+'"]');if(inp){inp.focus({preventScroll:true});const p=Math.min(KBC[k]??inp.value.length,inp.value.length);try{inp.setSelectionRange(p,p);}catch(x){}KBC[k]=p;}}
-    KBF=null;return;}
+  if(b.dataset.tok!==undefined){CFG.onTap(e,b.dataset.tok);renderEx();return;}
   if(b.dataset.choice!==undefined){e.v.choice=b.dataset.choice;runCheck(e.step);return;}
   const a=b.dataset.act;
   if(a==='prev')goTo(curG().cur-1);
   else if(a==='next')goTo(curG().cur+1);
   else if(a==='go')goTo(+b.dataset.to);
   else if(a==='newround')newRound();
+  else if(a==='mode-g'||a==='mode-q'){QMODE=a.slice(5);try{localStorage.setItem(CFG.STORE+'qmode',QMODE);}catch(_){}renderEx();}
+  else if(a==='qcheck'){quickCheck(e);renderEx();}
+  else if(a==='qshow'){quickShow(e);renderEx();}
   else if(a==='sum'){summaryRequested=true;updateSummary();$('summary').scrollIntoView({behavior:'smooth',block:'start'});}
   else if(/^check\d+$/.test(a))runCheck(+a.slice(5));
   else if(/^show\d+$/.test(a)){showSolution(e,+a.slice(4));if(e.step===DONE){tTick();addRepeat(g,e);}renderEx(e.step===DONE?null:'step');}
