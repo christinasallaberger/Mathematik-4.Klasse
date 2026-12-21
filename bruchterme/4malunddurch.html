@@ -503,11 +503,12 @@ function partStep(e,k,s,mono){
   if(!r.err&&P.eq(r.p,sPoly(s))){
     const L=e.v[k+'_L']=e.v[k+'_L']||[];
     /* gleiche Zeile = gleiche Faktoren, egal in welcher Reihenfolge */
-    const fkeyOf=v=>{const q=parsePoly(v);if(q.err)return normIn(v);if(!q.factors)return 'S:'+polyPlain(q.p);
+    /* Summen (z. B. x·x + 6·x als Zwischenschritt) nach Schreibweise vergleichen, Produkte nach ihren Faktoren */
+    const fkeyOf=v=>{const q=parsePoly(v);if(q.err||!q.factors)return 'S:'+normIn(v);
       return q.factors.map(f=>polyPlain(f.base||f.p)+'^'+(f.exp||1)).sort().join('*');};
     const me=fkeyOf(val);
     if(me===fkeyOf(polyPlain(sPoly(s)))||L.some(l=>fkeyOf(l)===me))return 'same';
-    L.push(val.trim());e.v[k]='';return {inter:true,text:res.text||''};
+    L.push(val.trim());e.v[k]='';return {inter:true,text:r.factors?(res.text||''):''};
   }
   return res;
 }
@@ -519,8 +520,8 @@ function partsCheck(e,step,parts,okText){
   const bad=st.filter(x=>x.r&&typeof x.r==='object'&&!x.r.fmt&&!x.r.inter);
   if(bad.length){fail(e,step,'Da stimmt etwas nicht – schau dir die rot markierte Zeile an.');return;}
   if(st.some(x=>x.r&&x.r.fmt)){hint(e,step,'Kontrolliere die Schreibweise in der markierten Zeile.');return;}
-  {const it=st.find(x=>x.r&&x.r.inter);if(it){hint(e,step,'✓ Richtig gerechnet – aber noch nicht fertig. '+(it.r.text||'Zerlege weiter.'));e.msg[step].kind='ok';return;}}
-  if(st.some(x=>x.r==='same')){hint(e,step,'Das steht schon da (nur anders geordnet). Was kannst du noch zerlegen?');return;}
+  {const it=st.find(x=>x.r&&x.r.inter);if(it){hint(e,step,it.r.text?'✓ Richtig gerechnet – aber noch nicht fertig. '+it.r.text:'✓ Richtig! Rechne in der nächsten Zeile weiter.');e.msg[step].kind='ok';return;}}
+  if(st.some(x=>x.r==='same')){hint(e,step,'Das steht schon da. Was kannst du noch zerlegen?');return;}
   hint(e,step,'Schreib die nächste Zeile in das leere Feld.');
 }
 /* Zeilen eines Teils anzeigen: Zwischenzeilen + aktives Feld bzw. Endergebnis */
